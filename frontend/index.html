@@ -1,1 +1,3115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-ewUxKdVkLbV/bep2/J0p/lJIRB2FBv9Y5bPRdPy+l9E=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com https://tro-ly-han.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Văn phòng AI 3D — Trợ lý Han 2.0 (Giai đoạn 6 • Live Execution Gate)</title>
+<style>
+  :root {
+    --bg: #d9f2e6;
+    --panel: rgba(15, 23, 42, 0.90);
+    --border: rgba(148, 163, 184, 0.25);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    user-select: none;
+  }
+  #canvas-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+  }
 
+  /* Live Operations Tab UI */
+  .mode-switch-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    background: rgba(2, 6, 23, 0.72); padding: 4px; border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .mode-tab {
+    padding: 6px 8px; border-radius: 7px; border: none;
+    background: transparent; color: var(--muted); font-size: 11.5px;
+    font-weight: 600; cursor: pointer; transition: all 0.18s;
+  }
+  .mode-tab.active-sim {
+    background: #0284c7; color: #fff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+  }
+  .mode-tab.active-live {
+    background: linear-gradient(135deg, #059669, #0284c7);
+    color: #fff; box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+  }
+  .live-badge-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .live-pill {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(52, 211, 153, 0.18); border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+  }
+  .live-pill.warn {
+    background: rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+  }
+  .live-field { display: flex; flex-direction: column; gap: 2px; }
+  .live-field label {
+    font-size: 10.5px; color: var(--muted); font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  }
+  .live-input {
+    width: 100%; background: rgba(2, 6, 23, 0.92); color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 7px;
+    padding: 5px 8px; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline: none;
+  }
+  .live-input:focus { border-color: #38bdf8; }
+  .live-action-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .btn-live-run {
+    background: linear-gradient(135deg, #059669, #0284c7);
+    border-color: #34d399; color: #fff; font-weight: 600;
+    grid-column: span 2;
+  }
+  .btn-live-run:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .live-tip {
+    font-size: 10.5px; color: #cbd5e1; line-height: 1.4;
+    background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 8px; padding: 7px 8px;
+  }
+  .live-clear-btn {
+    background: none; border: none; color: #94a3b8; font-size: 10px;
+    text-decoration: underline; cursor: pointer;
+  }
+  .live-clear-btn:hover { color: #fb7185; }
+
+  /* Top Bar */
+  .top-bar {
+    position: fixed;
+    top: 8px; left: 10px; right: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; z-index: 35; pointer-events: none; flex-wrap: wrap;
+  }
+  .brand, .cam-tabs, .audio-bar, .roadmap-btn {
+    pointer-events: auto;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  }
+  .brand {
+    padding: 6px 11px;
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 600; font-size: 12.5px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #22c55e; box-shadow: 0 0 8px #22c55e;
+  }
+  .cam-tabs {
+    padding: 5px; display: flex; gap: 4px; flex-wrap: wrap;
+  }
+  .cam-btn {
+    background: transparent; border: none; color: var(--muted);
+    padding: 5px 8px; border-radius: 7px; font-size: 11px;
+    font-weight: 500; cursor: pointer; transition: all 0.2s;
+  }
+  .cam-btn:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+  .cam-btn.active { background: #0284c7; color: #fff; }
+
+  /* Sound Controls Bar */
+  .audio-bar {
+    padding: 5px 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .audio-toggle-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(148,163,184,0.3);
+    color: #e2e8f0;
+    padding: 5px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  .audio-toggle-btn:hover { background: rgba(255,255,255,0.16); }
+  .audio-toggle-btn.playing {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: #34d399;
+    color: #a7f3d0;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
+  }
+  .eq-bars {
+    display: inline-flex; align-items: flex-end; gap: 2px; height: 12px;
+  }
+  .eq-bars span {
+    width: 2.5px; height: 4px; background: #34d399; border-radius: 2px;
+    transition: height 0.15s;
+  }
+  .audio-toggle-btn.playing .eq-bars span:nth-child(1) { animation: eqAnim 0.7s infinite alternate; }
+  .audio-toggle-btn.playing .eq-bars span:nth-child(2) { animation: eqAnim 0.5s 0.2s infinite alternate; }
+  .audio-toggle-btn.playing .eq-bars span:nth-child(3) { animation: eqAnim 0.65s 0.1s infinite alternate; }
+  @keyframes eqAnim {
+    0% { height: 3px; }
+    100% { height: 12px; }
+  }
+  .vol-slider {
+    width: 72px; accent-color: #34d399; cursor: pointer;
+  }
+
+  /* Left Panel */
+  .side-panel {
+    position: fixed; top: 54px; left: 10px; width: 348px;
+    max-height: calc(100vh - 64px); overflow-y: auto;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 11px 12px 16px; z-index: 25;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .side-panel::-webkit-scrollbar { width: 6px; }
+  .side-panel::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 999px; }
+  .section-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin-bottom: 5px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .controls-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    color: var(--text); padding: 7px 10px; border-radius: 9px;
+    font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.18s;
+    flex: 1; text-align: center;
+  }
+  .btn:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #0369a1; }
+  .btn-danger { background: rgba(225, 29, 72, 0.25); border-color: #fb7185; color: #fecdd3; }
+  .btn-danger:hover { background: rgba(225, 29, 72, 0.45); }
+  .btn-ok { background: rgba(5, 150, 105, 0.35); border-color: #34d399; color: #a7f3d0; }
+  .btn-ok:hover { background: rgba(5, 150, 105, 0.55); }
+
+  select, input[type="number"] {
+    background: rgba(15, 23, 42, 0.94); color: var(--text);
+    border: 1px solid var(--border); padding: 6px 8px;
+    border-radius: 8px; font-size: 12px; outline: none;
+  }
+  select { width: 100%; }
+
+  .cfg-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: rgba(255,255,255,0.04); padding: 8px; border-radius: 9px;
+    border: 1px solid rgba(148,163,184,0.15);
+  }
+  .cfg-cell { display: flex; flex-direction: column; gap: 3px; font-size: 10px; color: var(--muted); }
+  .cfg-cell input { width: 100%; text-align: center; font-weight: 600; color: #7dd3fc; }
+  .cfg-note {
+    font-size: 10px; color: #fbbf24; margin-top: 4px; line-height: 1.35;
+  }
+
+  .speed-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--muted); gap: 8px;
+  }
+  input[type="range"] { flex: 1; accent-color: #38bdf8; }
+
+  .step-list { display: flex; flex-direction: column; gap: 5px; }
+  .step-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 9px; border-radius: 9px;
+    border: 1px solid transparent; background: rgba(255,255,255,0.04);
+    font-size: 12px; cursor: pointer; transition: all 0.2s;
+  }
+  .step-item:hover:not(.locked) { background: rgba(255,255,255,0.1); }
+  .step-item.active { background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; color: #fff; }
+  .step-item.done { border-color: rgba(52, 211, 153, 0.35); }
+  .step-item.error { background: rgba(244, 63, 94, 0.22); border-color: #fb7185; color: #fecdd3; }
+  .step-item.warn { background: rgba(251, 191, 36, 0.2); border-color: #fbbf24; color: #fef08a; }
+  .step-item.locked {
+    opacity: 0.38; cursor: not-allowed;
+    background: rgba(15, 23, 42, 0.5);
+    border-style: dashed; border-color: rgba(148, 163, 184, 0.25);
+  }
+  .step-num {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .step-item.active .step-num { background: #38bdf8; color: #0f172a; }
+  .step-item.done .step-num { background: #34d399; color: #0f172a; }
+  .step-item.error .step-num { background: #fb7185; color: #0f172a; }
+  .step-item.warn .step-num { background: #fbbf24; color: #0f172a; }
+
+  /* Right Panel */
+  .right-panel {
+    position: fixed; top: 54px; right: 10px; width: 330px;
+    max-height: calc(100vh - 64px); overflow-y: auto;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px; z-index: 15;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .status-card {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.5;
+  }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; margin-bottom: 5px;
+  }
+  .decision-box { display: flex; gap: 6px; margin-top: 8px; }
+  pre {
+    background: rgba(2, 6, 23, 0.82); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 8px; padding: 8px; font-size: 11px; color: #a5f3fc;
+    overflow-x: auto; white-space: pre-wrap; margin-top: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .log-box {
+    max-height: 165px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 5px; font-size: 11px;
+  }
+  .log-entry {
+    padding: 5px 8px; border-radius: 6px;
+    background: rgba(255,255,255,0.04); border-left: 3px solid #38bdf8;
+    color: #e2e8f0;
+  }
+  .log-entry.warn { border-left-color: #fbbf24; }
+  .log-entry.err { border-left-color: #fb7185; }
+  .log-entry.ok { border-left-color: #34d399; }
+
+  /* Floating 3D Single-Info Pills & Hover Details */
+  #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+  .node-label {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+    display: flex; align-items: center; gap: 5px;
+    transition: opacity 0.2s, transform 0.15s, border-color 0.15s, background 0.15s;
+    pointer-events: auto; cursor: pointer;
+    z-index: 11;
+  }
+  .node-label:hover {
+    border-color: #38bdf8;
+    background: #1e293b;
+    z-index: 25;
+  }
+  .node-label .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .node-label.highlight {
+    background: #0284c7; border-color: #bae6fd;
+    transform: translate(-50%, -112%) scale(1.06); z-index: 13;
+  }
+  .node-label.error-hl {
+    background: #be123c; border-color: #fecdd3;
+    transform: translate(-50%, -112%) scale(1.06); z-index: 13;
+  }
+  .node-label.warn-hl {
+    background: #b45309; border-color: #fde68a;
+    transform: translate(-50%, -112%) scale(1.06); z-index: 13;
+  }
+
+  /* Hover-Only Rich Info Card on Agents */
+  .agent-hover-card {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 34px));
+    width: 245px;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1px solid #38bdf8;
+    color: #f8fafc;
+    padding: 9px 11px;
+    border-radius: 11px;
+    font-size: 11px;
+    line-height: 1.42;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.48);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    z-index: 30;
+  }
+  .agent-hover-card.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, calc(-100% - 38px));
+  }
+  .agent-hover-card::after {
+    content: "";
+    position: absolute;
+    bottom: -6px; left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px 6px 0;
+    border-style: solid;
+    border-color: #38bdf8 transparent transparent;
+  }
+  .ahc-title {
+    font-weight: 700;
+    font-size: 11.5px;
+    color: #7dd3fc;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(148,163,184,0.2);
+    padding-bottom: 3px;
+  }
+  .ahc-status {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.18);
+    color: #bae6fd;
+    margin-bottom: 5px;
+  }
+  .ahc-status.warn { background: rgba(251, 191, 36, 0.24); color: #fef08a; }
+  .ahc-status.error { background: rgba(244, 63, 94, 0.28); color: #fecdd3; }
+  .ahc-status.done { background: rgba(52, 211, 153, 0.24); color: #a7f3d0; }
+  .ahc-role { color: #cbd5e1; font-size: 10.5px; }
+  .ahc-hint { color: #94a3b8; font-size: 9.5px; margin-top: 4px; font-style: italic; }
+
+  /* Roadmap Phases Toggle Button & Drawer */
+  .roadmap-btn {
+    background: linear-gradient(135deg, rgba(129, 140, 248, 0.25), rgba(56, 189, 248, 0.25));
+    border: 1px solid rgba(129, 140, 248, 0.55);
+    color: #e0e7ff;
+    padding: 6px 11px; border-radius: 9px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  .roadmap-btn:hover, .roadmap-btn.active {
+    background: linear-gradient(135deg, #4f46e5, #0284c7);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(79, 70, 229, 0.45);
+  }
+  .roadmap-modal {
+    position: fixed;
+    top: 64px; left: 50%;
+    transform: translateX(-50%);
+    width: min(860px, calc(100vw - 32px));
+    max-height: calc(100vh - 84px);
+    overflow-y: auto;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    border-radius: 16px;
+    padding: 16px 18px;
+    z-index: 40;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .roadmap-modal.open { display: flex; }
+  .rm-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    padding-bottom: 10px;
+  }
+  .rm-title { font-size: 15px; font-weight: 700; color: #e0e7ff; display: flex; align-items: center; gap: 8px; }
+  .rm-close {
+    background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    color: #cbd5e1; border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+  }
+  .rm-close:hover { background: rgba(244, 63, 94, 0.3); color: #fff; border-color: #fb7185; }
+  .rm-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px;
+  }
+  .phase-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .phase-card:hover { border-color: #38bdf8; transform: translateY(-2px); }
+  .phase-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .phase-tag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2); color: #7dd3fc;
+  }
+  .phase-tag.done { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
+  .phase-tag.cur { background: rgba(251, 191, 36, 0.24); color: #fde68a; }
+  .phase-tag.next { background: rgba(129, 140, 248, 0.24); color: #c7d2fe; }
+  .phase-name { font-size: 13px; font-weight: 700; color: #f8fafc; }
+  .phase-stations { font-size: 11px; color: #38bdf8; font-weight: 600; }
+  .phase-list { margin-left: 16px; font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+  .phase-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .phase-btn {
+    flex: 1; font-size: 11px; font-weight: 600; padding: 5px 8px; border-radius: 7px;
+    background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #e0f2fe; cursor: pointer; transition: all 0.15s;
+  }
+  .phase-btn:hover { background: #0284c7; color: #fff; }
+
+  @media (max-width: 1100px) {
+    .side-panel, .right-panel { width: 290px; }
+  }
+  @media (max-width: 820px) {
+    .side-panel { width: calc(100vw - 24px); max-height: 36vh; top: auto; bottom: 12px; }
+    .right-panel { display: none; }
+    .audio-bar { margin-left: 0; }
+  }
+
+  /* Phase 6: Live Execution Gate & 2-Step Modal */
+  .p6-gate-box {
+    margin-top: 3px;
+    padding: 9px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid #34d399;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .p6-gate-box.mode-live {
+    border-color: #fb7185;
+    background: rgba(45, 10, 22, 0.72);
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.22);
+  }
+  .p6-checklist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    font-size: 10px;
+  }
+  .p6-chk-item {
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    color: #fecdd3;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .p6-chk-item.pass {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+  }
+  .p6-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    backdrop-filter: blur(8px);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .p6-modal-backdrop.open { display: flex; }
+  .p6-modal-card {
+    width: min(490px, 100%);
+    background: #0f172a;
+    border: 2px solid #fb7185;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+
+  /* ENGINE BADGES: LLM vs CODE */
+  .eng-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.4px; padding: 1px 6px; border-radius: 5px; margin-left: 2px; line-height: 1.5; }
+  .eng-llm   { background: #f43f5e; color: #fff; }
+  .eng-hybrid{ background: #f59e0b; color: #1f2937; }
+  .eng-code  { background: #10b981; color: #052e1f; }
+  .eng-human { background: #818cf8; color: #fff; }
+  .eng-ext   { background: #64748b; color: #fff; }
+  .ahc-eng { margin: 2px 0 5px; font-size: 10px; color: #e2e8f0; }
+  .ahc-eng b { font-weight: 700; }
+  #engine-legend {
+    position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
+    background: rgba(15,23,42,0.92); border: 1px solid rgba(148,163,184,0.35);
+    border-radius: 10px; padding: 6px 10px; z-index: 12; color: #e2e8f0;
+    font-size: 10.5px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    max-width: 92vw; pointer-events: none;
+  }
+  @media (max-width: 820px) { #engine-legend { bottom: auto; top: 64px; left: 12px; transform: none; font-size: 9.5px; gap: 6px; } }
+  /* Ẩn menu để xem toàn cảnh (phím H) */
+  .top-bar, .side-panel, .right-panel, #engine-legend { transition: opacity 0.18s ease, visibility 0.18s ease; }
+  body.ui-hidden .top-bar, body.ui-hidden .side-panel, body.ui-hidden .right-panel, body.ui-hidden #engine-legend {
+    opacity: 0; visibility: hidden; pointer-events: none;
+  }
+  #btn-ui-show {
+    display: none; position: fixed; top: 8px; right: 10px; z-index: 36;
+    background: var(--panel); backdrop-filter: blur(12px); color: var(--text, #e2e8f0);
+    border: 1px solid var(--border); border-radius: 12px; padding: 7px 12px;
+    font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  }
+  body.ui-hidden #btn-ui-show { display: block; }
+  #btn-ui-overview {
+    display: none; position: fixed; top: 8px; right: 158px; z-index: 36;
+    background: #0284c7; color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; padding: 7px 12px;
+    font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  }
+  body.ui-hidden #btn-ui-overview { display: block; }
+  #btn-ui-overview:hover { filter: brightness(1.15); }
+  #btn-ui-overview:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  #btn-ui-show:hover { filter: brightness(1.2); }
+  #btn-ui-show:focus-visible, #btn-ui-hide:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
+  .live-strip{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .live-chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.35);color:#94a3b8;background:rgba(15,23,42,.6)}
+  .live-chip.ok{color:#6ee7b7;border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.12)}
+  .live-chip.bad{color:#fecdd3;border-color:rgba(251,113,133,.5);background:rgba(244,63,94,.12)}
+  .live-step{border:1px solid rgba(148,163,184,.25);border-radius:10px;background:rgba(15,23,42,.45)}
+  .live-step>summary{cursor:pointer;padding:8px 10px;font-size:11.5px;font-weight:700;color:#e2e8f0;list-style:none;display:flex;gap:8px;align-items:center}
+  .live-step>summary::-webkit-details-marker{display:none}
+  .live-step>summary .n{min-width:20px;height:20px;border-radius:50%;background:#0ea5e9;color:#04121f;display:inline-flex;align-items:center;justify-content:center;font-size:10px;padding:0 3px}
+  .live-step>summary .hint{margin-left:auto;font-size:10px;font-weight:600;color:#94a3b8}
+  .live-step>summary::after{content:"▾";color:#94a3b8;font-size:11px}
+  .live-step:not([open])>summary::after{content:"▸"}
+  .live-step .ls-body{padding:0 8px 8px;display:flex;flex-direction:column;gap:7px}
+  .live-step.danger{border-color:rgba(251,113,133,.55)}
+  .live-step.danger>summary .n{background:#fb7185}
+  .live-kill-top{position:sticky;top:0;z-index:5;font-weight:700}
+  .live-chip.run{color:#fde68a;border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.12)}
+  .live-chip.skip{opacity:.55}
+  .aq-row{display:flex;flex-direction:column;gap:4px;padding:7px 9px;border-radius:9px;background:rgba(30,41,59,.7);border:1px solid rgba(148,163,184,.18)}
+  .aq-row.cur{border-color:rgba(56,189,248,.65)}
+  .aq-row b{font-size:12px;color:#f1f5f9}
+  #aq-bar-wrap{height:8px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden}
+  #aq-bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#34d399);transition:width .4s}
+  .aq-step-r{margin-left:auto;font-size:10px;color:#94a3b8;text-align:right}
+  .aq-pulse{display:block;height:3px;border-radius:3px;background:#38bdf8;animation:aqp 1.1s ease-in-out infinite}
+  @keyframes aqp{0%{width:8%}50%{width:90%}100%{width:8%}}
+  .aq-row{cursor:pointer}
+  #aq-dock{position:fixed;z-index:9999;top:58px;left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:stretch;gap:6px;width:min(300px,calc(100vw - 24px))}
+  #aq-dock-info{display:none;padding:6px 10px;border-radius:10px;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.6);font-size:11px;font-weight:700;color:#e0f2fe;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  #aq-dock-bar{height:4px;border-radius:4px;background:rgba(148,163,184,.25);margin-top:4px;overflow:hidden}
+  #aq-dock-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#34d399);transition:width .4s}
+  #btn-live-kill-top{font-weight:800;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  @media (max-width:820px){#aq-dock{top:auto;bottom:calc(36vh + 22px);left:auto;right:12px;transform:none;width:min(260px,calc(100vw - 24px))}body.ui-hidden #aq-dock{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}}
+  #live-single-symbol,#live-symbols{text-transform:uppercase}
+  .aq-row.sel{border-color:rgba(52,211,153,.7);background:rgba(16,185,129,.12)}
+  #aq-single-hint{font-size:10px;color:#94a3b8;margin-top:4px;min-height:12px}
+  #aq-dock-ctl{display:none;grid-template-columns:1.3fr 1fr 1fr;gap:5px}
+  #aq-dock-ctl .btn{padding:9px 6px;font-size:11.5px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  body.ui-hidden #aq-dock-ctl{display:grid}
+  body.ui-hidden #aq-dock-info{display:block!important}
+
+  /* ===== v4: giao diện chạy thật gọn, cảnh 3D cố định ===== */
+  #panel{position:fixed;z-index:30;left:12px;top:64px;width:372px;max-height:calc(100vh - 76px);overflow:auto;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px;color:#e2e8f0;font-size:12px}
+  #panel h3{margin:0;font-size:13px}
+  .fld{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.fld small{font-size:10px;color:#94a3b8}
+  .in{width:100%;box-sizing:border-box;background:#0b1424;border:1px solid #334155;border-radius:7px;color:#e2e8f0;padding:6px 8px;font-size:12px}
+  .row{display:flex;gap:6px;align-items:center}.row.w{flex-wrap:wrap}
+  .chips{display:flex;gap:5px;flex-wrap:wrap}.chip{font-size:10px;font-weight:700;border:1px solid #475569;border-radius:99px;padding:1px 8px;color:#94a3b8}
+  .chip.ok{color:#6ee7b7;border-color:#10b981;background:#06402e}.chip.bad{color:#fecdd3;border-color:#fb7185;background:#4c0519}.chip.run{color:#fde68a;border-color:#fbbf24;background:#422006}.chip.skip{opacity:.55}
+  .b{flex:1;border:1px solid #475569;background:#334155;color:#fff;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+  .b.p{background:#0284c7;border-color:#38bdf8}.b.g{background:#064e3b;border-color:#10b981;color:#a7f3d0}.b.r{background:#9f1239;border-color:#fb7185}.b:disabled{opacity:.5;cursor:not-allowed}.b.s{flex:0 0 auto;padding:5px 9px;font-size:11px}
+  .sec{font-size:10.5px;color:#94a3b8;font-weight:700}
+  .rw{display:flex;gap:6px;align-items:center;border:1px solid #334155;border-radius:7px;padding:5px 8px;background:#0b1424}.rw b{min-width:18px;height:18px;border-radius:50%;background:#334155;text-align:center;line-height:18px;font-size:10px}.rw span{margin-left:auto;color:#94a3b8;text-align:right;font-size:10px}
+  .rw.run{border-color:#38bdf8;background:#082f49}.rw.run b{background:#38bdf8;color:#04121f}.rw.ok b{background:#34d399;color:#04121f}.rw.err b,.rw.blk b{background:#fb7185;color:#04121f}.rw.skip{opacity:.6}
+  .qr{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid #334155;border-radius:7px;padding:5px 8px;background:#0b1424;cursor:pointer}.qr.sel{border-color:#34d399;background:#06281f}.qr.off{opacity:.5}.qr b{font-size:12px}.qr input{accent-color:#34d399}
+  #pbar{height:7px;border-radius:9px;background:#243049;overflow:hidden;flex:0 0 auto}#pbar i,#d-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#34d399);transition:width .5s}
+  #stat{font-size:11px;color:#94a3b8;min-height:14px}#stat.bad{color:#fda4af}
+  #tickets .tk{display:flex;gap:6px;align-items:center;font-size:11px;border:1px dashed #475569;border-radius:7px;padding:4px 8px}
+  #panel details summary{cursor:pointer;font-size:11px;color:#94a3b8}#log-box{max-height:90px;overflow:auto;font-size:10.5px}
+  #dock{display:none;position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(700px,calc(100vw - 16px));flex-direction:column;gap:5px;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:14px;padding:6px 8px;box-sizing:border-box;color:#e2e8f0}
+  body.ui-hidden #dock{display:flex}body.ui-hidden #panel{opacity:0;visibility:hidden;pointer-events:none}
+  #d-txt{font-size:11px;font-weight:700;color:#bae6fd}#d-bar{height:3px;border-radius:4px;background:#243049;overflow:hidden;margin-top:3px}
+  .drow{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.1fr .9fr 1.1fr;gap:5px}.drow .b{padding:7px 4px;font-size:11.5px;white-space:nowrap}
+  #st-info{display:none;position:fixed;z-index:31;right:12px;top:64px;width:290px;max-width:calc(100vw - 24px);background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:12px;padding:10px;color:#e2e8f0;font-size:11.5px;line-height:1.45}
+  #st-info b{font-size:12.5px}#st-info .x{float:right;cursor:pointer;color:#94a3b8}
+  .live-box{border:1px solid #9f1239;border-radius:10px;padding:6px 8px;background:rgba(76,5,25,.35)}.live-box summary{color:#fecdd3!important;font-weight:700}
+  .live-box .fld{margin-top:5px}select.in{appearance:auto}
+  @media (max-width:820px){#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:46vh}.drow{grid-template-columns:repeat(3,1fr)}#st-info{top:auto;bottom:calc(46vh + 20px)}}
+
+  /* ===== Nhật ký & Chế độ giao dịch (theo bảng Live Modal Pro) ===== */
+#audit-panel, .live-modal-overlay { --panel: rgba(255,255,255,.88); --panel-border: rgba(2,132,199,.24); --accent:#0284c7; --green:#059669; --amber:#d97706; --red:#dc2626; --muted:#475569; --shadow:0 10px 28px rgba(2,132,199,.14); }
+/* Right Audit Log Panel */
+  #audit-panel {
+    position: fixed; right: 12px; bottom: 12px; width: 410px; max-width: calc(100vw - 24px);
+    height: 300px; z-index: 25;
+    display: flex; flex-direction: column;
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: height 0.22s ease, transform 0.28s ease, opacity 0.28s ease;
+  }
+#audit-panel.collapsed { height: 40px; }
+body.ui-hidden #audit-panel {
+    transform: translateY(130%); opacity: 0; pointer-events: none;
+  }
+.audit-head {
+    height: 40px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+  }
+.audit-title {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 6px;
+  }
+.audit-count {
+    font-size: 10.5px; padding: 1px 7px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.24); color: #fff;
+  }
+.audit-actions { display: flex; gap: 5px; }
+.audit-btn {
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.16); color: #fff; cursor: pointer;
+  }
+.audit-btn:hover { background: rgba(255, 255, 255, 0.28); }
+/* Filter Bar inside Audit Log */
+  .audit-filters {
+    display: flex; gap: 5px; padding: 7px 9px; flex-shrink: 0;
+    background: rgba(240, 249, 255, 0.95);
+    border-bottom: 1px solid rgba(2, 132, 199, 0.16);
+  }
+.filter-pill {
+    flex: 1; padding: 4px 6px; border-radius: 999px;
+    border: 1px solid rgba(2, 132, 199, 0.22);
+    background: #fff; color: #334155;
+    font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    text-align: center;
+  }
+.filter-pill:hover { border-color: var(--accent); background: #e0f2fe; }
+.filter-pill.active[data-filter="all"] { background: #0284c7; border-color: #0284c7; color: #fff; }
+.filter-pill.active[data-filter="ok"] { background: #059669; border-color: #059669; color: #fff; }
+.filter-pill.active[data-filter="warn"] { background: #d97706; border-color: #d97706; color: #fff; }
+.filter-pill.active[data-filter="err"] { background: #dc2626; border-color: #dc2626; color: #fff; }
+.audit-body {
+    flex: 1; overflow-y: auto; padding: 7px 9px;
+    display: flex; flex-direction: column; gap: 5px;
+    background: rgba(255, 255, 255, 0.65);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+.audit-body::-webkit-scrollbar { width: 5px; }
+.audit-body::-webkit-scrollbar-thumb { background: rgba(2, 132, 199, 0.3); border-radius: 4px; }
+.log-row {
+    display: grid; grid-template-columns: 56px 46px 1fr; gap: 6px;
+    align-items: start;
+    padding: 5px 7px; border-radius: 7px;
+    background: #f0f9ff;
+    border: 1px solid rgba(2, 132, 199, 0.14);
+    border-left: 3.5px solid var(--accent);
+    line-height: 1.35;
+  }
+.log-row.ok { border-left-color: var(--green); background: #ecfdf5; border-color: rgba(5, 150, 105, 0.18); }
+.log-row.warn { border-left-color: var(--amber); background: #fffbeb; border-color: rgba(217, 119, 6, 0.22); }
+.log-row.err { border-left-color: var(--red); background: #fef2f2; border-color: rgba(220, 38, 38, 0.22); }
+.log-time { color: #64748b; font-size: 10px; }
+.log-tag { font-weight: 800; font-size: 10px; }
+.log-row.info .log-tag { color: var(--accent); }
+.log-row.ok .log-tag { color: var(--green); }
+.log-row.warn .log-tag { color: var(--amber); }
+.log-row.err .log-tag { color: var(--red); }
+.log-msg { color: #0f172a; word-break: break-word; }
+.log-empty { text-align: center; color: #64748b; padding: 18px 8px; font-family: inherit; font-size: 12px; }
+.mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mode-btn {
+    padding: 7px; border-radius: 9px; border: 1px solid rgba(2, 132, 199, 0.22);
+    background: #fff; color: #334155;
+    font-weight: 700; font-size: 11.5px; cursor: pointer; transition: 0.15s;
+  }
+.mode-btn.paper.active { background: #d1fae5; border-color: var(--green); color: #065f46; }
+.mode-btn.live.active { background: #fee2e2; border-color: var(--red); color: #991b1b; }
+.live-warn {
+    font-size: 11px; color: #991b1b; line-height: 1.35;
+    background: #fee2e2; padding: 6px 8px; border-radius: 7px;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+  }
+.order-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+/* ================== PRO LIVE TRADING CONFIRM MODAL ================== */
+  .live-modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+.live-modal-overlay.open {
+    display: flex;
+    opacity: 1;
+  }
+.live-modal-card {
+    width: 520px; max-width: calc(100vw - 24px);
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 28px 65px -12px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25);
+    transform: translateY(12px) scale(0.97);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+.live-modal-overlay.open .live-modal-card {
+    transform: translateY(0) scale(1);
+  }
+.lm-header {
+    background: #16283e;
+    padding: 18px 22px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    color: #fff;
+  }
+.lm-header-left {
+    display: flex; align-items: center; gap: 14px;
+  }
+.lm-warn-icon {
+    width: 38px; height: 38px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #f87171;
+  }
+.lm-title-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+.lm-title {
+    font-size: 16.5px; font-weight: 800; letter-spacing: 0.02em; color: #f8fafc;
+  }
+.lm-live-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.6);
+  }
+.lm-live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #fff;
+    animation: lmPulse 1.4s infinite;
+  }
+@keyframes lmPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+.lm-subtitle {
+    margin-top: 3px; font-size: 12px; color: #94a3b8; font-weight: 500;
+  }
+.lm-close {
+    background: transparent; border: none; color: #94a3b8;
+    font-size: 24px; line-height: 1; cursor: pointer;
+    padding: 2px 6px; border-radius: 8px; transition: 0.15s;
+  }
+.lm-close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.lm-body {
+    padding: 18px 22px 22px;
+    display: flex; flex-direction: column; gap: 14px;
+    background: #f8fafc;
+  }
+.lm-alert {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 14px; border-radius: 12px;
+    background: #fff5f2; border: 1px solid #f8d0c8;
+    color: #9a3412; font-size: 12.5px; line-height: 1.45;
+  }
+.lm-alert-icon {
+    flex-shrink: 0; margin-top: 1px; color: #ea580c; font-weight: 800;
+  }
+.lm-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 11px;
+  }
+.lm-cell {
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    background: #ffffff;
+  }
+.lm-cell-label {
+    font-size: 11.5px; color: #64748b; font-weight: 600; margin-bottom: 6px;
+  }
+.lm-cell-val {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+    font-size: 16px; font-weight: 800; color: #0f172a;
+  }
+.lm-exchange-badge {
+    font-size: 10.5px; font-weight: 700; color: #475569;
+    background: #e2e8f0; padding: 2px 8px; border-radius: 6px;
+  }
+.lm-side-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 11px; border-radius: 8px;
+    font-size: 12px; font-weight: 800; color: #fff;
+  }
+.lm-side-badge.buy { background: #10b981; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3); }
+.lm-side-badge.sell { background: #ef4444; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3); }
+.lm-est-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 13px 16px; border-radius: 12px;
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+  }
+.lm-est-left .lm-est-label {
+    font-size: 11.5px; color: #64748b; font-weight: 600; margin-bottom: 2px;
+  }
+.lm-est-left .lm-est-value {
+    font-size: 15px; font-weight: 800; color: #0f172a;
+  }
+.lm-est-right {
+    text-align: right; font-size: 12px; font-weight: 700; color: #334155;
+  }
+.lm-question {
+    font-size: 13.5px; font-weight: 600; color: #1e293b;
+    padding-top: 2px;
+  }
+.lm-actions {
+    display: grid; grid-template-columns: 1fr 1.35fr; gap: 12px; margin-top: 2px;
+  }
+.lm-btn-cancel {
+    padding: 12px 16px; border-radius: 11px;
+    background: #ffffff; border: 1.5px solid #cbd5e1;
+    color: #334155; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; transition: 0.15s;
+  }
+.lm-btn-cancel:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
+.lm-btn-confirm {
+    padding: 12px 16px; border-radius: 11px; border: none;
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.02em;
+    cursor: pointer; transition: 0.15s;
+    box-shadow: 0 8px 20px -4px rgba(220, 38, 38, 0.55);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+.lm-btn-confirm:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 10px 24px -4px rgba(220, 38, 38, 0.65);
+  }
+
+.log-row{grid-template-columns:58px 54px 1fr!important}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mode-btn{padding:8px 6px;border-radius:9px;border:1px solid #334155;background:#0b1424;color:#cbd5e1;font-weight:700;font-size:11.5px;cursor:pointer}
+.mode-btn.paper.active{background:#d1fae5;border-color:#059669;color:#065f46}
+.mode-btn.live.active{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.mode-card{border:1px solid #334155;border-radius:10px;padding:7px 8px;background:rgba(11,20,36,.55);display:flex;flex-direction:column;gap:6px}
+.mode-card.live-box{border-color:#9f1239;background:rgba(76,5,25,.35)}
+.mode-card .ttl{font-size:11px;font-weight:700;color:#94a3b8}
+.mode-card .live-warn{font-size:11px;line-height:1.35}
+#live-panel{display:none;flex-direction:column;gap:6px}
+.lm-actions{grid-template-columns:1fr 1.35fr!important}
+@media (max-width:820px){#audit-panel{left:8px;right:8px;width:auto;bottom:calc(46vh + 22px);height:230px}#audit-panel.collapsed{height:40px}#st-info{top:112px!important;bottom:auto!important}}
+
+/* ===== v5.2: bố cục điện thoại chuyên nghiệp ===== */
+#panel{padding:0!important;gap:0!important;border-radius:16px}
+.phead{position:sticky;top:0;z-index:3;padding:10px 10px 8px;background:rgba(15,23,42,.97);border-bottom:1px solid #1e293b;display:flex;flex-direction:column;gap:7px;border-radius:16px 16px 0 0}
+.pbody{padding:10px;display:flex;flex-direction:column;gap:9px}
+.card{border:1px solid #1e293b;border-radius:12px;background:rgba(2,6,23,.38);padding:9px}
+details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#e2e8f0}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:'▾';margin-left:auto;color:#94a3b8}
+details.card:not([open])>summary::after{content:'▸'}
+.cbody{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.opts{display:flex;flex-direction:column;gap:8px}.opts label{display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer}.opts input[type=checkbox]{width:18px;height:18px}
+.b{min-height:40px}
+.top-bar .tb-actions{display:flex;gap:6px;align-items:center;pointer-events:none}.top-bar .tb-actions>*{pointer-events:auto}
+.brand .tx-m{display:none}
+#cf-ok.safe{background:linear-gradient(135deg,#0284c7,#2563eb);box-shadow:0 8px 20px -4px rgba(2,132,199,.5)}
+@media (max-width:820px){
+  .top-bar{flex-wrap:nowrap!important;left:8px!important;right:8px!important;top:8px!important}
+  .brand{flex:1 1 auto;min-width:0;padding:7px 10px!important}.brand .tx{display:none}.brand .tx-m{display:inline;white-space:nowrap}
+  .tb-actions{flex:0 0 auto;gap:5px}
+  .audio-bar{padding:2px!important}.audio-bar .vol-slider,.audio-bar #audio-label,.audio-bar .eq-bars{display:none!important}
+  .roadmap-btn{padding:7px 9px!important;font-size:15px!important}.roadmap-btn .tx{display:none}
+  #panel{max-height:52vh}.in{font-size:16px}
+  #audit-panel{left:8px;right:8px;width:auto;bottom:auto;top:calc(var(--tb,52px) + 8px);height:min(52vh,380px)}
+  #audit-panel.collapsed{right:auto;width:auto;height:34px;border-radius:999px}
+  #audit-panel.collapsed .audit-head{height:34px;gap:10px;padding:0 10px}
+  #audit-panel.collapsed #btn-clear-log{display:none}
+  #st-info{left:8px!important;right:8px!important;width:auto!important;top:calc(var(--tb,52px) + 50px)!important;bottom:auto!important}
+}
+
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap"></div>
+<div id="labels-layer"></div>
+<div class="top-bar" id="topbar">
+  <div class="brand"><span class="brand-dot" id="sys-dot"></span><span class="tx">Văn phòng AI 3D — Trợ lý Han</span><span class="tx-m">Trợ lý Han 3D</span></div>
+  <div class="tb-actions">
+    <div class="audio-bar" title="Bật/tắt âm thanh văn phòng 3D">
+      <button class="audio-toggle-btn" id="btn-audio-toggle"><span id="audio-icon">🔇</span><span id="audio-label">Âm thanh: Tắt</span><span class="eq-bars"><span></span><span></span><span></span></span></button>
+      <input type="range" class="vol-slider" id="audio-vol" min="0" max="100" value="55" title="Âm lượng">
+    </div>
+    <button class="roadmap-btn" id="btn-over-top" type="button" title="Toàn cảnh"><span class="ic">🔭</span><span class="tx"> Toàn cảnh</span></button>
+    <button class="roadmap-btn" id="btn-kill-top" type="button" title="Ngắt khẩn cấp" style="border-color:#fb7185;color:#fecdd3;font-weight:800"><span class="ic">🛑</span><span class="tx"> NGẮT</span></button>
+    <button class="roadmap-btn" id="btn-ui-hide" type="button" title="Ẩn menu (H)"><span class="ic">🙈</span><span class="tx"> Ẩn menu (H)</span></button>
+  </div>
+</div>
+<div id="panel">
+  <div class="phead">
+    <div class="row"><button class="b p" id="b-run" type="button">▶ Chạy tự động</button><button class="b" id="b-next" type="button">⏭ Bước tiếp</button><button class="b" id="b-reset" type="button">↺ Đặt lại</button></div>
+    <div id="pbar"><i id="pbar-i"></i></div>
+    <div id="stat">Sẵn sàng. Nhập key rồi bấm Kiểm tra.</div>
+  </div>
+  <div class="pbody">
+    <details class="card" id="card-conn" open>
+      <summary>🔌 Kết nối <span class="chips"><span class="chip" id="c-url">Kết nối: ?</span><span class="chip" id="c-key">Key: ?</span><span class="chip" id="c-mode">Chế độ: PAPER</span><span class="chip" id="c-kill">Khóa: ?</span><span class="chip" id="c-live">LIVE: ?</span><span class="chip" id="c-mkt">TT: ?</span></span></summary>
+      <div class="cbody">
+        <div class="fld"><small>Backend Base URL (Render)</small><input class="in" id="f-url" value="https://tro-ly-han-backend.onrender.com" autocomplete="off" inputmode="url"></div>
+        <div class="row"><div class="fld"><small>x-api-key (nên dùng read/write; hạn chế approve trên trình duyệt)</small><input class="in" id="f-key" type="password" autocomplete="off"></div></div>
+        <button class="b" id="b-check" type="button">🔌 Kiểm tra kết nối</button>
+      </div>
+    </details>
+  <div class="mode-card" id="card-mode">
+    <div class="ttl">Chế độ giao dịch</div>
+    <div class="mode-switch"><button class="mode-btn paper active" id="mode-paper" type="button">🛡 PAPER (An toàn)</button><button class="mode-btn live" id="mode-live" type="button">🔴 LIVE (Lệnh thật)</button></div>
+    <div id="live-panel">
+      <div class="live-warn">⚠ Chế độ <strong>LIVE</strong> gửi lệnh thật sau khi bạn duyệt phiếu trên Telegram. Kiểm tra kỹ mã, khối lượng và giá trước khi xác nhận.</div>
+      <div class="sec" id="lv-info"></div>
+      <div class="row"><div class="fld"><small>Mã đã đạt Cổng Luật</small><select class="in" id="lv-sym"></select></div><div class="fld"><small>Chiều lệnh</small><select class="in" id="lv-side"><option value="BUY">MUA (BUY)</option><option value="SELL" disabled>BÁN — server chưa hỗ trợ</option></select></div></div>
+      <div class="row"><div class="fld"><small>Khối lượng (cp, bội số 100)</small><input class="in" id="lv-qty" type="number" value="100" min="100" step="100"></div><div class="fld"><small>Giá đặt</small><input class="in" id="lv-price" value="LO theo phân tích đã kiểm số" readonly></div></div>
+      <button class="b g" id="lv-prep" type="button">1. Lập phiếu LIVE (chờ duyệt)</button>
+      <div class="sec">2. Bấm ✔ Duyệt trong Telegram (chat riêng). Server tự gửi lệnh, trạng thái hiện ở danh sách phiếu.</div>
+    </div>
+  </div>
+    <div class="card opts">
+      <label><input type="checkbox" id="sw4" style="accent-color:#34d399"> Bước 4: gửi phiếu Paper (không tự duyệt)</label>
+      <label><input type="checkbox" id="sw-cam" checked style="accent-color:#38bdf8"> Camera bay theo từng bước</label>
+      <label>Nghỉ giữa các bước <input type="range" id="f-delay" min="2" max="30" value="5" style="flex:1"> <b id="f-delay-v">5s</b></label>
+    </div>
+    <button class="b g" id="b-only" type="button">🛡 Chỉ chạy các mã đạt Cổng Luật (0) → tạo phiếu Paper</button>
+    <div class="card"><div class="sec" id="rows-title"></div><div id="rows" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div></div>
+    <div class="card"><div class="sec">Hàng đợi 5 mã (tick để chọn mã chạy, bấm dòng để xem bước)</div><div id="ql" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div></div>
+    <div id="tickets" style="display:flex;flex-direction:column;gap:4px"></div>
+  </div>
+</div>
+<!-- Right Bottom Audit Log Panel with Level Filters -->
+<section id="audit-panel">
+  <div class="audit-head">
+    <div class="audit-title">
+      <span>📋 Nhật ký (Audit Log)</span>
+      <span class="audit-count" id="audit-count">0</span>
+    </div>
+    <div class="audit-actions">
+      <button class="audit-btn" id="btn-load-log" title="Tải nhật ký từ server">⟳</button>
+      <button class="audit-btn" id="btn-clear-log" title="Xóa log">Xóa</button>
+      <button class="audit-btn" id="btn-toggle-log" title="Thu gọn / Mở rộng">—</button>
+    </div>
+  </div>
+  <div class="audit-filters" id="audit-filters">
+    <button class="filter-pill active" data-filter="all">Tất cả</button>
+    <button class="filter-pill" data-filter="ok">OK</button>
+    <button class="filter-pill" data-filter="warn">Cảnh báo</button>
+    <button class="filter-pill" data-filter="err">Lỗi</button>
+  </div>
+  <div class="audit-body" id="audit-body"></div>
+</section>
+<div class="live-modal-overlay" id="cf-modal" role="dialog" aria-modal="true" aria-labelledby="cf-title"><div class="live-modal-card" style="width:420px"><div class="lm-header"><div class="lm-header-left"><div class="lm-title" id="cf-title">Xác nhận</div></div><button type="button" class="lm-close" id="cf-x" aria-label="Đóng">×</button></div><div class="lm-body"><div id="cf-msg" style="white-space:pre-line;font-size:13.5px;color:#1e293b;line-height:1.5"></div><div class="lm-actions"><button type="button" class="lm-btn-cancel" id="cf-no">Hủy</button><button type="button" class="lm-btn-confirm safe" id="cf-ok">Đồng ý</button></div></div></div></div>
+<div id="dock">
+  <div><span id="d-txt">Sẵn sàng</span><div id="d-bar"><i id="d-bar-i"></i></div></div>
+  <div class="drow"><button class="b p" id="d-run" type="button">▶ Chạy tự động</button><button class="b" id="d-next" type="button">⏭ Bước</button><button class="b" id="d-reset" type="button">↺ Đặt lại</button><button class="b" id="d-over" type="button">🔭 Toàn cảnh</button><button class="b" id="btn-dock-show" type="button">👁 Menu</button><button class="b r" id="btn-kill-dock" type="button">🛑 NGẮT</button></div>
+</div>
+<div id="st-info"><span class="x" id="st-x">✕</span><div id="st-body"></div><div style="margin-top:6px"><button class="b s" id="st-over" type="button">🔭 Toàn cảnh</button></div></div>
+
+<script>setTimeout(function(){if(!window.__han_ok){var d=document.createElement("div");d.style.cssText="position:fixed;z-index:99999;left:8px;right:8px;top:8px;background:#7f1d1d;color:#fff;padding:10px;border-radius:10px;font:13px sans-serif";d.textContent="Không tải được cảnh 3D (three.js). Kiểm tra mạng hoặc bộ chặn quảng cáo rồi tải lại trang; chi tiết trong Console.";document.body.appendChild(d)}},8000)</script><script type="importmap">
+{
+  "imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"},
+  "integrity": {"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js": "sha384-61S/Nu32S3E5+n+KpCOTb2eRYps6fVKm+9Gz1QBvSePFthb46f063Aa/qe/lykFZ", "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js": "sha384-qlO/ZugKPxAQUAvTlQoo0QECzxJIJySZmCF/DHdb2Xn/hHndFwX/vfUAC9Hbk6LP"}
+}
+</script>
+<script type="module">
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+// Procedural Web Audio API Engine: Birdsong Ambience + Office SFX
+class OfficeSoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.enabled = false;
+    this.volume = 0.55;
+    this.birdTimer = null;
+    this.breezeNode = null;
+    this.breezeGain = null;
+    this.lastKeyTick = 0;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      this.ctx = new AudioCtx();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.enabled ? this.volume : 0;
+      this.masterGain.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  toggle() {
+    this.enabled = !this.enabled;
+    if (this.enabled) {
+      this.init();
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.08);
+      }
+      this.startGentleBreeze();
+      this.startBirdsongLoop();
+      this.playConfirmDing();
+    } else {
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+      }
+      this.stopBirdsongLoop();
+      this.stopGentleBreeze();
+    }
+    this.updateUI();
+  }
+
+  autoUnlockOnFirstGesture() {
+    if (this.enabled && this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  setVolume(val0to100) {
+    this.volume = Math.max(0, Math.min(1, val0to100 / 100));
+    if (this.enabled && this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.06);
+    }
+  }
+
+  updateUI() {
+    const btn = document.getElementById('btn-audio-toggle');
+    const icon = document.getElementById('audio-icon');
+    const label = document.getElementById('audio-label');
+    if (!btn || !icon || !label) return;
+    if (this.enabled) {
+      btn.classList.add('playing');
+      icon.textContent = '🔊';
+      label.textContent = 'Âm thanh: Bật';
+    } else {
+      btn.classList.remove('playing');
+      icon.textContent = '🔇';
+      label.textContent = 'Âm thanh: Tắt';
+    }
+  }
+
+  startGentleBreeze() {
+    if (!this.ctx || !this.masterGain || this.breezeNode) return;
+    const bufferSize = this.ctx.sampleRate * 2;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = data[i];
+      data[i] *= 1.8;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 340;
+    filter.Q.value = 0.7;
+
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.045;
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    src.start();
+
+    this.breezeNode = src;
+    this.breezeGain = gain;
+  }
+
+  stopGentleBreeze() {
+    if (this.breezeNode) {
+      try { this.breezeNode.stop(); } catch (e) {}
+      try { this.breezeNode.disconnect(); } catch (e) {}
+      this.breezeNode = null;
+      this.breezeGain = null;
+    }
+  }
+
+  playSingleBirdChirp(delayOffset = 0, baseFreq = 2600) {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime + delayOffset;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    const dur = 0.09 + Math.random() * 0.08;
+    const peakFreq = baseFreq * (1.28 + Math.random() * 0.25);
+
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(peakFreq, now + dur * 0.45);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.88, now + dur);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.075, now + dur * 0.22);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  triggerBirdPhrase() {
+    if (!this.enabled) return;
+    const notes = 2 + Math.floor(Math.random() * 3);
+    const startPitch = 2300 + Math.random() * 1100;
+    for (let i = 0; i < notes; i++) {
+      this.playSingleBirdChirp(i * 0.13, startPitch + i * 190);
+    }
+  }
+
+  startBirdsongLoop() {
+    this.stopBirdsongLoop();
+    const scheduleNext = () => {
+      if (!this.enabled) return;
+      this.triggerBirdPhrase();
+      const nextMs = 2800 + Math.random() * 4200;
+      this.birdTimer = setTimeout(scheduleNext, nextMs);
+    };
+    this.birdTimer = setTimeout(scheduleNext, 600);
+  }
+
+  stopBirdsongLoop() {
+    if (this.birdTimer) {
+      clearTimeout(this.birdTimer);
+      this.birdTimer = null;
+    }
+  }
+
+  playMechanicalKeyTick() {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    if (now - this.lastKeyTick < 0.085) return;
+    this.lastKeyTick = now;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    const f = 950 + Math.random() * 450;
+    osc.frequency.setValueAtTime(f, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.028);
+
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.035);
+  }
+
+  playCourierWhoosh() {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(260, now);
+    osc.frequency.exponentialRampToValueAtTime(620, now + 0.16);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.30);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.07, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.34);
+  }
+
+  playConfirmDing() {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    [587.33, 880].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      const t0 = now + idx * 0.09;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.11, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t0);
+      osc.stop(t0 + 0.36);
+    });
+  }
+
+  playWarningTone() {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    [440, 392].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      const t0 = now + idx * 0.14;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.12, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t0);
+      osc.stop(t0 + 0.26);
+    });
+  }
+
+  playErrorAlarm() {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    [311.13, 233.08, 196.0].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 900;
+
+      const t0 = now + idx * 0.13;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.11, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(t0);
+      osc.stop(t0 + 0.28);
+    });
+  }
+}
+const soundEngine = new OfficeSoundEngine();
+
+const btnAudioToggle = document.getElementById('btn-audio-toggle');
+const audioVolSlider = document.getElementById('audio-vol');
+if (btnAudioToggle) {
+  btnAudioToggle.onclick = () => soundEngine.toggle();
+}
+if (audioVolSlider) {
+  audioVolSlider.oninput = (e) => soundEngine.setVolume(parseFloat(e.target.value));
+}
+
+let runCounter = 231;
+let currentRunId = `r-0${runCounter}`;
+let workflowHalted = false;
+let haltReason = '';
+let awaitingDecision = false;
+let conflictChoice = null;
+let currentStepIdx = -1;
+let isPlaying = false;
+let isKilled = false;
+let stepProgress = 0;
+let speedMult = 1.2;
+let activeCouriers = [];
+let liveChartData = null;
+// --- 2. SCENE, CAMERA & RENDERER ---
+const container = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdbeee0);
+scene.fog = new THREE.Fog(0xdbeee0, 55, 130);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 250);
+camera.position.set(26, 25, 28);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI / 2 - 0.04;
+controls.minDistance = 4.5;
+controls.maxDistance = 68;
+controls.target.set(0, 1.5, 0);
+
+// Lighting
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8fb996, 1.15);
+hemiLight.position.set(0, 40, 0);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+dirLight.position.set(22, 36, 18);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 2048;
+dirLight.shadow.mapSize.height = 2048;
+dirLight.shadow.camera.near = 5;
+dirLight.shadow.camera.far = 95;
+const d = 28;
+dirLight.shadow.camera.left = -d;
+dirLight.shadow.camera.right = d;
+dirLight.shadow.camera.top = d;
+dirLight.shadow.camera.bottom = -d;
+dirLight.shadow.bias = -0.0005;
+scene.add(dirLight);
+
+// --- 3. EXTERIOR ENVIRONMENT ---
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(160, 160),
+  new THREE.MeshStandardMaterial({ color: 0x7bc47f, roughness: 0.9 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.05;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+function addRoad(w, l, x, z, horiz = true) {
+  const road = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, l), roadMat);
+  road.position.set(x, -0.01, z);
+  road.receiveShadow = true;
+  scene.add(road);
+  const count = Math.floor((horiz ? w : l) / 3);
+  for (let i = -count / 2 + 0.5; i < count / 2; i++) {
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(horiz ? 1.4 : 0.16, 0.07, horiz ? 0.16 : 1.4),
+      stripeMat
+    );
+    stripe.position.set(horiz ? x + i * 3 : x, 0.001, horiz ? z : z + i * 3);
+    scene.add(stripe);
+  }
+}
+addRoad(66, 5.2, 0, -22, true);
+addRoad(66, 5.2, 0, 22, true);
+addRoad(5.2, 49.2, -30.4, 0, false);
+addRoad(5.2, 49.2, 30.4, 0, false);
+
+function addTree(x, z, scale = 1) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22 * scale, 0.3 * scale, 1.4 * scale, 8),
+    new THREE.MeshStandardMaterial({ color: 0x78350f })
+  );
+  trunk.position.y = 0.7 * scale;
+  trunk.castShadow = true;
+  g.add(trunk);
+  const crownMat = new THREE.MeshStandardMaterial({ color: 0x2e8b57, roughness: 0.7 });
+  const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.15 * scale, 14, 12), crownMat);
+  c1.position.y = 2.0 * scale;
+  c1.castShadow = true;
+  g.add(c1);
+  const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.85 * scale, 12, 10), crownMat);
+  c2.position.set(0.55 * scale, 1.75 * scale, 0.35 * scale);
+  c2.castShadow = true;
+  g.add(c2);
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+[
+  [-24, -17, 1.1], [-14, -17.5, 0.95], [14, -17.5, 1.05], [24, -17, 1.15],
+  [-24, 17, 1.0], [-12, 17.5, 0.9], [12, 17.5, 1.1], [24, 17, 1.0],
+  [-25, -6, 1.05], [-25, 6, 0.95], [25, -6, 1.0], [25, 6, 1.1]
+].forEach(([x, z, s]) => addTree(x, z, s));
+
+const cars = [];
+function createCar(color, z, dir) {
+  const car = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(2.2, 0.65, 1.15),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.35 })
+  );
+  body.position.y = 0.45;
+  body.castShadow = true;
+  car.add(body);
+  const cabin = new THREE.Mesh(
+    new THREE.BoxGeometry(1.2, 0.5, 0.98),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2 })
+  );
+  cabin.position.set(-0.1, 0.95, 0);
+  car.add(cabin);
+  car.position.set(dir > 0 ? -28 : 28, 0, z);
+  scene.add(car);
+  cars.push({ mesh: car, dir, speed: 4.5 + Math.random() * 2 });
+}
+createCar(0x3b82f6, -23.1, 1);
+createCar(0xf59e0b, -20.9, -1);
+createCar(0xef4444, 20.9, 1);
+
+// --- 4. 3D OFFICE ARCHITECTURE ---
+const officeGroup = new THREE.Group();
+scene.add(officeGroup);
+
+const floor = new THREE.Mesh(
+  new THREE.BoxGeometry(40, 0.3, 28),
+  new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 })
+);
+floor.position.y = 0.15;
+floor.receiveShadow = true;
+officeGroup.add(floor);
+
+function addCarpet(w, l, x, z, color) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(w, 0.04, l),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.85 })
+  );
+  m.position.set(x, 0.31, z);
+  m.receiveShadow = true;
+  officeGroup.add(m);
+}
+addCarpet(36, 5.5, 0, -10.2, 0xe0f2fe);
+addCarpet(11, 7.5, -12.5, -1.5, 0xede9fe);
+addCarpet(22, 7.5, 6.5, -1.5, 0xdcfce7);
+addCarpet(12, 7.5, -11.5, 8.2, 0xffe4e6);
+addCarpet(21, 7.5, 7.0, 8.2, 0xfef3c7);
+
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xbae6fd, transparent: true, opacity: 0.24, roughness: 0.1, metalness: 0.1
+});
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.3 });
+
+function addGlassWall(w, h, d, x, z) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glassMat);
+  wall.position.set(x, 0.3 + h / 2, z);
+  officeGroup.add(wall);
+  const topRail = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.08, d + 0.06), frameMat);
+  topRail.position.set(x, 0.3 + h, z);
+  officeGroup.add(topRail);
+}
+addGlassWall(40, 2.2, 0.1, 0, -14);
+addGlassWall(40, 2.2, 0.1, 0, 14);
+addGlassWall(0.1, 2.2, 28, -20, 0);
+addGlassWall(0.1, 2.2, 28, 20, 0);
+addGlassWall(14, 1.8, 0.08, -11, -6.5);
+addGlassWall(14, 1.8, 0.08, 11, -6.5);
+addGlassWall(0.08, 1.8, 6.5, -5.8, -1.5);
+addGlassWall(13, 1.8, 0.08, -11.5, 3.6);
+addGlassWall(13, 1.8, 0.08, 11.5, 3.6);
+
+// Neon PostgreSQL Core Shaft
+const neonShaftGroup = new THREE.Group();
+neonShaftGroup.position.set(0, 0.3, 3.6);
+officeGroup.add(neonShaftGroup);
+
+const shaftRing = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.1, 2.1, 0.16, 32),
+  new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.2 })
+);
+shaftRing.userData = { stationId: 'neon' };
+neonShaftGroup.add(shaftRing);
+
+const shaftCore = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.75, 1.75, 0.22, 32),
+  new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.75 })
+);
+shaftCore.userData = { stationId: 'neon' };
+neonShaftGroup.add(shaftCore);
+
+const dbHologram = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.2, 1.2, 1.8, 24, 1, true),
+  new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+);
+dbHologram.position.y = 1.0;
+dbHologram.userData = { stationId: 'neon' };
+neonShaftGroup.add(dbHologram);
+
+// --- 5. DYNAMIC LIVE CANVAS MONITOR SYSTEM ---
+const dynamicMonitors = {};
+
+function createLiveMonitor(stationId, title, accentHex, screenType) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 300;
+  const ctx = canvas.getContext('2d');
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+
+  dynamicMonitors[stationId] = {
+    id: stationId,
+    title,
+    canvas,
+    ctx,
+    texture,
+    screenType,
+    baseColor: '#' + accentHex.toString(16).padStart(6, '0'),
+    state: 'IDLE',
+    statusText: 'STANDBY — CHỜ LỆNH'
+  };
+  return texture;
+}
+
+function setMonitorState(stationId, state, statusText) {
+  const m = dynamicMonitors[stationId];
+  if (!m) return;
+  m.state = state;
+  if (statusText) m.statusText = statusText;
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function updateLiveMonitorGraphics(elapsed) {
+  const cfg = getSampleConfig();
+  const scenario = 'normal';
+
+  Object.values(dynamicMonitors).forEach((m, idx) => {
+    const { ctx, canvas, state, screenType, baseColor } = m;
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const themeColor =
+      state === 'ERROR' ? '#fb7185' :
+      state === 'WARN' ? '#fbbf24' :
+      state === 'DONE' ? '#34d399' :
+      state === 'ACTIVE' ? baseColor : '#64748b';
+
+    ctx.fillStyle = state === 'ERROR' ? '#1c0a12' : '#090e1a';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < W; gx += 32) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (let gy = 0; gy < H; gy += 32) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+
+    ctx.fillStyle = state === 'ERROR' ? 'rgba(225,29,72,0.32)' : 'rgba(30,41,59,0.9)';
+    ctx.fillRect(0, 0, W, 38);
+
+    ['#ef4444', '#f59e0b', '#22c55e'].forEach((c, ci) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(18 + ci * 16, 19, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 15px monospace';
+    ctx.fillText(m.title.toUpperCase(), 74, 24);
+
+    const pulse = 0.65 + 0.35 * Math.sin(elapsed * (state === 'ACTIVE' ? 8 : 3) + idx);
+    ctx.fillStyle = themeColor;
+    ctx.globalAlpha = state === 'IDLE' ? 0.55 : pulse;
+    drawRoundedRect(ctx, W - 125, 8, 112, 22, 11);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = '#090e1a';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(state, W - 102, 23);
+
+    ctx.fillStyle = themeColor;
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText(`> ${m.statusText}`, 18, 66);
+
+    ctx.save();
+    if (screenType === 'tech' || screenType === 'sources' || screenType === 'paper' || screenType === 'dnse') {
+      const chartX = 22, chartY = 86, chartW = W - 44, chartH = 152;
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+      ctx.strokeRect(chartX, chartY, chartW, chartH);
+
+      if (liveChartData && liveChartData.candles && liveChartData.candles.length >= 2 && (screenType === 'tech' || screenType === 'sources')) {
+        const candles = liveChartData.candles.slice(-15);
+        const minP = Math.min(...candles.map(c => c.l));
+        const maxP = Math.max(...candles.map(c => c.h));
+        const span = Math.max(0.01, maxP - minP);
+        const stepW = chartW / candles.length;
+        const maPoints = [];
+
+        candles.forEach((c, i) => {
+          const mapY = (val) => chartY + chartH - 12 - ((val - minP) / span) * (chartH - 24);
+          const yOpen = mapY(c.o);
+          const yClose = mapY(c.c);
+          const yHigh = mapY(c.h);
+          const yLow = mapY(c.l);
+          const isUp = c.c >= c.o;
+          const cx = chartX + i * stepW + stepW * 0.5;
+          maPoints.push({ x: cx, y: (yOpen + yClose) * 0.5 });
+
+          ctx.strokeStyle = isUp ? '#34d399' : '#fb7185';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx, yHigh); ctx.lineTo(cx, yLow); ctx.stroke();
+
+          ctx.fillStyle = isUp ? '#10b981' : '#f43f5e';
+          ctx.fillRect(cx - stepW * 0.26, Math.min(yOpen, yClose), stepW * 0.52, Math.max(4, Math.abs(yClose - yOpen)));
+        });
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        maPoints.forEach((pt, pi) => (pi === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+        ctx.stroke();
+
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = '13px monospace';
+        ctx.fillText(`LIVE ${liveChartData.symbol} | CLOSE: ${liveChartData.latest_close} (${liveChartData.change_pct_1d}%) | SRC: ${liveChartData.source}`, 22, 265);
+      } else {
+        const candleCount = 16;
+        const stepW = chartW / candleCount;
+        const maPoints = [];
+        for (let i = 0; i < candleCount; i++) {
+          const phase = elapsed * (state === 'ACTIVE' ? 2.4 : 0.4) + i * 0.65;
+          const trend = screenType === 'paper' && scenario === 'paper_fail' && state === 'ERROR'
+            ? -i * 3.5
+            : i * 2.8;
+          const baseMid = chartY + chartH * 0.62 - trend + Math.sin(phase) * 14;
+          const open = baseMid + Math.cos(phase * 1.3) * 10;
+          const close = baseMid - Math.sin(phase * 1.1) * 12;
+          const high = Math.min(open, close) - 9 - Math.abs(Math.sin(i + elapsed)) * 6;
+          const low = Math.max(open, close) + 9 + Math.abs(Math.cos(i + elapsed)) * 6;
+          const isUp = close < open;
+
+          const cx = chartX + i * stepW + stepW * 0.5;
+          maPoints.push({ x: cx, y: baseMid + 6 });
+
+          ctx.strokeStyle = isUp ? '#34d399' : '#fb7185';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx, high); ctx.lineTo(cx, low); ctx.stroke();
+
+          ctx.fillStyle = isUp ? '#10b981' : '#f43f5e';
+          const bodyTop = Math.min(open, close);
+          const bodyH = Math.max(5, Math.abs(close - open));
+          ctx.fillRect(cx - stepW * 0.26, bodyTop, stepW * 0.52, bodyH);
+        }
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        maPoints.forEach((pt, pi) => {
+          if (pi === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px monospace';
+        if (screenType === 'tech') {
+          ctx.fillText('HDG | MA20: VUOT | RSI(14): 61.4 | VOL: +42%', 22, 265);
+        } else if (screenType === 'sources') {
+          ctx.fillText('FEED: DNSE ENTRADE X | TICK STREAMING', 22, 265);
+        } else if (screenType === 'paper') {
+          const pTxt = scenario === 'paper_fail' && state === 'ERROR'
+            ? 'SLIPPAGE: 1.85% > NGUONG 0.5% [BLOCK DNSE]'
+            : 'PAPER MATCH: 100% | SLIPPAGE: 0.08% [OK]';
+          ctx.fillText(pTxt, 22, 265);
+        } else {
+          const dTxt = scenario === 'dnse_partial' && (state === 'WARN' || state === 'DONE')
+            ? `DNSE ORDER: KHOP 40% (${(cfg.proposed_allocation_pct * 0.4).toFixed(1)}% NAV)`
+            : `DNSE ORDER: VON NHO ${cfg.proposed_allocation_pct}% NAV`;
+          ctx.fillText(dTxt, 22, 265);
+        }
+      }
+    } else if (screenType === 'news') {
+      const isConflict = scenario === 'conflict';
+      const sentScore = isConflict ? 0.22 : 0.68;
+      ctx.fillStyle = 'rgba(30,41,59,0.7)';
+      drawRoundedRect(ctx, 22, 85, W - 44, 42, 8);
+      ctx.fill();
+
+      ctx.fillStyle = isConflict ? '#fbbf24' : '#2dd4bf';
+      drawRoundedRect(ctx, 26, 89, (W - 52) * sentScore, 34, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(isConflict ? 'SENTIMENT: TIEU CUC (HIGH_RISK_NEWS)' : 'SENTIMENT: TRUNG TINH / TICH CUC', 36, 111);
+
+      const lines = isConflict
+        ? ['[!] Tin don thanh tra du an dien gio', '[!] Ap luc ban ngan han tang manh', '[i] Nguon: 2 bao tai chinh uy tin']
+        : ['[+] Khoi ngoai mua rong nhe phien sang', '[+] Thanh khoan nganh dien on dinh', '[i] Khong co co rui ro tin xau'];
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '14px monospace';
+      lines.forEach((ln, li) => {
+        const scrollOffset = state === 'ACTIVE' ? Math.sin(elapsed * 4 + li) * 3 : 0;
+        ctx.fillText(ln, 24 + scrollOffset, 158 + li * 34);
+      });
+    } else if (screenType === 'data') {
+      const isErr = (scenario === 'data_error' && state === 'ERROR') || (state === 'ERROR');
+      const checks = [
+        { k: 'SO NEN LICH SU (1D)', ok: !isErr, v: liveChartData ? `${liveChartData.candles.length} NEN` : '200/200' },
+        { k: 'DO TRE FEED GIA DNSE', ok: !isErr, v: isErr ? 'LOI / TRE FEED!' : 'HOP LE' },
+        { k: 'KIEM TRA GIA TRAN / SAN', ok: !isErr, v: isErr ? 'CHAN' : 'HOP LE' }
+      ];
+      checks.forEach((chk, ci) => {
+        const y = 92 + ci * 54;
+        ctx.fillStyle = chk.ok ? 'rgba(16,185,129,0.16)' : 'rgba(244,63,94,0.28)';
+        drawRoundedRect(ctx, 22, y, W - 44, 42, 8);
+        ctx.fill();
+        ctx.fillStyle = chk.ok ? '#34d399' : '#fb7185';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(chk.ok ? '[PASS]' : '[FAIL]', 34, y + 26);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(chk.k, 105, y + 26);
+        ctx.fillStyle = chk.ok ? '#7dd3fc' : '#fda4af';
+        ctx.fillText(chk.v, W - 125, y + 26);
+      });
+    } else if (screenType === 'risk') {
+      const allocRatio = Math.min(1.2, cfg.proposed_allocation_pct / cfg.max_allocation_pct);
+      const orderRatio = Math.min(1.2, cfg.current_daily_orders / cfg.max_daily_orders);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '13px monospace';
+      ctx.fillText(`TY TRONG DE XUAT: ${cfg.proposed_allocation_pct}% / TRAN ${cfg.max_allocation_pct}%`, 22, 102);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(22, 110, W - 44, 22);
+      ctx.fillStyle = cfg.proposed_allocation_pct > cfg.max_allocation_pct ? '#ef4444' : '#22c55e';
+      ctx.fillRect(22, 110, Math.min(W - 44, (W - 44) * allocRatio), 22);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`SO LENH TRONG NGAY: ${cfg.current_daily_orders} / TRAN ${cfg.max_daily_orders} LENH`, 22, 162);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(22, 170, W - 44, 22);
+      ctx.fillStyle = cfg.current_daily_orders >= cfg.max_daily_orders ? '#ef4444' : '#38bdf8';
+      ctx.fillRect(22, 170, Math.min(W - 44, (W - 44) * orderRatio), 22);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(`STOP LOSS MAU: ${cfg.stop_loss_pct}% | HARD LOCK: BAT`, 22, 228);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px monospace';
+      ctx.fillText('* Tham so mau — can khop server.js', 22, 262);
+    } else if (screenType === 'han') {
+      const nodes = ['1.INIT', '2.DATA', '3.AGENTS', '4.MERGE', '5.RISK', '6.EXEC', '7.AUDIT'];
+      nodes.forEach((nd, ni) => {
+        const bx = 22 + (ni % 4) * 118;
+        const by = 92 + Math.floor(ni / 4) * 56;
+        const isDone = ni < currentStepIdx;
+        const isCur = ni === currentStepIdx;
+        ctx.fillStyle = isCur ? (state === 'ERROR' ? '#e11d48' : '#6366f1') : (isDone ? '#059669' : '#1e293b');
+        drawRoundedRect(ctx, bx, by, 108, 42, 8);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText(nd, bx + 14, by + 26);
+      });
+      ctx.fillStyle = '#a5f3fc';
+      ctx.font = '14px monospace';
+      ctx.fillText(`RUN_ID: ${currentRunId} | TY TRONG: ${cfg.proposed_allocation_pct}%`, 22, 226);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('CHE DO: PAPER TRADING (AN TOAN)', 22, 256);
+    } else if (screenType === 'gateway') {
+      const packets = ['GET /health -> RENDER GATEWAY', 'GET /api/candles-1d -> x-api-key', 'CHUAN HOA NEN 1D -> OK', `RUN_ID: ${currentRunId}`];
+      packets.forEach((pk, pi) => {
+        const offset = state === 'ACTIVE' ? ((elapsed * 40 + pi * 20) % 14) : 0;
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '14px monospace';
+        ctx.fillText(`>> ${pk}`, 24 + offset * 0.4, 102 + pi * 38);
+      });
+    } else if (screenType === 'user') {
+      drawRoundedRect(ctx, 30, 84, W - 60, 178, 12);
+      ctx.fillStyle = '#172554';
+      ctx.fill();
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(`TELEGRAM BOT — HAN ASSISTANT (${currentRunId})`, 46, 112);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '14px monospace';
+      ctx.fillText(`Ma: ${liveChartData ? liveChartData.symbol : 'HDG'} | Ty trong: ${cfg.proposed_allocation_pct}% | SL: ${cfg.stop_loss_pct}%`, 46, 144);
+      ctx.fillText(`Timeout cho duyet: ${cfg.approval_timeout_min} phut`, 46, 172);
+
+      ctx.fillStyle = state === 'ERROR' ? '#475569' : '#16a34a';
+      drawRoundedRect(ctx, 46, 194, 185, 44, 8); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px monospace';
+      ctx.fillText('[✔ DUYET LENH]', 76, 221);
+
+      ctx.fillStyle = state === 'ERROR' ? '#e11d48' : '#dc2626';
+      drawRoundedRect(ctx, 252, 194, 185, 44, 8); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText('[✖ TU CHOI]', 292, 221);
+    } else if (screenType === 'report') {
+      const lines = [
+        `BAO CAO TONG HOP (${currentRunId})`,
+        `- Tin hieu: MUA THAM DO HDG (${cfg.proposed_allocation_pct}%)`,
+        `- Cổng Luật: ${workflowHalted ? 'DA CHAN / HUY' : 'DAT CHUAN'}`,
+        '- Audit Log: DA LUU NEON POSTGRESQL'
+      ];
+      lines.forEach((ln, li) => {
+        ctx.fillStyle = li === 0 ? '#2dd4bf' : '#e2e8f0';
+        ctx.font = li === 0 ? 'bold 15px monospace' : '14px monospace';
+        ctx.fillText(ln, 24, 104 + li * 40);
+      });
+    }
+    ctx.restore();
+
+    if (state === 'ACTIVE' || state === 'WARN' || state === 'ERROR') {
+      const scanY = ((elapsed * 140 + idx * 50) % H);
+      const grad = ctx.createLinearGradient(0, scanY - 14, 0, scanY + 14);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.5, 'rgba(255,255,255,0.12)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, scanY - 14, W, 28);
+    }
+
+    m.texture.needsUpdate = true;
+  });
+}
+
+// --- 6. WORKSTATIONS, 3D VFX AURAS, PULSE RINGS & HOVER CARDS ---
+const STATION_PROFILES = {
+  sources: {
+    name: 'Nguồn dữ liệu (DNSE / Tin tức / Ảnh chart)',
+    role: 'Cung cấp dữ liệu giá, khối lượng, sổ lệnh từ DNSE / EnTrade X, nguồn tin chứng khoán và ảnh chart bạn gửi qua Telegram.',
+    rule: 'Chỉ cung cấp dữ liệu thô, không tự ra quyết định giao dịch.'
+  },
+  gateway: {
+    name: 'Lớp thu thập: n8n + Node.js Gateway',
+    role: 'Tiếp nhận lệnh/ảnh chart từ Telegram, chuẩn hóa dữ liệu đầu vào, kiểm tra định dạng và tính chỉ báo kỹ thuật bằng code trước khi chuyển cho Han.',
+    rule: 'Mọi tương tác từ Telegram đều đi qua Gateway này trước khi tới Trợ lý Han. Tùy chọn về sau: MCP chỉ đọc, không mở công cụ đặt lệnh.'
+  },
+  han: {
+    name: 'Trợ lý Han (Bộ não điều phối trung tâm)',
+    role: 'Tạo run_id, giao việc độc lập cho các Agent, tổng hợp đề xuất từ Neon, chuyển qua Cổng Luật, xin duyệt Telegram và là thực thể DUY NHẤT được gọi API đặt lệnh.',
+    rule: 'Không bao giờ đặt lệnh khi chưa qua Cổng Luật và chưa có xác nhận duyệt từ bạn.'
+  },
+  agent_data: {
+    name: 'Agent dữ liệu',
+    role: 'Kiểm tra chất lượng data (thiếu nến, trễ feed, giá bất thường). Luôn chạy đầu tiên trước mọi agent phân tích khác.',
+    rule: 'Nếu dữ liệu lỗi → báo Han dừng toàn bộ vòng chạy ngay lập tức, ghi Neon và gửi cảnh báo Telegram.'
+  },
+  agent_tech: {
+    name: 'Agent kỹ thuật',
+    role: 'Phân tích tín hiệu mua/bán dựa trên bộ luật kỹ thuật đã backtest (MA, RSI, khối lượng), kèm lý do và độ tin cậy.',
+    rule: 'Chỉ nhận việc từ Han và ghi đề xuất trực tiếp vào Neon PostgreSQL; không gọi chéo Agent tin tức.'
+  },
+  agent_news: {
+    name: 'Agent tin tức',
+    role: 'Sử dụng mô hình ngôn ngữ nhỏ để phân loại sắc thái (tích cực / trung tính / tiêu cực), phát hiện cờ rủi ro tin xấu và tóm tắt nguồn tin liên quan.',
+    rule: 'Hoạt động song song và độc lập với Agent kỹ thuật; ghi kết quả vào Neon PostgreSQL.'
+  },
+  agent_report: {
+    name: 'Agent báo cáo',
+    role: 'Tổng hợp toàn bộ tín hiệu, lý do, quyết định duyệt và kết quả thực thi thành bản tin dễ hiểu gửi bạn qua Telegram.',
+    rule: 'Ghi đầy đủ nhật ký kiểm toán (audit log) vào Neon phục vụ đối chiếu và backtest.'
+  },
+  risk: {
+    name: 'Cổng Luật (Hàng rào luật cứng)',
+    role: 'Bộ lọc an toàn bắt buộc chạy ở server (evaluateRiskGate trong server.js, chạy lại khi thực thi lệnh thật): kill switch, danh sách mã, lô 100, tối đa 15% NAV, 3 lệnh/ngày, Stop Loss. Chưa có ở server: khóa theo mức lỗ trong ngày, kiểm tra sức mua, phiên ATO/ATC.',
+    rule: 'Luật cứng không thể bỏ qua — vi phạm sẽ chặn lệnh ngay lập tức. Lưu ý: hiện server trả lỗi 422 nhưng chưa ghi lý do vào audit_logs; cần bổ sung.'
+  },
+  user: {
+    name: 'Chủ lệnh (Duyệt + Nút ngắt)',
+    role: 'Nhận cảnh báo (khi lỗi data, bị Cổng Luật chặn, bất đồng agent), bấm Duyệt / Từ chối lệnh và giữ Nút ngắt khẩn cấp.',
+    rule: 'Bạn chỉ duyệt hoặc từ chối trên Telegram — không trực tiếp gọi API đặt lệnh. Server chỉ nhận quyết định kèm chứng thực Telegram (secret token hoặc HMAC); nếu không đặt secret và NODE_ENV khác production thì bước này bị bỏ qua.'
+  },
+  paper: {
+    name: 'Chạy Thử (Đối chiếu Paper)',
+    role: 'Môi trường khớp lệnh giả lập theo dữ liệu thị trường thật để kiểm chứng độ ổn định của chiến lược trước khi dùng tiền thật.',
+    rule: 'Han thực thi Chạy Thử trước; nếu Paper lỗi đối chiếu thì dừng tại đây, không đẩy sang Sàn HOSE.'
+  },
+  dnse: {
+    name: 'Sàn HOSE (Lệnh thật — Vốn nhỏ, có hạn mức)',
+    role: 'Cổng khớp lệnh thật trên tài khoản chứng khoán DNSE sau khi Chạy Thử đã xác nhận ổn định và có lệnh duyệt hợp lệ từ Han.',
+    rule: 'Bị giới hạn vốn nhỏ; có thể khớp đủ, khớp một phần hoặc bị sàn/công ty chứng khoán từ chối.'
+  },
+  neon: {
+    name: 'Nhật ký (Neon PostgreSQL — Kho dữ liệu & Nhật ký kiểm toán)',
+    role: 'Lưu trữ run_id, chất lượng data, đề xuất độc lập của từng Agent, kết quả Cổng Luật, trạng thái duyệt/hủy và audit log toàn bộ vòng chạy. Các bảng chính: runs, paper_tickets, system_flags (kill switch), audit_logs.',
+    rule: 'Là kênh trao đổi duy nhất giữa Han và các Agent (Single Source of Truth).'
+  }
+};
+
+// ===== PHÂN LOẠI ENGINE: agent nào dùng LLM, agent nào chạy bằng code =====
+// Phân loại theo mô tả trong file này; chỉnh lại nếu hệ thống thật khác.
+const ENGINE_MAP = {
+  sources:      { type: 'ext',    tag: 'DỮ LIỆU NGOÀI', how: 'Nguồn bên ngoài (DNSE, tin tức, ảnh chart). Không phải AI.', risk: 'Có thể trễ/thiếu; ảnh chart cần đọc bằng OCR hoặc LLM nếu có.' },
+  gateway:      { type: 'code',   tag: 'CODE', how: 'n8n + Node.js: chuẩn hóa dữ liệu, tính chỉ báo (MA/RSI/Vol) bằng code.', risk: 'Không bịa số. Chỉ lỗi logic/cấu hình.' },
+  han:          { type: 'hybrid', tag: 'LLM + CODE', how: 'LLM (Gemini) điều phối và tổng hợp; gọi API đặt lệnh phải do code thực hiện sau Cổng Luật và khi bạn duyệt.', risk: 'Trung bình: LLM có thể tổng hợp sai. Đã có Cổng Luật và bạn duyệt chặn.' },
+  agent_data:   { type: 'code',   tag: 'CODE', how: 'Luật kiểm tra: thiếu nến, trễ feed, giá bất thường. Không cần LLM.', risk: 'Không bịa số.' },
+  agent_tech:   { type: 'hybrid', tag: 'LLM + CODE', how: 'Số liệu (MA/RSI/Vol) do code tính; Gemini nhận bộ nến và đưa ra tín hiệu, lý do, độ tin cậy.', risk: 'CAO: lý do có thể không khớp nến thật; độ tin cậy là số tự nêu. Nên đối chiếu bằng code.' },
+  agent_news:   { type: 'llm',    tag: 'LLM', how: 'Mô hình ngôn ngữ phân loại sắc thái, phát hiện cờ tin xấu, tóm tắt nguồn.', risk: 'CAO: có thể bịa nguồn/tin đồn hoặc phân loại sai. Bắt buộc kèm link bài thật.' },
+  agent_report: { type: 'llm',    tag: 'LLM', how: 'Viết bản tin Telegram từ dữ liệu trong Neon.', risk: 'Trung bình: có thể diễn đạt/làm tròn sai. Số liệu nên điền bằng template từ Neon.' },
+  risk:         { type: 'code',   tag: 'CODE', how: 'Luật cứng ở server: kill switch, danh sách mã, lô 100, trần tỷ trọng, số lệnh/ngày, Stop Loss.', risk: 'Không bịa số. Chỉ kiểm luật, không kiểm được chất lượng phân tích.' },
+  user:         { type: 'human',  tag: 'NGƯỜI', how: 'Bạn duyệt/từ chối trên Telegram, giữ nút ngắt khẩn cấp.', risk: 'Lớp bảo vệ cuối cùng.' },
+  paper:        { type: 'code',   tag: 'CODE', how: 'Khớp lệnh giả lập theo dữ liệu thị trường thật.', risk: 'Không bịa số.' },
+  dnse:         { type: 'ext',    tag: 'SÀN (API)', how: 'API sàn DNSE, khớp lệnh thật.', risk: 'Không phải AI; có thể khớp một phần/từ chối.' },
+  neon:         { type: 'code',   tag: 'DATABASE', how: 'PostgreSQL lưu run_id, đề xuất, audit log.', risk: 'Không bịa số.' }
+};
+function engineTagHTML(id) {
+  const e = ENGINE_MAP[id];
+  return e ? `<span class="eng-tag eng-${e.type}">${e.tag}</span>` : '';
+}
+
+const workstations = {};
+const clickableMeshes = [shaftRing, shaftCore, dbHologram];
+const labelElements = [];
+const hoverCards = {};
+let hoveredStationId = null;
+const labelsLayer = document.getElementById('labels-layer');
+
+function setHoveredStation(stationId) {
+  if (hoveredStationId === stationId) return;
+  hoveredStationId = stationId;
+  Object.entries(hoverCards).forEach(([id, card]) => {
+    if (id === stationId) {
+      card.el.classList.add('visible');
+    } else {
+      card.el.classList.remove('visible');
+    }
+  });
+}
+
+function createHoverCardForStation(id, shortTitle, posVec) {
+  const info = STATION_PROFILES[id];
+  const card = document.createElement('div');
+  card.className = 'agent-hover-card';
+  card.innerHTML = `
+    <div class="ahc-title">${info ? info.name : shortTitle}</div>
+    <div class="ahc-status">Sẵn sàng — Chờ lệnh</div>
+    <div class="ahc-role">${info ? info.role : ''}</div>
+    <div class="ahc-hint">💡 Agent này sáng lên khi tới bước của mình</div>
+  `;
+  labelsLayer.appendChild(card);
+  hoverCards[id] = {
+    el: card,
+    statusEl: card.querySelector('.ahc-status'),
+    pos: posVec
+  };
+}
+
+let camAnim = null;
+
+function focusCameraOnStation(stationId) {
+  if (stationId === 'neon') {
+    camAnim = { targetPos: new THREE.Vector3(0, 8.5, 11.5), targetLook: new THREE.Vector3(0, 1.0, 3.6) };
+    return;
+  }
+  const ws = workstations[stationId];
+  if (!ws) return;
+  const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), ws.rotY);
+  const camTarget = ws.pos.clone().add(new THREE.Vector3(0, 1.45, 0));
+  const camPos = ws.pos.clone().add(forward.multiplyScalar(4.6)).add(new THREE.Vector3(0, 3.1, 0));
+  camAnim = { targetPos: camPos, targetLook: camTarget };
+}
+
+function getSampleConfig() { return { stop_loss_pct: -5, max_allocation_pct: 15, max_daily_orders: 3, current_daily_orders: 0, approval_timeout_min: 5, proposed_allocation_pct: 12 }; }
+function inspectStation(stationId, zoomIn = true) {
+  soundEngine.autoUnlockOnFirstGesture();
+  const info = STATION_PROFILES[stationId]; if (!info) return;
+  if (zoomIn) focusCameraOnStation(stationId);
+  const mon = dynamicMonitors[stationId];
+  document.getElementById('st-body').innerHTML = '<b>' + esc(info.name) + '</b><div style="margin:4px 0;color:#7dd3fc">Màn hình: ' + esc(mon ? mon.statusText : 'Sẵn sàng') + '</div><div><b>Nhiệm vụ:</b> ' + esc(info.role) + '</div><div style="color:#fcd34d;margin-top:4px"><b>Nguyên tắc:</b> ' + esc(info.rule) + '</div>';
+  document.getElementById('st-info').style.display = 'block';
+}
+function createDeskStation(id, title, colorHex, x, z, rotY = 0, hasDualScreen = false, screenType = 'tech') {
+  const g = new THREE.Group();
+  g.position.set(x, 0.3, z);
+  g.rotation.y = rotY;
+  officeGroup.add(g);
+
+  const desk = new THREE.Mesh(
+    new THREE.BoxGeometry(2.8, 0.12, 1.4),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+  );
+  desk.position.y = 0.95;
+  desk.castShadow = true;
+  desk.receiveShadow = true;
+  desk.userData = { stationId: id };
+  g.add(desk);
+  clickableMeshes.push(desk);
+
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5 });
+  [[-1.25, -0.55], [1.25, -0.55], [-1.25, 0.55], [1.25, 0.55]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 0.1), legMat);
+    leg.position.set(lx, 0.475, lz);
+    g.add(leg);
+  });
+
+  const kbMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.25 });
+  const keyboard = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.025, 0.3), kbMat);
+  keyboard.position.set(0, 1.02, 0.18);
+  g.add(keyboard);
+
+  const liveTex = createLiveMonitor(id, title, colorHex, screenType);
+  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 });
+  const screenFaceMat = new THREE.MeshBasicMaterial({ map: liveTex });
+  const monitorMaterials = [bezelMat, bezelMat, bezelMat, bezelMat, screenFaceMat, bezelMat];
+
+  const glowMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.25 });
+
+  if (hasDualScreen) {
+    [-0.58, 0.58].forEach((mx, idx) => {
+      const mon = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.64, 0.06), monitorMaterials);
+      mon.position.set(mx, 1.44, -0.35);
+      mon.rotation.y = idx === 0 ? 0.16 : -0.16;
+      mon.userData = { stationId: id };
+      g.add(mon);
+      clickableMeshes.push(mon);
+    });
+  } else {
+    const mon = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.76, 0.06), monitorMaterials);
+    mon.position.set(0, 1.48, -0.35);
+    mon.userData = { stationId: id };
+    g.add(mon);
+    clickableMeshes.push(mon);
+  }
+
+  const deskStrip = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.04, 0.06), glowMat);
+  deskStrip.position.set(0, 1.02, 0.68);
+  g.add(deskStrip);
+
+  const pulseRingMat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity: 0.0,
+    side: THREE.DoubleSide
+  });
+  const pulseRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.75, 36), pulseRingMat);
+  pulseRing.rotation.x = -Math.PI / 2;
+  pulseRing.position.set(0, 0.04, 0.2);
+  g.add(pulseRing);
+
+  const auraMat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity: 0.0,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const auraBeam = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.55, 2.5, 24, 1, true), auraMat);
+  auraBeam.position.set(0, 1.25, 0.2);
+  g.add(auraBeam);
+
+  const chair = new THREE.Group();
+  chair.position.set(0, 0, 0.85);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 0.75), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  seat.position.y = 0.55;
+  chair.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.75, 0.12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  back.position.set(0, 0.95, 0.32);
+  chair.add(back);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.55), legMat);
+  stem.position.y = 0.275;
+  chair.add(stem);
+  g.add(chair);
+
+  const beacon = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.22, 0.08, 16),
+    new THREE.MeshBasicMaterial({ color: colorHex })
+  );
+  beacon.position.set(1.15, 1.05, 0.35);
+  g.add(beacon);
+
+  const labelPos = new THREE.Vector3(x, 2.75, z);
+  const el = document.createElement('div');
+  el.className = 'node-label';
+  el.innerHTML = `<span class="dot" style="background:#${colorHex.toString(16).padStart(6, '0')}"></span><span>${title}</span>`;
+  el.onmouseenter = () => setHoveredStation(id);
+  el.onmouseleave = () => { if (hoveredStationId === id) setHoveredStation(null); };
+  el.onclick = () => inspectStation(id, true);
+  labelsLayer.appendChild(el);
+  labelElements.push({ id, el, pos: labelPos });
+
+  createHoverCardForStation(id, title, labelPos);
+
+  workstations[id] = {
+    id, title,
+    pos: new THREE.Vector3(x, 0.3, z),
+    rotY, beacon, glowMat, kbMat,
+    pulseRing, pulseRingMat,
+    auraBeam, auraMat,
+    baseColor: colorHex
+  };
+}
+
+createDeskStation('sources', 'Nguồn dữ liệu', 0x38bdf8, -12, -10.5, 0, true, 'sources');
+createDeskStation('gateway', 'Lớp thu thập', 0x0ea5e9, 4, -10.5, 0, true, 'gateway');
+createDeskStation('han', 'Trợ lý Han', 0x818cf8, -12.5, -1.5, Math.PI / 2, true, 'han');
+
+createDeskStation('agent_data', 'Agent dữ liệu', 0x34d399, 0.5, -3.2, 0, false, 'data');
+createDeskStation('agent_tech', 'Agent kỹ thuật', 0x10b981, 6.5, -3.2, 0, true, 'tech');
+createDeskStation('agent_news', 'Agent tin tức', 0x14b8a6, 12.5, -3.2, 0, false, 'news');
+createDeskStation('agent_report', 'Agent báo cáo', 0x2dd4bf, 12.5, 0.8, Math.PI, false, 'report');
+
+createDeskStation('risk', 'Cổng Luật', 0xfb7185, -11.5, 8.2, 0, true, 'risk');
+createDeskStation('user', 'Chủ lệnh', 0xfbbf24, 1.5, 8.2, 0, false, 'user');
+createDeskStation('paper', 'Chạy Thử', 0xf59e0b, 8.0, 8.2, 0, true, 'paper');
+createDeskStation('dnse', 'Sàn HOSE', 0xf97316, 14.5, 8.2, 0, true, 'dnse');
+
+const neonPos = new THREE.Vector3(0, 2.3, 3.6);
+const neonEl = document.createElement('div');
+neonEl.className = 'node-label';
+neonEl.innerHTML = `<span class="dot" style="background:#22d3ee"></span><span>Nhật ký</span>`;
+neonEl.onmouseenter = () => setHoveredStation('neon');
+neonEl.onmouseleave = () => { if (hoveredStationId === 'neon') setHoveredStation(null); };
+neonEl.onclick = () => inspectStation('neon', true);
+labelsLayer.appendChild(neonEl);
+labelElements.push({ id: 'neon', el: neonEl, pos: neonPos });
+createHoverCardForStation('neon', 'Nhật ký', neonPos);
+
+// --- 3D DATA STREAM PARTICLE SYSTEM ---
+const STREAM_PARTICLE_COUNT = 120;
+const streamGeo = new THREE.BufferGeometry();
+const streamPositions = new Float32Array(STREAM_PARTICLE_COUNT * 3);
+const streamColors = new Float32Array(STREAM_PARTICLE_COUNT * 3);
+streamGeo.setAttribute('position', new THREE.BufferAttribute(streamPositions, 3));
+streamGeo.setAttribute('color', new THREE.BufferAttribute(streamColors, 3));
+
+const streamMat = new THREE.PointsMaterial({
+  size: 0.24,
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.92
+});
+const streamPoints = new THREE.Points(streamGeo, streamMat);
+officeGroup.add(streamPoints);
+
+let activeDataLinks = [];
+
+function updateDataStreamParticles(elapsed) {
+  const nPos = new THREE.Vector3(0, 1.35, 3.6);
+  const links = [...activeDataLinks];
+
+  activeCouriers.forEach(c => {
+    if (c.avatar.root.visible) {
+      const p = c.avatar.root.position;
+      links.push({
+        from: new THREE.Vector3(p.x, 1.35, p.z),
+        to: nPos,
+        color: c.avatar.folder.material.color,
+        isCourierTrail: true
+      });
+    }
+  });
+
+  if (links.length === 0) {
+    for (let i = 0; i < STREAM_PARTICLE_COUNT; i++) {
+      const angle = (i / STREAM_PARTICLE_COUNT) * Math.PI * 2 + elapsed * 0.6;
+      const radius = 1.45 + Math.sin(elapsed * 2 + i) * 0.25;
+      streamPositions[i * 3] = Math.cos(angle) * radius;
+      streamPositions[i * 3 + 1] = 0.6 + ((i % 10) * 0.14);
+      streamPositions[i * 3 + 2] = 3.6 + Math.sin(angle) * radius;
+      streamColors[i * 3] = 0.13;
+      streamColors[i * 3 + 1] = 0.83;
+      streamColors[i * 3 + 2] = 0.93;
+    }
+  } else {
+    for (let i = 0; i < STREAM_PARTICLE_COUNT; i++) {
+      const link = links[i % links.length];
+      const t = ((elapsed * 1.4 + (i / STREAM_PARTICLE_COUNT) * 3) % 1);
+      const pos = new THREE.Vector3().lerpVectors(link.from, link.to, t);
+      pos.y += Math.sin(t * Math.PI) * (link.isCourierTrail ? 0.65 : 1.35);
+
+      streamPositions[i * 3] = pos.x;
+      streamPositions[i * 3 + 1] = pos.y;
+      streamPositions[i * 3 + 2] = pos.z;
+
+      streamColors[i * 3] = link.color.r;
+      streamColors[i * 3 + 1] = link.color.g;
+      streamColors[i * 3 + 2] = link.color.b;
+    }
+  }
+  streamGeo.attributes.position.needsUpdate = true;
+  streamGeo.attributes.color.needsUpdate = true;
+}
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+renderer.domElement.addEventListener('pointermove', (e) => {
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(clickableMeshes, false);
+  if (hits.length > 0 && hits[0].object.userData.stationId) {
+    renderer.domElement.style.cursor = 'pointer';
+    setHoveredStation(hits[0].object.userData.stationId);
+  } else {
+    renderer.domElement.style.cursor = 'grab';
+    setHoveredStation(null);
+  }
+});
+
+let dn_ = { x: 0, y: 0 };
+renderer.domElement.addEventListener('pointerdown', (e) => { dn_ = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (Math.hypot(e.clientX - dn_.x, e.clientY - dn_.y) > 6) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(clickableMeshes, false);
+  if (hits.length > 0 && hits[0].object.userData.stationId) {
+    inspectStation(hits[0].object.userData.stationId, true);
+  }
+});
+
+// --- 7. REALISTIC HUMANOID AI AVATARS & COURIERS ---
+function createHumanoid({ suitColor = 0x1e293b, shirtColor = 0xffffff, hairColor = 0x1f2937, skinColor = 0xf1c27d, female = false, isCourier = false }) {
+  const root = new THREE.Group();
+
+  const hips = new THREE.Mesh(
+    new THREE.BoxGeometry(0.44, 0.22, 0.26),
+    new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.6 })
+  );
+  hips.position.y = 0.88;
+  hips.castShadow = true;
+  root.add(hips);
+
+  const torsoGroup = new THREE.Group();
+  torsoGroup.position.y = 0.98;
+  root.add(torsoGroup);
+
+  const torso = new THREE.Mesh(
+    new THREE.BoxGeometry(0.48, 0.56, 0.28),
+    new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.55 })
+  );
+  torso.position.y = 0.28;
+  torso.castShadow = true;
+  torsoGroup.add(torso);
+
+  const shirt = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 0.44, 0.29),
+    new THREE.MeshStandardMaterial({ color: shirtColor })
+  );
+  shirt.position.set(0, 0.33, 0.01);
+  torsoGroup.add(shirt);
+
+  const neck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.09, 0.14, 12),
+    new THREE.MeshStandardMaterial({ color: skinColor })
+  );
+  neck.position.y = 0.62;
+  torsoGroup.add(neck);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 0.86;
+  torsoGroup.add(headGroup);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.21, 20, 18),
+    new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.5 })
+  );
+  head.scale.set(0.92, 1.05, 0.96);
+  head.castShadow = true;
+  headGroup.add(head);
+
+  const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.75 });
+  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+  hairTop.position.set(0, 0.03, -0.02);
+  headGroup.add(hairTop);
+
+  if (female) {
+    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), hairMat);
+    bun.position.set(0, 0.08, -0.22);
+    headGroup.add(bun);
+  }
+
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+  [-0.075, 0.075].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), eyeMat);
+    eye.position.set(ex, 0.02, 0.185);
+    headGroup.add(eye);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.014, 0.015), hairMat);
+    brow.position.set(ex, 0.065, 0.185);
+    headGroup.add(brow);
+  });
+
+  const mouth = new THREE.Mesh(
+    new THREE.TorusGeometry(0.04, 0.009, 8, 16, Math.PI),
+    new THREE.MeshBasicMaterial({ color: 0xbe123c })
+  );
+  mouth.rotation.x = Math.PI;
+  mouth.position.set(0, -0.06, 0.185);
+  headGroup.add(mouth);
+
+  function makeLimb(w, h, d, color, x, y, z, parent) {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, y, z);
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.6 })
+    );
+    mesh.position.y = -h / 2;
+    mesh.castShadow = true;
+    pivot.add(mesh);
+    parent.add(pivot);
+    return pivot;
+  }
+
+  const leftArm = makeLimb(0.13, 0.54, 0.13, suitColor, -0.32, 0.52, 0, torsoGroup);
+  const rightArm = makeLimb(0.13, 0.54, 0.13, suitColor, 0.32, 0.52, 0, torsoGroup);
+  const leftLeg = makeLimb(0.16, 0.78, 0.17, 0x0f172a, -0.13, 0.82, 0, root);
+  const rightLeg = makeLimb(0.16, 0.78, 0.17, 0x0f172a, 0.13, 0.82, 0, root);
+
+  let folder = null;
+  if (isCourier) {
+    folder = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.06, 0.32),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7 })
+    );
+    folder.position.set(0, 0.18, 0.34);
+    torsoGroup.add(folder);
+  }
+
+  return { root, torsoGroup, headGroup, leftArm, rightArm, leftLeg, rightLeg, folder };
+}
+
+const staffAvatars = {};
+[
+  { id: 'sources', x: -12, z: -9.6, rot: Math.PI, suit: 0x0369a1, female: false },
+  { id: 'gateway', x: 4, z: -9.6, rot: Math.PI, suit: 0x0284c7, female: true },
+  { id: 'han', x: -13.4, z: -1.5, rot: Math.PI / 2, suit: 0x4338ca, female: true },
+  { id: 'agent_data', x: 0.5, z: -2.3, rot: Math.PI, suit: 0x047857, female: false },
+  { id: 'agent_tech', x: 6.5, z: -2.3, rot: Math.PI, suit: 0x059669, female: true },
+  { id: 'agent_news', x: 12.5, z: -2.3, rot: Math.PI, suit: 0x0d9488, female: false },
+  { id: 'agent_report', x: 12.5, z: -0.1, rot: 0, suit: 0x0f766e, female: true },
+  { id: 'risk', x: -11.5, z: 9.1, rot: Math.PI, suit: 0xbe123c, female: false },
+  { id: 'user', x: 1.5, z: 9.1, rot: Math.PI, suit: 0xb45309, female: false },
+  { id: 'paper', x: 8.0, z: 9.1, rot: Math.PI, suit: 0xd97706, female: true },
+  { id: 'dnse', x: 14.5, z: 9.1, rot: Math.PI, suit: 0xc2410c, female: false }
+].forEach(cfg => {
+  const av = createHumanoid({ suitColor: cfg.suit, female: cfg.female, isCourier: false });
+  av.root.position.set(cfg.x, 0.3, cfg.z);
+  av.root.rotation.y = cfg.rot;
+  av.leftArm.rotation.x = -0.85;
+  av.rightArm.rotation.x = -0.85;
+  officeGroup.add(av.root);
+  staffAvatars[cfg.id] = av;
+});
+
+function clearCouriers() {
+  activeCouriers.forEach(c => officeGroup.remove(c.avatar.root));
+  activeCouriers = [];
+}
+
+function spawnCouriers(routes, isError = false) {
+  clearCouriers();
+  if (routes && routes.length > 0) {
+    soundEngine.playCourierWhoosh();
+  }
+  routes.forEach((r, idx) => {
+    const pts = r.points.map(p => new THREE.Vector3(p[0], 0.3, p[1]));
+    const avatar = createHumanoid({
+      suitColor: r.error ? 0xe11d48 : (isError ? 0xe11d48 : r.color),
+      shirtColor: 0xffffff,
+      female: idx % 2 === 1,
+      isCourier: true
+    });
+    const badgeColor = r.error ? 0xfb7185 : (isError ? 0xfb7185 : r.color);
+    avatar.folder.material.color.setHex(badgeColor);
+    avatar.folder.material.emissive.setHex(badgeColor);
+    avatar.root.position.copy(pts[0]);
+    officeGroup.add(avatar.root);
+
+    activeCouriers.push({
+      avatar,
+      points: pts,
+      delay: r.delay || 0,
+      duration: r.duration || 0.95,
+      pinged: false
+    });
+  });
+}
+
+function applyStationHighlights(stations, errorStations = [], warnStations = [], screenStatuses = {}, bubbleTexts = {}) {
+  const nPos = new THREE.Vector3(0, 1.35, 3.6);
+  activeDataLinks = [];
+
+  Object.values(workstations).forEach(ws => {
+    const active = stations.includes(ws.id);
+    const isErr = errorStations.includes(ws.id);
+    const isWarn = warnStations.includes(ws.id);
+    const vfxColor = isErr ? 0xef4444 : (isWarn ? 0xf59e0b : ws.baseColor);
+
+    ws.glowMat.opacity = active ? 0.68 : 0.12;
+    ws.glowMat.color.setHex(vfxColor);
+    ws.kbMat.opacity = active ? 0.78 : 0.15;
+    ws.kbMat.color.setHex(vfxColor);
+
+    ws.beacon.scale.setScalar(active ? 1.48 : 1.0);
+    ws.beacon.material.color.setHex(vfxColor);
+
+    ws.pulseRingMat.color.setHex(vfxColor);
+    ws.auraMat.color.setHex(vfxColor);
+
+    if (active) {
+      activeDataLinks.push({
+        from: new THREE.Vector3(ws.pos.x, 1.45, ws.pos.z),
+        to: nPos,
+        color: new THREE.Color(vfxColor),
+        isCourierTrail: false
+      });
+    }
+
+    const hc = hoverCards[ws.id];
+    if (isErr) {
+      setMonitorState(ws.id, 'ERROR', screenStatuses[ws.id] || 'PHAT HIEN LOI / CHAN!');
+      if (hc) {
+        hc.statusEl.className = 'ahc-status error';
+        hc.statusEl.textContent = bubbleTexts[ws.id] || '⚠ Lỗi / Chặn cứng!';
+      }
+    } else if (isWarn) {
+      setMonitorState(ws.id, 'WARN', screenStatuses[ws.id] || 'CANH BAO — CHO XU LY');
+      if (hc) {
+        hc.statusEl.className = 'ahc-status warn';
+        hc.statusEl.textContent = bubbleTexts[ws.id] || '⚡ Cần xác nhận!';
+      }
+    } else if (active) {
+      setMonitorState(ws.id, 'ACTIVE', screenStatuses[ws.id] || 'DANG THAO TAC...');
+      if (hc) {
+        hc.statusEl.className = 'ahc-status';
+        hc.statusEl.textContent = bubbleTexts[ws.id] || '⚙ Đang xử lý...';
+      }
+    } else if (currentStepIdx > 0 && dynamicMonitors[ws.id]?.state === 'ACTIVE') {
+      setMonitorState(ws.id, 'DONE', 'DA HOAN TAT NHIEM VU');
+      if (hc) {
+        hc.statusEl.className = 'ahc-status done';
+        hc.statusEl.textContent = '✔ Đã hoàn tất nhiệm vụ';
+      }
+    } else if (currentStepIdx === -1) {
+      setMonitorState(ws.id, 'IDLE', 'STANDBY — CHO LENH');
+      if (hc) {
+        hc.statusEl.className = 'ahc-status';
+        hc.statusEl.textContent = 'Sẵn sàng — Chờ lệnh';
+      }
+    }
+  });
+
+  if (hoverCards.neon) {
+    const neonActive = stations.includes('neon');
+    hoverCards.neon.statusEl.className = neonActive ? 'ahc-status done' : 'ahc-status';
+    hoverCards.neon.statusEl.textContent = neonActive
+      ? '💾 Đang đồng bộ & ghi Audit Log...'
+      : 'Sẵn sàng — Lưu trữ Single Source of Truth';
+  }
+
+  labelElements.forEach(item => {
+    item.el.classList.remove('highlight', 'error-hl', 'warn-hl');
+    if (errorStations.includes(item.id)) {
+      item.el.classList.add('error-hl');
+    } else if (warnStations.includes(item.id)) {
+      item.el.classList.add('warn-hl');
+    } else if (stations.includes(item.id)) {
+      item.el.classList.add('highlight');
+    }
+  });
+}
+
+const CAM_PRESETS = {
+  overview: { pos: [26, 25, 28], target: [0, 1.5, 0] },
+  gateway: { pos: [-4, 10, -2], target: [-4, 1.5, -10.5] },
+  han: { pos: [-18, 8, 3], target: [-12.5, 1.5, -1.5] },
+  agents: { pos: [7, 9, 6], target: [6.5, 1.5, -2.5] },
+  risk: { pos: [-14, 8, 15], target: [-11.5, 1.5, 8.2] },
+  exec: { pos: [9, 8, 16], target: [8.0, 1.5, 8.2] },
+  neon: { pos: [0, 9, 12], target: [0, 1.0, 3.6] }
+};
+// --- 9. ANIMATION LOOP ---
+const clock = new THREE.Clock();
+
+function samplePolyline(points, t) {
+  if (points.length === 2) {
+    return {
+      pos: new THREE.Vector3().lerpVectors(points[0], points[1], t),
+      dir: new THREE.Vector3().subVectors(points[1], points[0])
+    };
+  }
+  const segs = points.length - 1;
+  const scaled = t * segs;
+  const segIdx = Math.min(segs - 1, Math.floor(scaled));
+  const localT = scaled - segIdx;
+  return {
+    pos: new THREE.Vector3().lerpVectors(points[segIdx], points[segIdx + 1], localT),
+    dir: new THREE.Vector3().subVectors(points[segIdx + 1], points[segIdx])
+  };
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getElapsedTime();
+
+  updateLiveMonitorGraphics(elapsed);
+  updateDataStreamParticles(elapsed);
+
+  if (camAnim) {
+    camera.position.lerp(camAnim.targetPos, 0.08);
+    controls.target.lerp(camAnim.targetLook, 0.08);
+    if (camera.position.distanceTo(camAnim.targetPos) < 0.12) camAnim = null;
+  }
+
+  dbHologram.rotation.y += dt * 0.8;
+  shaftCore.material.opacity = 0.6 + Math.sin(elapsed * 3) * 0.2;
+
+  cars.forEach(c => {
+    c.mesh.position.x += c.dir * c.speed * dt;
+    if (c.dir > 0 && c.mesh.position.x > 30) c.mesh.position.x = -30;
+    if (c.dir < 0 && c.mesh.position.x < -30) c.mesh.position.x = 30;
+  });
+
+  let anyAgentTyping = false;
+
+  Object.entries(workstations).forEach(([id, ws], i) => {
+    const monState = dynamicMonitors[id]?.state || 'IDLE';
+    const av = staffAvatars[id];
+
+    if (monState === 'ACTIVE' || monState === 'WARN' || monState === 'ERROR') {
+      const ringCycle = (elapsed * (monState === 'ERROR' ? 2.2 : 1.3) + i * 0.3) % 1;
+      ws.pulseRing.scale.setScalar(0.85 + ringCycle * 0.85);
+      ws.pulseRingMat.opacity = (1 - ringCycle) * 0.65;
+
+      ws.auraMat.opacity = 0.14 + Math.sin(elapsed * 6 + i) * 0.07;
+      ws.auraBeam.rotation.y += dt * 1.2;
+
+      ws.kbMat.opacity = 0.45 + Math.sin(elapsed * 18 + i) * 0.35;
+
+      if (monState === 'ACTIVE') anyAgentTyping = true;
+    } else {
+      ws.pulseRingMat.opacity = 0.0;
+      ws.auraMat.opacity = 0.0;
+      ws.kbMat.opacity = 0.12;
+    }
+
+    if (av && !isKilled) {
+      if (monState === 'ACTIVE') {
+        av.torsoGroup.rotation.x = 0.14 + Math.sin(elapsed * 4 + i) * 0.02;
+        av.headGroup.rotation.y = Math.sin(elapsed * 3.2 + i) * 0.22;
+        av.headGroup.rotation.x = 0.08 + Math.sin(elapsed * 7 + i) * 0.04;
+        av.leftArm.rotation.x = -0.95 + Math.sin(elapsed * 18 + i) * 0.16;
+        av.rightArm.rotation.x = -0.95 + Math.cos(elapsed * 18 + i) * 0.16;
+      } else if (monState === 'ERROR' || monState === 'WARN') {
+        av.torsoGroup.rotation.x = -0.06;
+        av.headGroup.rotation.y = Math.sin(elapsed * 9 + i) * 0.26;
+        av.headGroup.rotation.x = -0.05;
+        av.rightArm.rotation.x = -2.1 + Math.sin(elapsed * 8) * 0.18;
+        av.leftArm.rotation.x = -0.75;
+      } else if (monState === 'DONE') {
+        av.torsoGroup.rotation.x = 0;
+        av.headGroup.rotation.y = Math.sin(elapsed * 1.2 + i) * 0.08;
+        av.headGroup.rotation.x = Math.sin(elapsed * 3.5 + i) * 0.06;
+        av.leftArm.rotation.x = -0.82;
+        av.rightArm.rotation.x = -0.82;
+      } else {
+        av.torsoGroup.rotation.x = 0.03;
+        av.headGroup.rotation.y = Math.sin(elapsed * 1.1 + i) * 0.12;
+        av.headGroup.rotation.x = 0;
+        av.leftArm.rotation.x = -0.85 + Math.sin(elapsed * 5 + i) * 0.05;
+        av.rightArm.rotation.x = -0.85 + Math.cos(elapsed * 5 + i) * 0.05;
+      }
+    }
+  });
+
+  if (anyAgentTyping && (isPlaying || document.body.dataset.liveBusy === '1')) {
+    soundEngine.playMechanicalKeyTick();
+  }
+
+  if (currentStepIdx >= 0 || isKilled || activeCouriers.length > 0) {
+    stepProgress += dt * 0.32 * speedMult;
+
+    activeCouriers.forEach((c, idx) => {
+      if (stepProgress < c.delay) {
+        c.avatar.root.visible = false;
+        return;
+      }
+      if (!c.pinged) {
+        c.pinged = true;
+        if (idx > 0) soundEngine.playCourierWhoosh();
+      }
+      c.avatar.root.visible = true;
+      const t = Math.min(1, Math.max(0, (stepProgress - c.delay) / c.duration));
+      const { pos, dir } = samplePolyline(c.points, t);
+      c.avatar.root.position.copy(pos);
+
+      if (dir.lengthSq() > 0.001) {
+        c.avatar.root.rotation.y = Math.atan2(dir.x, dir.z);
+      }
+
+      if (t < 1) {
+        const stride = Math.sin(elapsed * 10 * speedMult + idx) * 0.55;
+        c.avatar.leftLeg.rotation.x = stride;
+        c.avatar.rightLeg.rotation.x = -stride;
+        c.avatar.leftArm.rotation.x = -0.55 - stride * 0.25;
+        c.avatar.rightArm.rotation.x = -0.55 + stride * 0.25;
+        c.avatar.root.position.y = 0.3 + Math.abs(Math.cos(elapsed * 10 * speedMult + idx)) * 0.05;
+      } else {
+        c.avatar.leftLeg.rotation.x = 0;
+        c.avatar.rightLeg.rotation.x = 0;
+        c.avatar.root.position.y = 0.3;
+      }
+    });
+
+  }
+
+  labelElements.forEach(item => {
+    const v = item.pos.clone().project(camera);
+    if (v.z > 1) {
+      item.el.style.opacity = '0';
+    } else {
+      item.el.style.opacity = '1';
+      const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-(v.y * 0.5) + 0.5) * window.innerHeight;
+      item.el.style.left = `${x}px`;
+      item.el.style.top = `${y}px`;
+    }
+  });
+
+  Object.entries(hoverCards).forEach(([id, card]) => {
+    if (id !== hoveredStationId) return;
+    const v = card.pos.clone().project(camera);
+    if (v.z > 1) {
+      card.el.classList.remove('visible');
+    } else {
+      const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-(v.y * 0.5) + 0.5) * window.innerHeight;
+      card.el.style.left = `${x}px`;
+      card.el.style.top = `${y}px`;
+    }
+  });
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+
+
+// ===== CHẠY TỰ ĐỘNG 4 BƯỚC / MÃ (chỉ PAPER) =====
+const $ = (id) => document.getElementById(id);
+const QSYMS = ['HPG', 'NTC', 'HDG', 'MBB', 'VIB'];
+const LABELS = ['Dữ liệu', 'AI', 'Luật', 'Phiếu'];
+const TITLES = ['Lấy dữ liệu 1D', 'Phân tích AI (Gemini)', 'Cổng Luật', 'Phiếu Paper chờ duyệt'];
+const AG = [
+  { st: ['sources', 'gateway', 'agent_data'], color: 0x38bdf8, route: [[-12, -9.5], [4, -9.5], [0.5, -2.4]], say: 'LAY DU LIEU 1D' },
+  { st: ['han', 'agent_data', 'agent_tech', 'agent_news'], color: 0x818cf8, route: [[-11.5, -1.5], [0.5, -2.4], [6.5, -2.4], [12.5, -2.4]], say: 'PHAN TICH AI' },
+  { st: ['han', 'risk'], color: 0xfb7185, route: [[-11.5, -1.5], [-11.5, 7.2]], say: 'KIEM TRA LUAT CUNG' },
+  { st: ['risk', 'user', 'paper'], color: 0xf59e0b, route: [[-11.5, 7.2], [1.5, 7.2], [8.0, 7.2]], say: 'LAP PHIEU PAPER' }
+];
+const CAMK = ['gateway', 'agents', 'risk', 'exec'];
+const RULES = { max_allocation_pct: 15, proposed_allocation_pct: 12, current_daily_orders: 0, max_daily_orders: 3, global_risk_lock: false };
+const R = { st: {}, info: {}, sel: new Set(QSYMS), view: null, list: [], i: 0, s: 0, running: false, busy: false, stop: false, paused: false, paperOnly: false, tickets: 0, fails: 0, killed: false, ana: {}, close: {}, tix: {}, orig: null, liveOn: false, liveBusy: false, ctl: new Set(), mode: 'PAPER', modal: false };
+QSYMS.forEach((s) => { R.st[s] = ['', '', '', '']; R.info[s] = [null, null, null, null]; });
+try { const u = localStorage.getItem('han_url'); if (u) $('f-url').value = u; const sv = JSON.parse(localStorage.getItem('han_sel') || 'null'); if (Array.isArray(sv)) R.sel = new Set(sv.filter((x) => QSYMS.includes(x))); } catch (_) {}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const AU = { rows: [], filter: 'all' };
+function tagOf(m) { const s = String(m), q = QSYMS.find((x) => s.startsWith(x)); if (q) return q; if (/KILL/i.test(s)) return 'KILL'; if (/LIVE|LỆNH THẬT/i.test(s)) return 'LIVE'; if (/Phiếu|TKT-/i.test(s)) return 'PHIẾU'; return 'HỆ THỐNG'; }
+function renderAudit() {
+  const body = $('audit-body'), f = AU.filter === 'all' ? AU.rows : AU.rows.filter((e) => e.level === AU.filter);
+  $('audit-count').textContent = `${f.length}/${AU.rows.length}`; body.replaceChildren();
+  if (!f.length) { const d = document.createElement('div'); d.className = 'log-empty'; d.textContent = 'Chưa có dòng log nào ở mục này.'; body.appendChild(d); return; }
+  f.forEach((e) => { const r = document.createElement('div'); r.className = 'log-row ' + e.level; [['log-time', e.time], ['log-tag', e.tag], ['log-msg', e.message]].forEach(([c, t]) => { const sp = document.createElement('span'); sp.className = c; sp.textContent = t; r.appendChild(sp); }); body.appendChild(r); });
+}
+function addAudit(level, tag, message) { AU.rows.unshift({ time: new Date().toTimeString().slice(0, 8), level, tag, message: String(message) }); if (AU.rows.length > 150) AU.rows.pop(); renderAudit(); }
+function appendLog(msg, type = 'info') { addAudit(['ok', 'warn', 'err'].includes(type) ? type : 'info', tagOf(msg), msg); }
+function say(t, bad) { const e = $('stat'); e.textContent = t; e.className = bad ? 'bad' : ''; }
+const cfg = () => ({ base: $('f-url').value.trim().replace(/\/+$/, ''), key: $('f-key').value.trim(), delay: (parseInt($('f-delay').value, 10) || 5) * 1000 });
+async function api(method, path, body, extra = {}, tag = '') {
+  const c = cfg(); const ac = new AbortController(); ac.tag = tag; R.ctl.add(ac); const to = setTimeout(() => ac.abort(), 45000);
+  try {
+    const r = await fetch(c.base + path, { method, signal: ac.signal, headers: { 'Content-Type': 'application/json', ...(c.key ? { 'x-api-key': c.key } : {}), ...extra }, body: body ? JSON.stringify(body) : undefined });
+    let data = null; try { data = await r.json(); } catch (_) { data = {}; }
+    return { ok: r.ok && !(data && data.aborted), status: r.status, data: data || {} };
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? 'Quá thời gian chờ (Render có thể đang thức dậy, thử lại sau 30–60 giây).' : 'Không kết nối được backend. Kiểm tra Base URL và mạng.');
+  } finally { clearTimeout(to); R.ctl.delete(ac); }
+}
+const why = (r) => (r.data && (r.data.reason || r.data.error_code || r.data.error)) || `HTTP ${r.status}`;
+
+// --- đồng bộ các agent trong cảnh 3D ---
+function agRun(k, sym) {
+  const a = AG[k], scr = {}, bub = {};
+  a.st.forEach((id) => { scr[id] = `${a.say} ${sym}`; }); bub[a.st[0]] = `▶ ${sym} • bước ${k + 1}/4`;
+  applyStationHighlights(a.st, [], [], scr, bub);
+  a.st.forEach((id) => setMonitorState(id, 'ACTIVE', `${a.say} ${sym}`));
+  camTo(CAMK[k]); stepProgress = 0; spawnCouriers([{ points: a.route, color: a.color, delay: 0, duration: 0.9 }]);
+}
+function agMark(k, kind, text) {
+  const a = AG[k], scr = {}, bub = {}; a.st.forEach((id) => { scr[id] = text; }); bub[a.st[0]] = text;
+  applyStationHighlights(a.st, kind === 'err' ? a.st : [], kind === 'warn' ? a.st : [], scr, bub);
+  a.st.forEach((id) => setMonitorState(id, kind === 'err' ? 'ERROR' : (kind === 'warn' ? 'WARN' : 'DONE'), text));
+}
+function agIdle() { clearCouriers(); Object.keys(dynamicMonitors).forEach((k) => setMonitorState(k, 'IDLE', 'STANDBY — CHO LENH')); applyStationHighlights([], [], [], {}, {}); }
+
+// --- hộp xác nhận trong trang (confirm() bị chặn ở một số trình duyệt nhúng) ---
+function uiConfirm(msg, o = {}) {
+  return new Promise((resolve) => {
+    const ov = $('cf-modal'), ok = $('cf-ok'), no = $('cf-no'), x = $('cf-x');
+    if (ov.classList.contains('open')) { resolve(false); return; }
+    $('cf-title').textContent = o.title || 'Xác nhận'; $('cf-msg').textContent = msg; ok.textContent = o.ok || 'Đồng ý'; ok.className = 'lm-btn-confirm' + (o.danger ? '' : ' safe');
+    ov.classList.add('open'); no.focus();
+    const done = (r) => { ov.classList.remove('open'); ok.removeEventListener('click', y); no.removeEventListener('click', n); x.removeEventListener('click', n); ov.removeEventListener('click', out); window.removeEventListener('keydown', k); resolve(r); };
+    const y = () => done(true), n = () => done(false), out = (e) => { if (e.target === ov) done(false); }, k = (e) => { if (e.key === 'Escape') done(false); };
+    ok.addEventListener('click', y); no.addEventListener('click', n); x.addEventListener('click', n); ov.addEventListener('click', out); window.addEventListener('keydown', k);
+  });
+}
+// --- chống gửi key tới máy chủ lạ ---
+const trusted = new Set(['tro-ly-han.onrender.com', 'tro-ly-han-backend.onrender.com']);
+function hostCheck(base) {
+  let u; try { u = new URL(base); } catch (_) { return 'Base URL không hợp lệ.'; }
+  if (u.protocol !== 'https:' || u.username || u.password) return 'Base URL phải là HTTPS và không chứa tài khoản.';
+  if (!trusted.has(u.hostname)) return `Máy chủ "${u.hostname}" chưa được tin cậy. Bấm 🔌 Kiểm tra để xác nhận trước khi gửi key.`;
+  return '';
+}
+// --- vòng chạy ---
+function guard() {
+  const c = cfg();
+  if (R.killed) return 'Đang khóa Kill Switch. Gỡ khóa trước khi chạy.';
+  const hk = hostCheck(c.base); if (hk) return hk;
+  if (!c.key) return 'Chưa nhập x-api-key.';
+  return '';
+}
+function build() {
+  R.list = QSYMS.filter((s) => R.sel.has(s));
+  R.list.forEach((s) => { R.st[s] = ['', '', '', '']; R.info[s] = [null, null, null, null]; });
+  R.i = 0; R.s = 0; R.tickets = 0; R.fails = 0; R.stop = false; R.paused = false; R.view = null;
+}
+async function doStep() {
+  if (R.busy || R.i >= R.list.length) return;
+  R.busy = true; document.body.dataset.liveBusy = '1';
+  const sym = R.list[R.i], st = R.st[sym], k = R.s; const t0 = Date.now(); let note = '', res = 'ok';
+  if (k === 0) R.view = null;
+  try {
+    const g = guard(); if (g) { stopRun(g, true); return; }
+    st[k] = 'run'; agRun(k, sym); renderAll(); say(`Mã ${R.i + 1}/${R.list.length} ${sym} • bước ${k + 1}/4: ${TITLES[k]}`);
+    if (k === 0) {
+      const rid = `RUN-${Date.now().toString(36).toUpperCase()}-${sym}`; R.ana[sym] = { ...(R.ana[sym] || {}), pendingRid: rid };
+      const r = await api('GET', `/api/candles-1d?symbol=${sym}&limit=30&run_id=${encodeURIComponent(rid)}`);
+      if (!r.ok) throw new Error(why(r));
+      const cd = r.data.candles || []; if (!cd.length) throw new Error('Không có nến 1D.');
+      R.close[sym] = Number(cd[cd.length - 1].c); note = `Giá đóng ${R.close[sym]} (${r.data.last_candle_time || ''})`;
+    } else if (k === 1) {
+      const a0 = R.ana[sym];
+      if (R.paperOnly && a0 && a0.entry_price && Date.now() - a0.at < 25 * 60000) { note = 'Còn hiệu lực, dùng lại'; }
+      else {
+        const rid = (a0 && a0.pendingRid) || `RUN-${Date.now().toString(36).toUpperCase()}-${sym}`; let r;
+        for (let n = 0; n < 3; n++) { r = await api('GET', `/analyze/${sym}?run_id=${encodeURIComponent(rid)}`); if (r.status === 503 || r.status === 429) { await sleep(1200); continue; } break; }
+        if (!r.ok) throw new Error(why(r));
+        const d = r.data, lv = d.data_trust && d.data_trust.level;
+        if (['STALE', 'SIMULATED'].includes(lv)) throw new Error(`Số liệu không đạt (${lv}).`);
+        R.ana[sym] = { rid, entry_price: d.entry_price, stop_loss: d.stop_loss, take_profit: d.take_profit, at: Date.now(), lv };
+        note = `${d.signal} • vào ${d.entry_price} • SL ${d.stop_loss} • tin cậy ${lv || '?'}`;
+      }
+    } else if (k === 2) {
+      const a = R.ana[sym]; if (!a || !a.entry_price) throw new Error('Chưa có phân tích.');
+      const r = await api('POST', '/api/risk-check', { run_id: a.rid, symbol: sym, mode: 'PAPER_TRADING', live_execution_enabled: false, latest_close: R.close[sym], stop_loss_pct: +(((a.stop_loss - a.entry_price) / a.entry_price) * 100).toFixed(2), ...RULES });
+      if (!r.ok && r.status !== 200) throw new Error(why(r));
+      if (r.data.passed === true) note = 'PASS'; else { res = 'block'; note = `BLOCKED: ${(r.data.reason || '').slice(0, 90)}`; }
+    } else {
+      const a = R.ana[sym]; const cap = 3;
+      if (R.mode === 'LIVE' || (!$('sw4').checked && !R.paperOnly) || R.tickets >= cap || !cfg().key) { res = 'skip'; note = R.mode === 'LIVE' ? 'Chế độ LIVE: gửi lệnh ở khung Chế độ giao dịch' : !$('sw4').checked && !R.paperOnly ? 'Chưa bật gửi phiếu' : 'Đủ giới hạn phiếu Paper trong phiên'; }
+      else {
+        const r = await api('POST', '/api/paper/prepare', { run_id: a.rid, symbol: sym, latest_close: R.close[sym], quantity: 100, mode: 'PAPER', simulated_slippage_pct: 0.08, approval_timeout_min: 5, entry_price: a.entry_price, stop_loss: a.stop_loss, take_profit: a.take_profit, stop_loss_pct: +(((a.stop_loss - a.entry_price) / a.entry_price) * 100).toFixed(2), ...RULES });
+        if (!r.ok) throw new Error(why(r));
+        const tk = r.data.ticket; if (!/^TKT-[A-Z0-9]{2,5}-[A-F0-9]{6}$/.test(String(tk && tk.ticket_id))) throw new Error('Mã phiếu không hợp lệ.'); R.tix[tk.ticket_id] = { sym, rid: a.rid, state: 'PENDING', status: 'CHỜ DUYỆT', mode: 'PAPER', entry: tk.entry_price, sl: tk.stop_loss, qty: tk.quantity }; R.tickets++; note = `Phiếu ${tk.ticket_id} chờ bạn duyệt`;
+      }
+    }
+    st[k] = res;
+    if (res === 'ok') { soundEngine.playConfirmDing(); } else { soundEngine.playWarningTone(); agMark(k, 'warn', res === 'block' ? 'BI CHAN' : 'BO QUA'); }
+  } catch (e) {
+    st[k] = 'err'; R.fails++; note = e.message; soundEngine.playErrorAlarm(); agMark(k, 'err', 'LOI — DUNG MA NAY');
+  } finally {
+    R.info[sym][k] = { ms: Date.now() - t0, msg: note };
+    appendLog(`${sym} bước ${k + 1}/4 ${TITLES[k]}: ${st[k]} (${((Date.now() - t0) / 1000).toFixed(1)}s) ${note}`, st[k] === 'err' ? 'err' : (st[k] === 'ok' ? 'ok' : 'warn'));
+    if (st[k] !== 'run') {
+      const bad = st[k] === 'err' || st[k] === 'block';
+      if (bad) for (let j = k + 1; j < 4; j++) st[j] = 'skip';
+      if (bad || k === 3) { if (!st.includes('err')) R.fails = 0; R.i++; R.s = 0; } else R.s++;
+    }
+    R.busy = false; document.body.dataset.liveBusy = '0'; renderAll();
+  }
+  if (R.fails >= 3) stopRun('3 mã lỗi liên tiếp.', true);
+  else if (R.i >= R.list.length && !R.stop) { stopRun('', false); say(R.paperOnly ? `Hoàn tất nhóm đạt Cổng Luật. Phiếu Paper: ${R.tickets}.` : `Hoàn tất ${R.list.length} mã. Phiếu Paper: ${R.tickets}.`); appendLog('Hoàn tất.', 'ok'); }
+}
+function stopRun(reason, bad, keep) {
+  R.running = false; R.stop = true; if (!keep) { clearCouriers(); } renderAll();
+  if (reason) { say(`Đã dừng: ${reason}`, bad); appendLog(`Dừng: ${reason}`, bad ? 'warn' : 'ok'); }
+}
+async function loop() {
+  while (R.running && !R.stop && R.i < R.list.length) {
+    await doStep();
+    for (let w = 0; w < cfg().delay && R.running; w += 250) await sleep(250);
+  }
+  if (R.paused && !R.running) { clearCouriers(); const k = Math.min(R.s, 3); const a = AG[k], scr = {}; a.st.forEach((id) => { scr[id] = 'TAM DUNG — CHO CHAY TIEP'; }); applyStationHighlights([], [], a.st, scr, { [a.st[0]]: '⏸ Tạm dừng' }); renderAll(); }
+}
+function eligible() { return R.list.length || (R.list = QSYMS.filter((s) => R.sel.has(s))), QSYMS.filter((s) => R.sel.has(s) && R.st[s][2] === 'ok' && R.st[s][3] !== 'ok'); }
+async function runPaperOnly() {
+  if (R.running || R.busy) return;
+  if (R.mode === 'LIVE') { say('Nút này chỉ dùng ở chế độ PAPER.', true); return; }
+  const g = guard(); if (g) { say(g, true); return; }
+  if (!cfg().key) { say('Thiếu x-api-key để gửi phiếu duyệt.', true); return; }
+  const list = eligible(); if (!list.length) { say('Chưa có mã nào đạt Cổng Luật. Hãy chạy tự động trước.', true); return; }
+  if (!(await uiConfirm(`Tạo phiếu Paper cho ${list.length} mã đạt Cổng Luật: ${list.join(', ')}?\n- Chỉ PAPER, không đặt lệnh thật.\n- Mỗi mã được lấy lại dữ liệu và kiểm tra lại Cổng Luật.\n- Phiếu không tự duyệt.`, { title: 'Tạo phiếu Paper', ok: 'Tạo phiếu' }))) return;
+  const keep = R.list.slice(); R.list = list; R.paperOnly = true; R.running = true; R.stop = false; R.paused = false; R.fails = 0;
+  for (let n = 0; n < list.length && R.running && !R.stop; n++) {
+    R.i = n; R.s = 0; const s = list[n]; R.st[s] = ['', '', '', '']; R.info[s] = [null, null, null, null]; renderAll();
+    while (R.running && !R.stop && R.i === n) { await doStep(); for (let w = 0; w < cfg().delay && R.running && R.i === n; w += 250) await sleep(250); }
+  }
+  R.paperOnly = false; if (R.running) { R.i = R.list.length; stopRun('', false); say(`Hoàn tất nhóm đạt Cổng Luật. Phiếu Paper: ${R.tickets}.`); }
+  R.list = keep; renderAll();
+}
+async function decide(tid, decision) {
+  const t = R.tix[tid]; if (!t) return; const c = cfg();
+  try {
+    const r = await api('POST', '/api/paper/decision', { run_id: t.rid, ticket_id: tid, symbol: t.sym, decision });
+    if (r.ok) {
+      const tk = r.data.ticket || {};
+      if (decision === 'APPROVE') {
+        if (t.mode === 'LIVE') { t.state = 'APPROVED'; t.deadline = tk.exec_deadline ? Date.parse(tk.exec_deadline) : Date.now() + 10 * 60000; t.status = 'ĐÃ DUYỆT (LIVE) — có 10 phút để gửi'; }
+        else { t.state = 'DONE'; t.status = 'ĐÃ DUYỆT (Paper)'; }
+        soundEngine.playConfirmDing();
+      } else { t.state = 'REJECTED'; t.status = 'ĐÃ TỪ CHỐI'; soundEngine.playWarningTone(); }
+      appendLog(`${tid}: ${t.status}`, 'ok');
+    } else { soundEngine.playErrorAlarm(); say(`Không duyệt được: ${why(r)}`, true); }
+  } catch (e) { say(e.message, true); }
+  renderAll();
+}
+// --- Lệnh thật (GĐ6): phiếu LIVE → duyệt trên Telegram → server tự gửi ---
+async function lvPrep() {
+  if (R.mode !== 'LIVE') { say('Chọn chế độ LIVE trước.', true); return; }
+  const g = guard(); if (g) { say(g, true); return; }
+  const sym = $('lv-sym').value, a = R.ana[sym], qty = parseInt($('lv-qty').value, 10);
+  if (!sym || !a || R.st[sym][2] !== 'ok' || Date.now() - a.at > 25 * 60000) { say('Chọn mã đã đạt Cổng Luật và còn phân tích hiệu lực (≤25 phút).', true); return; }
+  if (Object.values(R.tix).some((x) => x.mode === 'LIVE' && x.sym === sym && ['PENDING', 'APPROVED', 'SENDING'].includes(x.state))) { say(`Đã có phiếu LIVE đang mở cho ${sym}.`, true); return; }
+  if (!(qty >= 100) || qty % 100) { say('Khối lượng phải là bội số của 100.', true); return; }
+  if (!(await uiConfirm(`Lập phiếu LIVE: MUA ${qty} ${sym} @ ${a.entry_price} (SL ${a.stop_loss})?\nChưa gửi lệnh. Bạn còn phải duyệt và xác nhận ở bước sau.`, { title: 'Lập phiếu LIVE', ok: 'Lập phiếu', danger: true }))) return;
+  try {
+    const r = await api('POST', '/api/paper/prepare', { run_id: a.rid, symbol: sym, latest_close: R.close[sym], quantity: qty, mode: 'LIVE', simulated_slippage_pct: 0.08, entry_price: a.entry_price, stop_loss: a.stop_loss, take_profit: a.take_profit, stop_loss_pct: +(((a.stop_loss - a.entry_price) / a.entry_price) * 100).toFixed(2), ...RULES });
+    if (!r.ok) throw new Error(why(r));
+    const tk = r.data.ticket; if (!/^TKT-[A-Z0-9]{2,5}-[A-F0-9]{6}$/.test(String(tk && tk.ticket_id))) throw new Error('Mã phiếu không hợp lệ.'); R.tix[tk.ticket_id] = { sym, rid: a.rid, state: 'PENDING', status: 'CHỜ DUYỆT (LIVE)', mode: 'LIVE', entry: tk.entry_price, sl: tk.stop_loss, qty: tk.quantity };
+    soundEngine.playWarningTone(); say(`Đã lập phiếu LIVE ${tk.ticket_id}. Duyệt ở danh sách phiếu (hết hạn sau 15 phút).`); appendLog(`Phiếu LIVE ${tk.ticket_id} (${sym} ${qty})`, 'warn');
+  } catch (e) { soundEngine.playErrorAlarm(); say(e.message, true); }
+  renderAll();
+}
+async function killNow() {
+  soundEngine.autoUnlockOnFirstGesture();
+  if (R.killed) {
+    if (!(await uiConfirm('Gỡ Kill Switch trên server? Cần key quyền approve.', { title: 'Gỡ Kill Switch', ok: 'Gỡ khóa', danger: true }))) return;
+    try { const r = await api('POST', '/api/kill-switch', { active: false, actor: '3D_OFFICE_UI' }); if (r.ok && r.data.active === false) { R.killed = false; say('Đã gỡ khóa.'); } else say(`Chưa gỡ được: ${why(r)}`, true); } catch (e) { say(e.message, true); }
+    renderAll(); return;
+  }
+  R.killed = true; R.ctl.forEach((a) => { if (a.tag !== 'live') a.abort(); }); stopRun('Ngắt khẩn cấp.', true); soundEngine.playErrorAlarm();
+  applyStationHighlights(['han', 'risk', 'user'], ['han', 'risk', 'user'], [], { risk: 'KILL_SWITCH: DA KHOA!' }, { risk: '🛑 Đã khóa toàn bộ' });
+  let note = 'CHỈ KHÓA GIAO DIỆN — server chưa nhận lệnh khóa!';
+  try { const r = await api('POST', '/api/kill-switch', { active: true, actor: '3D_OFFICE_UI' }); if (r.ok) note = 'Server đã khóa (Kill Switch).'; else note += ` (${why(r)})`; } catch (e) { note += ` ${e.message}`; }
+  say(note, !/Server đã khóa/.test(note)); appendLog(`KILL_SWITCH: ${note}`, 'err'); renderAll();
+}
+async function check() {
+  const c = cfg(); soundEngine.autoUnlockOnFirstGesture();
+  try {
+    const u0 = new URL(c.base);
+    if (u0.protocol === 'https:' && !trusted.has(u0.hostname)) {
+      if (!(await uiConfirm(`Gửi x-api-key tới máy chủ LẠ "${u0.hostname}"?\nChỉ đồng ý nếu đây đúng là backend của bạn.`, { title: 'Máy chủ chưa tin cậy', ok: 'Tin cậy máy chủ này', danger: true }))) { say('Chưa tin cậy máy chủ này.', true); return; }
+      trusted.add(u0.hostname);
+    }
+  } catch (_) { /* URL sai được báo ở bước sau */ }
+  try {
+    const r = await api('GET', '/health'); const d = r.data;
+    chip('c-url', r.ok ? 'Kết nối: OK' : 'Kết nối: lỗi', r.ok);
+    if (r.ok && typeof d.kill_switch === 'boolean') { R.killed = d.kill_switch; } R.liveOn = !!(r.ok && d.live_enabled);
+    if (r.ok && d.market) R.holidayDate = d.market.session === 'HOLIDAY' ? d.market.date : (R.holidayDate === d.market.date ? '' : R.holidayDate);
+    say(r.ok ? `Backend ${d.version || ''} hoạt động. AI: ${d.ai || '?'}; LIVE: ${d.live_enabled ? 'bật' : 'tắt'}.` : `Backend lỗi: ${why(r)}`, !r.ok);
+    try { localStorage.setItem('han_url', c.base); } catch (_) {}
+  } catch (e) { chip('c-url', 'Kết nối: lỗi', false); say(e.message, true); }
+  renderAll();
+  if (cfg().key && $('c-url').textContent === 'Kết nối: OK') { await loadServerLog(true); await loadTickets(); }
+}
+
+// --- Chế độ giao dịch + hộp xác nhận lệnh thật ---
+function setMode(mode) {
+  if (mode === R.mode) return;
+  if (R.running) stopRun('Đã dừng khi đổi chế độ.', false);
+  R.mode = mode; const live = mode === 'LIVE';
+  $('mode-paper').classList.toggle('active', !live); $('mode-live').classList.toggle('active', live);
+  $('live-panel').style.display = live ? 'flex' : 'none'; $('card-mode').classList.toggle('live-box', live);
+  $('sys-dot').style.background = live ? '#dc2626' : ''; $('sw4').disabled = live; if (live) $('sw4').checked = false;
+  TITLES[3] = live ? 'Lệnh thật (LIVE) — làm tay ở khung Chế độ' : 'Phiếu Paper chờ duyệt'; LABELS[3] = live ? 'LIVE' : 'Phiếu';
+  appendLog(live ? 'Chuyển sang chế độ LIVE (lệnh thật).' : 'Chuyển về chế độ PAPER an toàn.', live ? 'warn' : 'ok');
+  say(live ? 'LIVE: chạy tự động chỉ làm bước 1–3; gửi lệnh ở khung Chế độ giao dịch.' : 'PAPER an toàn.'); renderAll();
+  if (live && $('card-mode').scrollIntoView) $('card-mode').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+// --- giờ giao dịch HOSE (giờ VN) ---
+function marketNow() {
+  const t = new Date(Date.now() + 7 * 3600e3), dow = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes(), date = t.toISOString().slice(0, 10);
+  if (dow === 0 || dow === 6) return { open: false, continuous: false, label: 'Cuối tuần' };
+  if (R.holidayDate === date) return { open: false, continuous: false, label: 'Nghỉ lễ' };
+  const S = [[540, 555, 'Mở cửa (ATO)', true, false], [555, 690, 'Khớp liên tục', true, true], [690, 780, 'Nghỉ trưa', false, false], [780, 870, 'Khớp liên tục', true, true], [870, 885, 'Đóng cửa (ATC)', true, false], [885, 900, 'Sau giờ', false, false]];
+  for (const [a, b, label, open, continuous] of S) if (m >= a && m < b) return { open, continuous, label };
+  return { open: false, continuous: false, label: m < 540 ? 'Chưa mở cửa' : 'Đã đóng cửa' };
+}
+function renderMarket() {
+  const m = marketNow(), e = $('c-mkt'); e.textContent = `TT: ${m.label}`; e.className = 'chip ' + (m.continuous ? 'ok' : (m.open ? 'run' : 'bad'));
+}
+// --- nhật ký & phiếu từ server (khôi phục sau khi tải lại trang) ---
+async function loadServerLog(silent) {
+  try {
+    const r = await api('GET', '/api/audit-logs?limit=50'); if (!r.ok) throw new Error(why(r));
+    const have = new Set(AU.rows.filter((x) => x.sid).map((x) => x.sid));
+    const rows = (r.data.logs || []).filter((x) => !have.has(x.id)).map((x) => ({ sid: x.id, time: new Date(x.created_at).toTimeString().slice(0, 8), level: ['ok', 'warn', 'err', 'info'].includes(x.level) ? x.level : 'info', tag: '☁ ' + String(x.symbol || x.station || 'SRV').slice(0, 6), message: String(x.message || x.event_type || '') }));
+    AU.rows = AU.rows.concat(rows).slice(0, 150); renderAudit();
+    if (!silent) say(`Đã tải ${rows.length} dòng nhật ký từ server.`);
+  } catch (e) { if (!silent) say(`Không tải được nhật ký server: ${e.message}`, true); }
+}
+async function loadTickets() {
+  try {
+    const r = await api('GET', '/api/tickets?limit=20'); if (!r.ok) throw new Error(why(r));
+    const MAP = { PENDING: ['PENDING', 'CHỜ DUYỆT'], APPROVED: ['APPROVED', 'ĐÃ DUYỆT'], EXECUTED_PAPER: ['DONE', 'ĐÃ DUYỆT (Paper)'], SENT_TO_BROKER: ['SENT', 'ĐÃ GỬI SÀN'], LIVE_UNKNOWN: ['UNKNOWN', 'MƠ HỒ — KHÔNG ĐẶT LẠI'], RECONCILED_SENT: ['SENT', 'ĐÃ ĐỐI SOÁT: ĐÃ VÀO SÀN'], RECONCILED_NOT_SENT: ['DONE', 'ĐÃ ĐỐI SOÁT: CHƯA VÀO SÀN'], LIVE_FAILED: ['FAILED', 'SÀN TỪ CHỐI'], REJECTED: ['REJECTED', 'ĐÃ TỪ CHỐI'], EXECUTING: ['SENDING', 'ĐANG GỬI'], EXPIRED: ['DONE', 'HẾT HẠN'], CANCELLED_KILL: ['DONE', 'HỦY DO KILL SWITCH'] };
+    (r.data.tickets || []).slice().reverse().forEach((tk) => {
+      const id = String(tk.ticket_id), m = MAP[tk.status];
+      if (!/^TKT-[A-Z0-9]{2,5}-[A-F0-9]{6}$/.test(id) || !m) return;
+      if (m[0] === 'PENDING' && !(Date.parse(tk.expires_at) > Date.now())) return;
+      if (m[0] === 'APPROVED' && !(Date.parse(tk.exec_deadline) > Date.now())) return;
+      R.tix[id] = { sym: String(tk.symbol), rid: String(tk.run_id), state: m[0], status: m[1] + (tk.mode === 'LIVE' ? ' (LIVE)' : ''), mode: tk.mode === 'LIVE' ? 'LIVE' : 'PAPER', entry: Number(tk.entry_price), sl: Number(tk.stop_loss), qty: Number(tk.quantity), deadline: Date.parse(tk.exec_deadline) || 0 };
+    });
+    renderAll();
+  } catch (_) { /* chưa có phiếu cũ */ }
+}
+setInterval(() => { // trạng thái đổi từ Telegram
+  if (cfg().key && Object.values(R.tix).some((t) => ['PENDING', 'APPROVED', 'SENDING'].includes(t.state))) loadTickets();
+}, 15000);
+async function ticketAction(id, act) {
+  if (act === 'APPROVE' || act === 'REJECT') return decide(id, act);
+  const t = R.tix[id]; if (!t) return;
+  if (act === 'STATUS') {
+    try {
+      const r = await api('GET', `/api/live/status/${encodeURIComponent(id)}`); if (!r.ok) throw new Error(why(r));
+      const d = r.data, tk = d.ticket || {}, br = d.broker && d.broker.outcome === 'OK' ? ` • Sàn: ${d.broker.status}` : (d.broker && d.broker.reason ? ` • Sàn: ${d.broker.reason}` : '');
+      say(`${id}: ${tk.status}${br}. ${d.advice || ''}`); appendLog(`Tra cứu ${id}: ${tk.status}${br}`, 'info');
+    } catch (e) { say(e.message, true); }
+    return;
+  }
+  if (act === 'RECON_SENT' || act === 'RECON_NOT') {
+    const sent = act === 'RECON_SENT';
+    if (!(await uiConfirm(`Bạn đã KIỂM TRA trên DNSE/EnTrade X và lệnh ${sent ? 'ĐÃ VÀO SÀN' : 'CHƯA VÀO SÀN'}?\nGhi nhận cho phiếu ${id}. Cần key quyền approve.`, { title: 'Đối soát lệnh mơ hồ', ok: 'Ghi nhận', danger: true }))) return;
+    try {
+      const r = await api('POST', `/api/live/reconcile/${encodeURIComponent(id)}`, { outcome: sent ? 'SENT' : 'NOT_SENT', note: 'Đối soát tay từ giao diện 3D' }); if (!r.ok) throw new Error(why(r));
+      t.state = sent ? 'SENT' : 'DONE'; t.status = sent ? 'ĐÃ ĐỐI SOÁT: ĐÃ VÀO SÀN' : 'ĐÃ ĐỐI SOÁT: CHƯA VÀO SÀN'; appendLog(`Đối soát ${id}: ${sent ? 'đã vào sàn' : 'chưa vào sàn'}`, sent ? 'warn' : 'ok'); say(t.status);
+    } catch (e) { say(e.message, true); }
+    renderAll();
+  }
+}
+// --- hiển thị ---
+function chip(id, t, ok) { const e = $(id); e.textContent = t; e.className = 'chip ' + (ok === null ? '' : ok ? 'ok' : 'bad'); }
+function renderAll() {
+  const cls = { '': '', run: 'run', ok: 'ok', err: 'bad', block: 'bad', skip: 'skip' }, ico = { '': '·', run: '…', ok: '✔', err: '✖', block: '⛔', skip: '–' };
+  const lst = R.list.length ? R.list : QSYMS.filter((s) => R.sel.has(s));
+  $('ql').innerHTML = QSYMS.map((s) => `<div class="qr${R.sel.has(s) ? '' : ' off'}${(R.view || lst[Math.min(R.i, lst.length - 1)]) === s ? ' sel' : ''}" data-sym="${s}"><span><input type="checkbox" data-chk="${s}" ${R.sel.has(s) ? 'checked' : ''} ${R.running || R.busy ? 'disabled' : ''}> <b>${s}</b></span><span class="chips">${R.st[s].map((x, k) => `<span class="chip ${cls[x]}">${ico[x]} ${LABELS[k]}</span>`).join('')}</span></div>`).join('');
+  const vs = R.view || lst[Math.min(R.i, lst.length - 1)] || QSYMS[0];
+  const total = lst.length * 4, done = lst.reduce((n, s) => n + R.st[s].filter((x) => x && x !== 'run').length, 0), pct = total ? Math.round(done * 100 / total) : 0;
+  $('rows-title').textContent = `Tiến trình ${vs} • ${done}/${total} bước (${pct}%)`;
+  const rc = { '': '', run: ' run', ok: ' ok', err: ' err', block: ' blk', skip: ' skip' }, rt = { '': 'chờ', run: 'đang chạy…', ok: 'đạt', err: 'lỗi', block: 'bị chặn', skip: 'bỏ qua' };
+  $('rows').innerHTML = TITLES.map((n, k) => { const x = R.st[vs][k], inf = R.info[vs][k]; return `<div class="rw${rc[x]}"><b>${x === 'ok' ? '✔' : k + 1}</b>${n}<span>${rt[x]}${inf ? ` • ${(inf.ms / 1000).toFixed(1)}s` : ''}${inf && inf.msg ? '<br>' + esc(inf.msg) : ''}</span></div>`; }).join('');
+  $('pbar-i').style.width = pct + '%'; $('d-bar-i').style.width = pct + '%';
+  const active = R.running || R.busy, sym = lst[Math.min(R.i, lst.length - 1)] || '';
+  $('d-txt').textContent = active ? `▶ ${sym} • bước ${R.s + 1}/4 ${LABELS[R.s]} • ${pct}%` : (R.paused ? `⏸ Tạm dừng • ${sym} • bước ${R.s + 1}/4 • ${pct}%` : `Sẵn sàng • ${lst.length} mã • ${pct}%`);
+  const lbl = R.running ? '⏸ Tạm dừng' : '▶ Chạy tự động'; $('b-run').textContent = lbl; $('d-run').textContent = lbl;
+  [$('b-next'), $('d-next')].forEach((b) => { b.disabled = active; }); [$('b-reset'), $('d-reset')].forEach((b) => { b.disabled = R.busy; });
+  const n = eligible().length; $('b-only').textContent = `🛡 Chỉ chạy các mã đạt Cổng Luật (${n}) → tạo phiếu Paper`; $('b-only').disabled = !n || active || R.mode === 'LIVE';
+  $('tickets').innerHTML = Object.entries(R.tix).map(([id, t]) => `<div class="tk"><b>${esc(id)}</b><span>${t.mode === 'LIVE' ? '💰 ' : ''}${esc(t.status)}</span>${t.state === 'PENDING' ? `${t.mode === 'LIVE' ? '<small>Duyệt trên Telegram</small>' : `<button class="b s g" data-tk="${esc(id)}" data-d="APPROVE">✔ Duyệt</button>`}<button class="b s r" data-tk="${esc(id)}" data-d="REJECT">✖ Từ chối</button>` : ''}${t.mode === 'LIVE' && (t.state === 'SENT' || t.state === 'UNKNOWN') ? `<button class="b s" data-tk="${esc(id)}" data-d="STATUS">🔎 Tra cứu</button>` : ''}${t.state === 'UNKNOWN' ? `<button class="b s g" data-tk="${esc(id)}" data-d="RECON_SENT">✔ Đã vào sàn</button><button class="b s r" data-tk="${esc(id)}" data-d="RECON_NOT">✖ Chưa vào sàn</button>` : ''}</div>`).join('');
+  const c = cfg(); chip('c-key', c.key ? 'Key: đã nhập' : 'Key: chưa nhập', !!c.key);
+  if (!/^(Kết nối: OK|Kết nối: lỗi)$/.test($('c-url').textContent)) chip('c-url', /^https:\/\//i.test(c.base) ? 'Kết nối: HTTPS' : 'Kết nối: thiếu HTTPS', /^https:\/\//i.test(c.base));
+  chip('c-mode', 'Chế độ: ' + R.mode, R.mode === 'PAPER'); chip('c-kill', R.killed ? 'Khóa: BẬT' : 'Khóa: tắt', !R.killed);
+  $('btn-kill-top').querySelector('.ic').textContent = R.killed ? '🔓' : '🛑'; $('btn-kill-top').querySelector('.tx').textContent = R.killed ? ' GỠ KHÓA' : ' NGẮT'; $('btn-kill-dock').textContent = R.killed ? '🔓 GỠ KHÓA' : '🛑 NGẮT';
+  chip('c-live', R.liveOn ? 'LIVE: server bật' : 'LIVE: tắt', R.liveOn ? false : null); renderMarket(); renderLive();
+}
+function setOpts(sel, html, keep) { if (sel.dataset.h === html) return; sel.dataset.h = html; const cur = sel.value; sel.innerHTML = html; if (keep && [...sel.options].some((o) => o.value === cur)) sel.value = cur; }
+function renderLive() {
+  const fresh = (s) => R.st[s][2] === 'ok' && R.ana[s] && R.ana[s].entry_price && Date.now() - R.ana[s].at < 25 * 60000;
+  const syms = QSYMS.filter(fresh);
+  setOpts($('lv-sym'), syms.length ? syms.map((s) => `<option>${s}</option>`).join('') : '<option value="">— chưa có mã đạt —</option>', true);
+  const mk = marketNow();
+  $('lv-info').textContent = !R.liveOn ? '🔒 Server chưa bật giao dịch thật (LIVE_TRADING_ENABLED). Bấm Kiểm tra để cập nhật.' : (R.killed ? '🔒 Đang khóa Kill Switch.' : (!mk.continuous ? `⏰ Thị trường đang "${mk.label}" — lệnh thật chỉ lập/gửi lúc khớp liên tục.` : '1) Lập phiếu LIVE → 2) Duyệt trên Telegram (chat riêng) → Server tự gửi lệnh.'));
+  const can = R.liveOn && !R.killed && R.mode === 'LIVE' && marketNow().continuous;
+  $('lv-prep').disabled = !can || !syms.length || R.busy || R.liveBusy;
+}
+
+// --- bố cục: giữ cảnh 3D ở vùng trống, không bị menu/dock che (dùng view offset, camera vẫn xoay/zoom) ---
+const FOCUS = new THREE.Vector3(1.5, 1.2, -1.2);
+function freeRect() {
+  const W = window.innerWidth, H = window.innerHeight, hid = document.body.classList.contains('ui-hidden');
+  if (hid) return { x: 0, y: 0, w: W, h: Math.max(200, H - $('dock').offsetHeight - 16) };
+  if (W <= 820) { const y = Math.round($('topbar').getBoundingClientRect().bottom) + 40; return { x: 0, y, w: W, h: Math.max(200, H - y - $('panel').offsetHeight - 16) }; }
+  const x = $('panel').offsetWidth + 24; return { x, y: 0, w: Math.max(300, W - x), h: H };
+}
+function applyView() {
+  document.documentElement.style.setProperty('--tb', Math.round($('topbar').getBoundingClientRect().bottom) + 'px');
+  const W = window.innerWidth, H = window.innerHeight, r = freeRect();
+  camera.aspect = W / H; camera.setViewOffset(W, H, -(r.x + r.w / 2 - W / 2), -(r.y + r.h / 2 - H / 2), W, H); camera.updateProjectionMatrix(); renderer.setSize(W, H);
+}
+function goOverview(instant) {
+  const o = CAM_PRESETS.overview, pos = new THREE.Vector3(...o.pos), look = new THREE.Vector3(...o.target);
+  if (instant) { camera.position.copy(pos); controls.target.copy(look); camAnim = null; } else camAnim = { targetPos: pos, targetLook: look };
+  document.getElementById('st-info').style.display = 'none';
+}
+function camTo(name) { if (!$('sw-cam').checked) return; const p = CAM_PRESETS[name]; if (p) camAnim = { targetPos: new THREE.Vector3(...p.pos), targetLook: new THREE.Vector3(...p.target) }; }
+function setUiHidden(h) { document.body.classList.toggle('ui-hidden', h); setTimeout(() => { applyView(); goOverview(false); }, 30); setTimeout(applyView, 120); }
+
+// --- gắn sự kiện ---
+document.addEventListener('pointerdown', () => soundEngine.autoUnlockOnFirstGesture(), { once: true });
+$('f-delay').oninput = () => { $('f-delay-v').textContent = $('f-delay').value + 's'; };
+['f-key', 'f-url'].forEach((id) => { $(id).addEventListener('input', renderAll); });
+const runBtn = async () => { soundEngine.autoUnlockOnFirstGesture(); if (R.running) { R.paused = true; stopRun('Bạn tạm dừng.', false, true); return; }
+  if (R.i >= R.list.length) build(); if (!R.list.length) { say('Chọn ít nhất 1 mã trong hàng đợi.', true); return; }
+  const g = guard(); if (g) { say(g, true); return; }
+  if (!(await uiConfirm(`Chạy tự động ${R.list.length} mã: ${R.list.join(', ')}?\n- Chỉ PAPER, không đặt lệnh thật.\n- Phiếu Paper (nếu bật) vẫn do bạn duyệt.`, { title: 'Chạy tự động', ok: 'Bắt đầu' }))) return;
+  R.paused = false; R.running = true; R.stop = false; renderAll(); loop(); };
+const nextBtn = async () => { if (R.running || R.busy) return; if (R.i >= R.list.length) build(); if (!R.list.length) { say('Chọn ít nhất 1 mã trong hàng đợi.', true); return; } R.stop = false; R.paused = false; await doStep(); };
+const resetBtn = () => { if (R.busy) return; R.running = false; R.paperOnly = false; QSYMS.forEach((s) => { R.st[s] = ['', '', '', '']; R.info[s] = [null, null, null, null]; }); R.list = []; build(); R.tix = {}; agIdle(); say('Đã đặt lại.'); renderAll(); };
+['b-run', 'd-run'].forEach((id) => { $(id).onclick = runBtn; }); ['b-next', 'd-next'].forEach((id) => { $(id).onclick = nextBtn; }); ['b-reset', 'd-reset'].forEach((id) => { $(id).onclick = resetBtn; });
+$('b-only').onclick = runPaperOnly; $('b-check').onclick = check;
+['btn-kill-top', 'btn-kill-dock'].forEach((id) => { $(id).onclick = killNow; });
+['btn-over-top', 'd-over', 'st-over'].forEach((id) => { $(id).onclick = () => goOverview(false); }); $('st-x').onclick = () => { $('st-info').style.display = 'none'; };
+['lv-sym'].forEach((id) => { $(id).addEventListener('input', renderLive); $(id).addEventListener('change', renderLive); });
+$('lv-prep').onclick = lvPrep; 
+$('mode-paper').onclick = () => setMode('PAPER'); $('mode-live').onclick = () => setMode('LIVE');
+$('audit-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-filter]'); if (!b) return; AU.filter = b.dataset.filter; document.querySelectorAll('.filter-pill').forEach((x) => x.classList.toggle('active', x === b)); renderAudit(); });
+$('btn-clear-log').onclick = () => { AU.rows = []; renderAudit(); };
+$('btn-load-log').onclick = () => loadServerLog(false);
+$('btn-toggle-log').onclick = () => { const p = $('audit-panel'); p.classList.toggle('collapsed'); $('btn-toggle-log').textContent = p.classList.contains('collapsed') ? '▢' : '—'; };
+if (window.innerWidth <= 820) { $('audit-panel').classList.add('collapsed'); $('btn-toggle-log').textContent = '▢'; }
+$('btn-ui-hide').onclick = () => setUiHidden(true); $('btn-dock-show').onclick = () => setUiHidden(false);
+$('ql').addEventListener('click', (e) => {
+  const chk = e.target.closest('[data-chk]');
+  if (chk) { chk.checked ? R.sel.add(chk.dataset.chk) : R.sel.delete(chk.dataset.chk); try { localStorage.setItem('han_sel', JSON.stringify([...R.sel])); } catch (_) {} if (!R.running && !R.busy) build(); renderAll(); return; }
+  const row = e.target.closest('.qr'); if (row) { R.view = row.dataset.sym; renderAll(); }
+});
+$('tickets').addEventListener('click', (e) => { const b = e.target.closest('[data-tk]'); if (b) ticketAction(b.dataset.tk, b.dataset.d); });
+window.addEventListener('keydown', (e) => { if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) setUiHidden(!document.body.classList.contains('ui-hidden')); });
+window.addEventListener('resize', () => { applyView(); });
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => applyView()); ro.observe($('panel')); ro.observe($('dock')); ro.observe($('topbar')); }
+build(); renderAll(); applyView(); goOverview(true); setTimeout(() => { applyView(); goOverview(true); }, 150); setInterval(renderLive, 15000); setInterval(renderMarket, 30000);
+appendLog('Văn phòng AI 3D v5 sẵn sàng: nhập key rồi bấm Kiểm tra.', 'ok'); window.__han_ok = true;
+animate();
+
+</script>
+</body>
+</html>
