@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-ewUxKdVkLbV/bep2/J0p/lJIRB2FBv9Y5bPRdPy+l9E=' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com https://tro-ly-han.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-0o/z9DLsF4K44mdzeDevQSSen2s8q+aq3MsP3zGn7l0=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Văn phòng AI 3D — Trợ lý Han 2.0 (Giai đoạn 6 • Live Execution Gate)</title>
+<title>Văn phòng AI 3D — Trợ lý Han 2.0 (Phiên bản Giáng Sinh 🎄)</title>
 <style>
   :root {
-    --bg: #d9f2e6;
+    --bg: #0f1f38;
     --panel: rgba(15, 23, 42, 0.90);
     --border: rgba(148, 163, 184, 0.25);
     --text: #f8fafc;
@@ -944,6 +944,16 @@ details.card:not([open])>summary::after{content:'▸'}
   #st-info{left:8px!important;right:8px!important;width:auto!important;top:calc(var(--tb,52px) + 50px)!important;bottom:auto!important}
 }
 
+
+  .xmas-banner {
+    background: linear-gradient(135deg, rgba(185, 28, 28, 0.92), rgba(21, 128, 61, 0.92));
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    color: #fef9c3;
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(220, 38, 38, 0.35);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  @media (max-width: 820px) { .xmas-banner { display: none; } }
 </style>
 </head>
 <body>
@@ -951,7 +961,7 @@ details.card:not([open])>summary::after{content:'▸'}
 <div id="canvas-wrap"></div>
 <div id="labels-layer"></div>
 <div class="top-bar" id="topbar">
-  <div class="brand"><span class="brand-dot" id="sys-dot"></span><span class="tx">Văn phòng AI 3D — Trợ lý Han</span><span class="tx-m">Trợ lý Han 3D</span></div>
+  <div class="brand"><span class="brand-dot" id="sys-dot"></span><span class="tx">🎄 Văn phòng AI 3D — Trợ lý Han (Giáng Sinh)</span><span class="tx-m">🎄 Han 3D</span><span class="xmas-banner">❄️ Merry Christmas</span></div>
   <div class="tb-actions">
     <div class="audio-bar" title="Bật/tắt âm thanh văn phòng 3D">
       <button class="audio-toggle-btn" id="btn-audio-toggle"><span id="audio-icon">🔇</span><span id="audio-label">Âm thanh: Tắt</span><span class="eq-bars"><span></span><span></span><span></span></span></button>
@@ -975,6 +985,7 @@ details.card:not([open])>summary::after{content:'▸'}
         <div class="fld"><small>Backend Base URL (Render)</small><input class="in" id="f-url" value="https://tro-ly-han-backend.onrender.com" autocomplete="off" inputmode="url"></div>
         <div class="row"><div class="fld"><small>x-api-key (nên dùng read/write; hạn chế approve trên trình duyệt)</small><input class="in" id="f-key" type="password" autocomplete="off"></div></div>
         <button class="b" id="b-check" type="button">🔌 Kiểm tra kết nối</button>
+        <div class="row"><div class="fld"><small>Quét qua n8n (báo cáo về Telegram)</small><select class="in" id="n8n-sym"></select></div><button class="b" id="b-n8n" type="button">📡 Quét 1 mã</button></div>
       </div>
     </details>
   <div class="mode-card" id="card-mode">
@@ -1341,8 +1352,8 @@ let liveChartData = null;
 // --- 2. SCENE, CAMERA & RENDERER ---
 const container = document.getElementById('canvas-wrap');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xdbeee0);
-scene.fog = new THREE.Fog(0xdbeee0, 55, 130);
+scene.background = new THREE.Color(0x0f1f38);
+scene.fog = new THREE.Fog(0x0f1f38, 52, 125);
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 250);
 camera.position.set(26, 25, 28);
@@ -1363,11 +1374,11 @@ controls.maxDistance = 68;
 controls.target.set(0, 1.5, 0);
 
 // Lighting
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8fb996, 1.15);
+const hemiLight = new THREE.HemisphereLight(0xcfe8ff, 0x2b3e50, 0.95);
 hemiLight.position.set(0, 40, 0);
 scene.add(hemiLight);
 
-const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+const dirLight = new THREE.DirectionalLight(0xffe4b5, 1.25);
 dirLight.position.set(22, 36, 18);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.width = 2048;
@@ -1385,7 +1396,7 @@ scene.add(dirLight);
 // --- 3. EXTERIOR ENVIRONMENT ---
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(160, 160),
-  new THREE.MeshStandardMaterial({ color: 0x7bc47f, roughness: 0.9 })
+  new THREE.MeshStandardMaterial({ color: 0xeef6ff, roughness: 0.92 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.05;
@@ -1417,21 +1428,38 @@ addRoad(5.2, 49.2, 30.4, 0, false);
 function addTree(x, z, scale = 1) {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.22 * scale, 0.3 * scale, 1.4 * scale, 8),
-    new THREE.MeshStandardMaterial({ color: 0x78350f })
+    new THREE.CylinderGeometry(0.2 * scale, 0.28 * scale, 1.2 * scale, 8),
+    new THREE.MeshStandardMaterial({ color: 0x5c3a21 })
   );
-  trunk.position.y = 0.7 * scale;
+  trunk.position.y = 0.6 * scale;
   trunk.castShadow = true;
   g.add(trunk);
-  const crownMat = new THREE.MeshStandardMaterial({ color: 0x2e8b57, roughness: 0.7 });
-  const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.15 * scale, 14, 12), crownMat);
-  c1.position.y = 2.0 * scale;
-  c1.castShadow = true;
-  g.add(c1);
-  const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.85 * scale, 12, 10), crownMat);
-  c2.position.set(0.55 * scale, 1.75 * scale, 0.35 * scale);
-  c2.castShadow = true;
-  g.add(c2);
+  const pineMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.8 });
+  const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 });
+  [
+    { r: 1.35, h: 1.8, y: 1.85 },
+    { r: 1.05, h: 1.6, y: 2.85 },
+    { r: 0.72, h: 1.3, y: 3.75 }
+  ].forEach((tier) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(tier.r * scale, tier.h * scale, 10), pineMat);
+    cone.position.y = tier.y * scale;
+    cone.castShadow = true;
+    g.add(cone);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(tier.r * 0.56 * scale, tier.h * 0.4 * scale, 10), snowMat);
+    cap.position.y = (tier.y + tier.h * 0.33) * scale;
+    g.add(cap);
+  });
+  // Warm glowing outdoor fairy dots on each pine
+  const dotColors = [0xfef08a, 0xf87171, 0x38bdf8, 0x4ade80];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + x;
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.09 * scale, 8, 8),
+      new THREE.MeshBasicMaterial({ color: dotColors[i % dotColors.length] })
+    );
+    bulb.position.set(Math.cos(a) * 0.92 * scale, (1.7 + (i % 3) * 0.65) * scale, Math.sin(a) * 0.92 * scale);
+    g.add(bulb);
+  }
   g.position.set(x, 0, z);
   scene.add(g);
 }
@@ -1514,6 +1542,183 @@ addGlassWall(14, 1.8, 0.08, 11, -6.5);
 addGlassWall(0.08, 1.8, 6.5, -5.8, -1.5);
 addGlassWall(13, 1.8, 0.08, -11.5, 3.6);
 addGlassWall(13, 1.8, 0.08, 11.5, 3.6);
+
+// ===== 🎄 TRANG TRÍ GIÁNG SINH (CHRISTMAS EDITION) =====
+const xmasTwinkles = [];
+const xmasLightColors = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8, 0xf472b6, 0xffffff];
+
+function addSantaHat(parentHeadGroup) {
+  const brim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.185, 0.048, 10, 20),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })
+  );
+  brim.rotation.x = Math.PI / 2;
+  brim.position.set(0, 0.145, 0);
+  parentHeadGroup.add(brim);
+
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.18, 0.34, 16),
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 })
+  );
+  cone.position.set(0.03, 0.31, -0.04);
+  cone.rotation.z = -0.22;
+  cone.rotation.x = -0.18;
+  parentHeadGroup.add(cone);
+
+  const pom = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })
+  );
+  pom.position.set(0.095, 0.45, -0.09);
+  parentHeadGroup.add(pom);
+}
+
+// Grand Central Christmas Tree (gần trục Neon ở trung tâm văn phòng)
+const xmasTreeGroup = new THREE.Group();
+xmasTreeGroup.position.set(-5.8, 0.3, 3.6);
+officeGroup.add(xmasTreeGroup);
+xmasTreeGroup.scale.setScalar(0.55); // thu nhỏ để không che Trợ lý Han
+
+const xBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.85, 1.05, 0.25, 20),
+  new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 })
+);
+xBase.position.y = 0.125;
+xmasTreeGroup.add(xBase);
+
+const xTrunk = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.28, 0.34, 0.95, 10),
+  new THREE.MeshStandardMaterial({ color: 0x5c3a21 })
+);
+xTrunk.position.y = 0.6;
+xmasTreeGroup.add(xTrunk);
+
+const xPineMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.72 });
+[
+  { r: 2.05, h: 2.2, y: 1.9 },
+  { r: 1.62, h: 2.0, y: 3.15 },
+  { r: 1.18, h: 1.75, y: 4.3 },
+  { r: 0.72, h: 1.35, y: 5.25 }
+].forEach((t, ti) => {
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 16), xPineMat);
+  cone.position.y = t.y;
+  cone.castShadow = true;
+  xmasTreeGroup.add(cone);
+
+  // Baubles & twinkling lights around each tier
+  const count = 10 - ti * 2;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2 + ti * 0.5;
+    const rad = t.r * 0.78;
+    const color = xmasLightColors[(i + ti) % xmasLightColors.length];
+    const bulbMat = new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.95,
+      roughness: 0.2
+    });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), bulbMat);
+    bulb.position.set(Math.cos(ang) * rad, t.y - t.h * 0.28 + (i % 2) * 0.28, Math.sin(ang) * rad);
+    xmasTreeGroup.add(bulb);
+    xmasTwinkles.push({ mat: bulbMat, phase: Math.random() * Math.PI * 2, speed: 2.4 + Math.random() * 2.5 });
+  }
+});
+
+// Glowing golden star topper
+const starMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 1.3, metalness: 0.6, roughness: 0.2 });
+const starTop = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), starMat);
+starTop.position.y = 6.08;
+xmasTreeGroup.add(starTop);
+const treeWarmLight = new THREE.PointLight(0xffd27d, 1.8, 18);
+treeWarmLight.position.set(0, 3.8, 0);
+xmasTreeGroup.add(treeWarmLight);
+
+// Wrapped Gift Boxes around the Christmas Tree
+function addGiftBox(px, pz, w, h, d, bodyCol, ribbonCol, rot = 0) {
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.45 }));
+  box.position.y = h / 2;
+  box.castShadow = true;
+  g.add(box);
+  const rMat = new THREE.MeshStandardMaterial({ color: ribbonCol, metalness: 0.45, roughness: 0.3 });
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, h + 0.04, Math.min(w, d) * 0.22), rMat);
+  r1.position.y = h / 2;
+  g.add(r1);
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(Math.min(w, d) * 0.22, h + 0.04, d + 0.04), rMat);
+  r2.position.y = h / 2;
+  g.add(r2);
+  g.position.set(px, 0, pz);
+  g.rotation.y = rot;
+  xmasTreeGroup.add(g);
+}
+addGiftBox(1.55, 0.9, 0.85, 0.72, 0.85, 0xdc2626, 0xfacc15, 0.3);
+addGiftBox(-1.45, 1.1, 0.78, 0.62, 0.68, 0x2563eb, 0xffffff, -0.4);
+addGiftBox(0.9, -1.5, 0.92, 0.58, 0.74, 0x16a34a, 0xfef08a, 0.8);
+addGiftBox(-1.2, -1.3, 0.65, 0.82, 0.65, 0x9333ea, 0xfacc15, 0.2);
+addGiftBox(0.1, 1.65, 0.72, 0.5, 0.72, 0xf59e0b, 0xdc2626, 0.1);
+
+// Cozy Snowman outside front entrance
+function addSnowman(sx, sz) {
+  const sm = new THREE.Group();
+  const sMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+  const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.95, 18, 14), sMat); b1.position.y = 0.82; b1.castShadow = true; sm.add(b1);
+  const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.68, 16, 12), sMat); b2.position.y = 2.05; b2.castShadow = true; sm.add(b2);
+  const b3 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12), sMat); b3.position.y = 2.95; b3.castShadow = true; sm.add(b3);
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.11, 8, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+  scarf.rotation.x = Math.PI / 2; scarf.position.y = 2.55; sm.add(scarf);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.42, 10), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+  nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.96, 0.52); sm.add(nose);
+  [-0.15, 0.15].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    eye.position.set(ex, 3.09, 0.39); sm.add(eye);
+  });
+  const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.08, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  hatBrim.position.y = 3.35; sm.add(hatBrim);
+  const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.58, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  hatTop.position.y = 3.66; sm.add(hatTop);
+  sm.position.set(sx, 0, sz);
+  scene.add(sm);
+}
+addSnowman(18.5, 16.5);
+addSnowman(-18.5, 16.5);
+
+// String Fairy Lights along the 4 exterior glass walls
+function addFairyString(x1, z1, x2, z2, y, count) {
+  for (let i = 0; i <= count; i++) {
+    const t = i / count;
+    const x = x1 + (x2 - x1) * t;
+    const z = z1 + (z2 - z1) * t;
+    const sag = Math.sin(t * Math.PI) * 0.25;
+    const col = xmasLightColors[i % xmasLightColors.length];
+    const bMat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.0 });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), bMat);
+    bulb.position.set(x, y - sag, z);
+    officeGroup.add(bulb);
+    xmasTwinkles.push({ mat: bMat, phase: i * 0.65, speed: 3.0 + (i % 3) * 0.8 });
+  }
+}
+addFairyString(-19.5, -14, 19.5, -14, 2.55, 22);
+addFairyString(-19.5, 14, 19.5, 14, 2.55, 22);
+addFairyString(-20, -13.5, -20, 13.5, 2.55, 16);
+addFairyString(20, -13.5, 20, 13.5, 2.55, 16);
+
+// Festive Falling Snowfall Particle System
+const SNOW_COUNT = 520;
+const snowGeo = new THREE.BufferGeometry();
+const snowPos = new Float32Array(SNOW_COUNT * 3);
+const snowSpeeds = new Float32Array(SNOW_COUNT);
+for (let i = 0; i < SNOW_COUNT; i++) {
+  snowPos[i * 3] = (Math.random() - 0.5) * 85;
+  snowPos[i * 3 + 1] = Math.random() * 34;
+  snowPos[i * 3 + 2] = (Math.random() - 0.5) * 70;
+  snowSpeeds[i] = 1.6 + Math.random() * 2.2;
+}
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowPoints = new THREE.Points(
+  snowGeo,
+  new THREE.PointsMaterial({ color: 0xffffff, size: 0.28, transparent: true, opacity: 0.88 })
+);
+scene.add(snowPoints);
 
 // Neon PostgreSQL Core Shaft
 const neonShaftGroup = new THREE.Group();
@@ -2406,6 +2611,7 @@ const staffAvatars = {};
   av.leftArm.rotation.x = -0.85;
   av.rightArm.rotation.x = -0.85;
   officeGroup.add(av.root);
+  if (typeof addSantaHat === 'function') addSantaHat(av.headGroup);
   staffAvatars[cfg.id] = av;
 });
 
@@ -2571,6 +2777,30 @@ function animate() {
   }
 
   dbHologram.rotation.y += dt * 0.8;
+  // Christmas animations: falling snow, twinkling bulbs, rotating star
+  if (typeof snowGeo !== 'undefined') {
+    const arr = snowGeo.attributes.position.array;
+    for (let i = 0; i < SNOW_COUNT; i++) {
+      arr[i * 3 + 1] -= snowSpeeds[i] * dt;
+      arr[i * 3] += Math.sin(elapsed * 0.9 + i) * dt * 0.45;
+      if (arr[i * 3 + 1] < 0) {
+        arr[i * 3 + 1] = 32 + Math.random() * 4;
+        arr[i * 3] = (Math.random() - 0.5) * 85;
+        arr[i * 3 + 2] = (Math.random() - 0.5) * 70;
+      }
+    }
+    snowGeo.attributes.position.needsUpdate = true;
+  }
+  if (typeof starTop !== 'undefined') {
+    starTop.rotation.y += dt * 1.3;
+    starTop.position.y = 6.08 + Math.sin(elapsed * 2.5) * 0.08;
+  }
+  if (typeof xmasTwinkles !== 'undefined') {
+    for (let i = 0; i < xmasTwinkles.length; i++) {
+      const tw = xmasTwinkles[i];
+      tw.mat.emissiveIntensity = 0.45 + 0.85 * Math.abs(Math.sin(elapsed * tw.speed + tw.phase));
+    }
+  }
   shaftCore.material.opacity = 0.6 + Math.sin(elapsed * 3) * 0.2;
 
   cars.forEach(c => {
@@ -2773,7 +3003,7 @@ function uiConfirm(msg, o = {}) {
   });
 }
 // --- chống gửi key tới máy chủ lạ ---
-const trusted = new Set(['tro-ly-han.onrender.com', 'tro-ly-han-backend.onrender.com']);
+const trusted = new Set(['tro-ly-han-backend.onrender.com']);
 function hostCheck(base) {
   let u; try { u = new URL(base); } catch (_) { return 'Base URL không hợp lệ.'; }
   if (u.protocol !== 'https:' || u.username || u.password) return 'Base URL phải là HTTPS và không chứa tài khoản.';
@@ -2944,6 +3174,20 @@ async function check() {
   if (cfg().key && $('c-url').textContent === 'Kết nối: OK') { await loadServerLog(true); await loadTickets(); }
 }
 
+// --- quét 1 mã qua n8n (backend làm proxy) ---
+const N8N_SYMS = [...QSYMS, 'ACB']; // chỉ cho dropdown, hàng đợi 3D giữ 5 mã
+async function scanN8n() {
+  const g = guard(); if (g) { say(g, true); return; }
+  const sym = $('n8n-sym').value, btn = $('b-n8n'); if (!sym || btn.disabled) return;
+  btn.disabled = true; say(`Đang gửi yêu cầu quét ${sym} tới n8n...`);
+  try {
+    const r = await api('POST', '/api/n8n/run', { symbol: sym, run_id: `N8N-${sym}-${Date.now()}` });
+    if (!r.ok) throw new Error(why(r));
+    say(`n8n đã nhận yêu cầu quét ${sym}. Chờ báo cáo trên Telegram.`); appendLog(`${sym}: đã gửi quét n8n`, 'ok');
+  } catch (e) { say(e.message, true); appendLog(`${sym}: quét n8n lỗi: ${e.message}`, 'err'); }
+  finally { btn.disabled = false; }
+}
+
 // --- Chế độ giao dịch + hộp xác nhận lệnh thật ---
 function setMode(mode) {
   if (mode === R.mode) return;
@@ -3085,7 +3329,7 @@ const runBtn = async () => { soundEngine.autoUnlockOnFirstGesture(); if (R.runni
 const nextBtn = async () => { if (R.running || R.busy) return; if (R.i >= R.list.length) build(); if (!R.list.length) { say('Chọn ít nhất 1 mã trong hàng đợi.', true); return; } R.stop = false; R.paused = false; await doStep(); };
 const resetBtn = () => { if (R.busy) return; R.running = false; R.paperOnly = false; QSYMS.forEach((s) => { R.st[s] = ['', '', '', '']; R.info[s] = [null, null, null, null]; }); R.list = []; build(); R.tix = {}; agIdle(); say('Đã đặt lại.'); renderAll(); };
 ['b-run', 'd-run'].forEach((id) => { $(id).onclick = runBtn; }); ['b-next', 'd-next'].forEach((id) => { $(id).onclick = nextBtn; }); ['b-reset', 'd-reset'].forEach((id) => { $(id).onclick = resetBtn; });
-$('b-only').onclick = runPaperOnly; $('b-check').onclick = check;
+$('b-only').onclick = runPaperOnly; $('b-check').onclick = check; $('n8n-sym').replaceChildren(...N8N_SYMS.map((s) => new Option(s, s))); $('b-n8n').onclick = scanN8n;
 ['btn-kill-top', 'btn-kill-dock'].forEach((id) => { $(id).onclick = killNow; });
 ['btn-over-top', 'd-over', 'st-over'].forEach((id) => { $(id).onclick = () => goOverview(false); }); $('st-x').onclick = () => { $('st-info').style.display = 'none'; };
 ['lv-sym'].forEach((id) => { $(id).addEventListener('input', renderLive); $(id).addEventListener('change', renderLive); });
