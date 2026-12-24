@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-0o/z9DLsF4K44mdzeDevQSSen2s8q+aq3MsP3zGn7l0=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-YF1grJ32r0eLLkgy49DqIEMdKI6MTBAQyFjAPK4P4hQ=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -954,6 +954,10 @@ details.card:not([open])>summary::after{content:'▸'}
     display: inline-flex; align-items: center; gap: 4px;
   }
   @media (max-width: 820px) { .xmas-banner { display: none; } }
+  .node-label.xl-on{background:#0284c7;border-color:#bae6fd;transform:translate(-50%,-112%) scale(1.06);z-index:13}
+  #panel-xinh{display:none;position:fixed;z-index:33;overflow:auto;background:#1a1030;border:1px solid #a855f7;border-radius:14px;padding:10px;flex-direction:column;gap:7px;color:#f5e9ff;font-size:12px}
+  body:not(.ui-hidden) #panel-xinh.on{display:flex}
+  #x-tg{display:none;border:1px solid #38bdf8;border-radius:9px;padding:8px}
 </style>
 </head>
 <body>
@@ -963,6 +967,7 @@ details.card:not([open])>summary::after{content:'▸'}
 <div class="top-bar" id="topbar">
   <div class="brand"><span class="brand-dot" id="sys-dot"></span><span class="tx">🎄 Văn phòng AI 3D — Trợ lý Han (Giáng Sinh)</span><span class="tx-m">🎄 Han 3D</span><span class="xmas-banner">❄️ Merry Christmas</span></div>
   <div class="tb-actions">
+    <button class="roadmap-btn" id="z-han" type="button">📈 Han</button><button class="roadmap-btn" id="z-xinh" type="button">💎 Xinh</button>
     <div class="audio-bar" title="Bật/tắt âm thanh văn phòng 3D">
       <button class="audio-toggle-btn" id="btn-audio-toggle"><span id="audio-icon">🔇</span><span id="audio-label">Âm thanh: Tắt</span><span class="eq-bars"><span></span><span></span><span></span></span></button>
       <input type="range" class="vol-slider" id="audio-vol" min="0" max="100" value="55" title="Âm lượng">
@@ -1033,6 +1038,14 @@ details.card:not([open])>summary::after{content:'▸'}
   <div class="audit-body" id="audit-body"></div>
 </section>
 <div class="live-modal-overlay" id="cf-modal" role="dialog" aria-modal="true" aria-labelledby="cf-title"><div class="live-modal-card" style="width:420px"><div class="lm-header"><div class="lm-header-left"><div class="lm-title" id="cf-title">Xác nhận</div></div><button type="button" class="lm-close" id="cf-x" aria-label="Đóng">×</button></div><div class="lm-body"><div id="cf-msg" style="white-space:pre-line;font-size:13.5px;color:#1e293b;line-height:1.5"></div><div class="lm-actions"><button type="button" class="lm-btn-cancel" id="cf-no">Hủy</button><button type="button" class="lm-btn-confirm safe" id="cf-ok">Đồng ý</button></div></div></div></div>
+<div id="panel-xinh">
+  <b style="color:#f0abfc">💎 Trợ lý Xinh — Crypto Việt Nam (DEMO)</b>
+  <div>Mô phỏng Paper. Không kết nối sàn, không gọi backend, không đặt lệnh.</div>
+  <select class="in" id="x-pair"><option>BTC/VND</option><option>ETH/VND</option><option>SOL/VND</option><option>BNB/VND</option></select>
+  <div class="row"><button class="b p" id="x-run" type="button">▶ Chạy demo 6 bước</button><button class="b" id="x-reset" type="button">↺ Đặt lại</button></div>
+  <div id="x-tg"><div id="x-tg-msg"></div><div class="row"><button class="b g" id="x-yes" type="button">✔ Duyệt Paper</button><button class="b" id="x-no" type="button">✖ Bỏ qua</button></div></div>
+  <div id="x-steps"></div>
+</div>
 <div id="dock">
   <div><span id="d-txt">Sẵn sàng</span><div id="d-bar"><i id="d-bar-i"></i></div></div>
   <div class="drow"><button class="b p" id="d-run" type="button">▶ Chạy tự động</button><button class="b" id="d-next" type="button">⏭ Bước</button><button class="b" id="d-reset" type="button">↺ Đặt lại</button><button class="b" id="d-over" type="button">🔭 Toàn cảnh</button><button class="b" id="btn-dock-show" type="button">👁 Menu</button><button class="b r" id="btn-kill-dock" type="button">🛑 NGẮT</button></div>
@@ -1420,10 +1433,10 @@ function addRoad(w, l, x, z, horiz = true) {
     scene.add(stripe);
   }
 }
-addRoad(66, 5.2, 0, -22, true);
-addRoad(66, 5.2, 0, 22, true);
+addRoad(88, 5.2, 11, -22, true);
+addRoad(88, 5.2, 11, 22, true);
 addRoad(5.2, 49.2, -30.4, 0, false);
-addRoad(5.2, 49.2, 30.4, 0, false);
+addRoad(5.2, 49.2, 52.4, 0, false);
 
 function addTree(x, z, scale = 1) {
   const g = new THREE.Group();
@@ -1466,7 +1479,7 @@ function addTree(x, z, scale = 1) {
 [
   [-24, -17, 1.1], [-14, -17.5, 0.95], [14, -17.5, 1.05], [24, -17, 1.15],
   [-24, 17, 1.0], [-12, 17.5, 0.9], [12, 17.5, 1.1], [24, 17, 1.0],
-  [-25, -6, 1.05], [-25, 6, 0.95], [25, -6, 1.0], [25, 6, 1.1]
+  [-25, -6, 1.05], [-25, 6, 0.95], [47, -6, 1.0], [47, 6, 1.1]
 ].forEach(([x, z, s]) => addTree(x, z, s));
 
 const cars = [];
@@ -2805,8 +2818,8 @@ function animate() {
 
   cars.forEach(c => {
     c.mesh.position.x += c.dir * c.speed * dt;
-    if (c.dir > 0 && c.mesh.position.x > 30) c.mesh.position.x = -30;
-    if (c.dir < 0 && c.mesh.position.x < -30) c.mesh.position.x = 30;
+    if (c.dir > 0 && c.mesh.position.x > 52) c.mesh.position.x = -30;
+    if (c.dir < 0 && c.mesh.position.x < -30) c.mesh.position.x = 52;
   });
 
   let anyAgentTyping = false;
@@ -3314,7 +3327,7 @@ function goOverview(instant) {
   if (instant) { camera.position.copy(pos); controls.target.copy(look); camAnim = null; } else camAnim = { targetPos: pos, targetLook: look };
   document.getElementById('st-info').style.display = 'none';
 }
-function camTo(name) { if (!$('sw-cam').checked) return; const p = CAM_PRESETS[name]; if (p) camAnim = { targetPos: new THREE.Vector3(...p.pos), targetLook: new THREE.Vector3(...p.target) }; }
+function camTo(name) { if (window.__zone === 'xinh' || !$('sw-cam').checked) return; const p = CAM_PRESETS[name]; if (p) camAnim = { targetPos: new THREE.Vector3(...p.pos), targetLook: new THREE.Vector3(...p.target) }; }
 function setUiHidden(h) { document.body.classList.toggle('ui-hidden', h); setTimeout(() => { applyView(); goOverview(false); }, 30); setTimeout(applyView, 120); }
 
 // --- gắn sự kiện ---
@@ -3353,6 +3366,165 @@ if (window.ResizeObserver) { const ro = new ResizeObserver(() => applyView()); r
 build(); renderAll(); applyView(); goOverview(true); setTimeout(() => { applyView(); goOverview(true); }, 150); setInterval(renderLive, 15000); setInterval(renderMarket, 30000);
 appendLog('Văn phòng AI 3D v5 sẵn sàng: nhập key rồi bấm Kiểm tra.', 'ok'); window.__han_ok = true;
 animate();
+
+// ===== KHU TRỢ LÝ XINH — CRYPTO (DEMO, độc lập với logic của Han) =====
+(() => {
+const X = 32, q = (i) => document.getElementById(i);
+const xg = new THREE.Group(); scene.add(xg);
+const box = (w, h, d, color, x, y, z, parent = xg, glow = false) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glow ? new THREE.MeshBasicMaterial({ color }) : new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
+  m.position.set(x, y, z); m.receiveShadow = true; parent.add(m); return m;
+};
+box(20, 0.3, 28, 0xf1f5f9, X, 0.15, 0); box(18, 0.04, 26, 0xf5e8ff, X, 0.31, 0);
+box(2, 0.3, 5, 0xc4b5fd, 21, 0.15, 0);
+const wall = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, d), glassMat); m.position.set(x, 1.4, z); xg.add(m); box(w + 0.06, 0.08, d + 0.06, 0xa855f7, x, 2.5, z); };
+wall(20, 0.1, X, -14); wall(20, 0.1, X, 14); wall(0.1, 28, 42, 0);
+const bulbs = [];
+for (let i = 0; i <= 40; i++) for (const z of [-14, 14]) {
+  const c = xmasLightColors[i % xmasLightColors.length], mat = new THREE.MeshStandardMaterial({ color: c, emissive: c });
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), mat); b.position.set(22 + i * 0.5, 2.55 - Math.abs(Math.sin(i * 0.39)) * 0.2, z); xg.add(b); bulbs.push(mat);
+}
+addTree(44, -16, 1.1); addTree(44, 16, 1.0);
+const person = (color) => { const a = createHumanoid({ suitColor: color, female: true, hairColor: 0x3b0764 }); addSantaHat(a.headGroup); xg.add(a.root); return a; };
+const tag = (text, pos, onclick) => {
+  const el = document.createElement('div'); el.className = 'node-label xl'; el.textContent = text; el.onclick = onclick || null;
+  labelsLayer.appendChild(el); labelElements.push({ id: 'x:' + text, el, pos }); return el;
+};
+const fly = (p, t) => { camAnim = { targetPos: new THREE.Vector3(...p), targetLook: new THREE.Vector3(...t) }; };
+// Tên trạm, chú thích và bố cục theo đúng khu Trợ lý Han
+const DEFS = [
+  ['sources', 'Nguồn dữ liệu', 0x38bdf8, -12, -10.5, 0, true, 'Nguồn dữ liệu (Sàn crypto / Tin tức / Ảnh chart)', 'Cung cấp dữ liệu giá, khối lượng, sổ lệnh crypto, nguồn tin và ảnh chart.', 'Chỉ cung cấp dữ liệu thô, không tự ra quyết định giao dịch.'],
+  ['gateway', 'Lớp thu thập', 0x0ea5e9, 4, -10.5, 0, true, 'Lớp thu thập: n8n + Node.js Gateway', 'Tiếp nhận yêu cầu từ Telegram, chuẩn hóa dữ liệu và tính chỉ báo bằng code trước khi chuyển cho Xinh.', 'Mọi tương tác từ Telegram đều đi qua Gateway trước khi tới Trợ lý Xinh.'],
+  ['han', 'Trợ lý Xinh', 0x818cf8, -12.5, -1.5, Math.PI / 2, true, 'Trợ lý Xinh (Bộ não điều phối trung tâm)', 'Giao việc cho các Agent, tổng hợp đề xuất, chuyển qua Cổng Luật và xin duyệt.', 'Không bao giờ đặt lệnh khi chưa qua Cổng Luật và chưa được bạn duyệt.'],
+  ['agent_data', 'Agent dữ liệu', 0x34d399, 0.5, -3.2, 0, false, 'Agent dữ liệu', 'Kiểm tra chất lượng dữ liệu: thiếu nến, trễ feed, giá bất thường.', 'Dữ liệu lỗi thì báo Xinh dừng vòng chạy.'],
+  ['agent_tech', 'Agent kỹ thuật', 0x10b981, 6.5, -3.2, 0, true, 'Agent kỹ thuật', 'Phân tích xu hướng, MA, RSI và khối lượng của cặp crypto.', 'Chỉ đề xuất, không đặt lệnh.'],
+  ['agent_news', 'Agent tin tức', 0x14b8a6, 12.5, -3.2, 0, false, 'Agent tin tức', 'Tóm tắt tin crypto và cảnh báo tin xấu.', 'Tin phải có nguồn đối chiếu được.'],
+  ['agent_report', 'Agent báo cáo', 0x2dd4bf, 12.5, 0.8, Math.PI, false, 'Agent báo cáo', 'Soạn bản tin Telegram từ kết quả các Agent.', 'Không tự thêm số liệu.'],
+  ['risk', 'Cổng Luật', 0xfb7185, -11.5, 8.2, 0, true, 'Cổng Luật', 'Kiểm tra giới hạn tỷ trọng, số lệnh mỗi ngày và Stop Loss.', 'Không đạt luật thì chặn lệnh.'],
+  ['user', 'Chủ lệnh', 0xfbbf24, 1.5, 8.2, 0, false, 'Chủ lệnh', 'Bạn duyệt hoặc bỏ qua phiếu lệnh.', 'Lớp bảo vệ cuối cùng.'],
+  ['paper', 'Chạy Thử', 0xf59e0b, 8, 8.2, 0, true, 'Chạy Thử (Paper Trading)', 'Khớp lệnh giả lập.', 'Không dùng tiền thật.'],
+  ['dnse', 'Sàn Crypto', 0xf97316, 14.5, 8.2, 0, true, 'Sàn Crypto', 'Vị trí dành cho sàn crypto, chưa kết nối.', 'Bản demo không gửi lệnh ra sàn.'],
+  ['neon', 'Nhật ký', 0x22d3ee, 0, 3.6, 0, false, 'Nhật ký', 'Ghi lại từng bước của vòng chạy.', 'Bản demo chỉ ghi trên trình duyệt.']
+];
+const mat = (color, o = 1) => new THREE.MeshBasicMaterial({ color, transparent: o < 1, opacity: o, side: THREE.DoubleSide, depthWrite: o === 1 });
+const st = DEFS.map(([key, name, color, hx, z, rotY, dual, full, role, rule]) => {
+  const x = X + hx * 0.58, id = 'x_' + key, g = new THREE.Group(); g.position.set(x, 0.33, z); g.rotation.y = rotY; xg.add(g);
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 144;
+  const tex = new THREE.CanvasTexture(cv);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.75, 36), mat(color, 0.001)); ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.05, 0.2); g.add(ring);
+  const aura = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.55, 2.5, 24, 1, true), mat(color, 0.001)); aura.position.set(0, 1.25, 0.2); g.add(aura);
+  let a = null;
+  if (key === 'neon') {
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.2, 32), mat(0x06b6d4, 0.75)); core.position.y = 0.1; g.add(core);
+    const holo = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 1.6, 24, 1, true), mat(color, 0.25)); holo.position.y = 1; g.add(holo);
+  } else {
+    box(2.8, 0.12, 1.4, 0xffffff, 0, 0.95, 0, g);
+    for (const lx of [-1.25, 1.25]) for (const lz of [-0.55, 0.55]) box(0.1, 0.95, 0.1, 0x475569, lx, 0.475, lz, g);
+    box(0.85, 0.025, 0.3, color, 0, 1.02, 0.18, g, true); box(2.6, 0.04, 0.06, color, 0, 1.02, 0.68, g, true);
+    for (const mx of dual ? [-0.58, 0.58] : [0]) {
+      const w = dual ? 1.05 : 1.32, mon = new THREE.Group(); mon.position.set(mx, 1.45, -0.35); mon.rotation.y = -Math.sign(mx) * 0.16; g.add(mon);
+      box(w, 0.7, 0.06, 0x1e293b, 0, 0, 0, mon);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.08, 0.62), new THREE.MeshBasicMaterial({ map: tex })); scr.position.z = 0.035; mon.add(scr);
+    }
+    // ghế ngồi giống khu Han
+    box(0.75, 0.12, 0.75, 0x1e293b, 0, 0.55, 0.9, g); box(0.72, 0.75, 0.12, 0x1e293b, 0, 0.95, 1.24, g); box(0.12, 0.55, 0.12, 0x475569, 0, 0.275, 0.9, g);
+    a = person(key === 'han' ? 0xdb2777 : color); g.add(a.root);
+    a.root.position.set(0, -0.16, 0.9); a.root.rotation.y = Math.PI;
+    a.leftLeg.rotation.x = a.rightLeg.rotation.x = -Math.PI / 2; a.leftArm.rotation.x = a.rightArm.rotation.x = -0.8;
+  }
+  const pos = new THREE.Vector3(x, key === 'neon' ? 2.3 : 2.75, z);
+  STATION_PROFILES[id] = { name: full + ' — Khu Xinh', role, rule };
+  const el = document.createElement('div'); el.className = 'node-label';
+  el.innerHTML = `<span class="dot" style="background:#${color.toString(16).padStart(6, '0')}"></span><span>${name}</span>`;
+  el.onmouseenter = () => setHoveredStation(id);
+  el.onmouseleave = () => { if (hoveredStationId === id) setHoveredStation(null); };
+  el.onclick = () => { inspectStation(id, false); fly([x + Math.sin(rotY) * 5, 4.4, z + Math.cos(rotY) * 5], [x, 1.7, z]); };
+  labelsLayer.appendChild(el); labelElements.push({ id, el, pos }); createHoverCardForStation(id, name, pos);
+  return { key, name, x, z, rotY, cv, tex, ring, aura, a, el, on: false };
+});
+const at = (k) => st.findIndex((s) => s.key === k);
+const STEPS = ['Thu thập giá Crypto', 'Agent kỹ thuật phân tích', 'Kiểm tra Cổng Luật', 'Chủ lệnh duyệt', 'Chạy Thử khớp lệnh', 'Ghi Nhật ký'];
+const WHERE = ['sources', 'agent_tech', 'risk', 'user', 'paper', 'neon'].map(at);
+let run = 0, decide = null, walker = null;
+const log = (m, level = 'info') => addAudit(level, 'XINH', '[DEMO] ' + m);
+const steps = (i) => { q('x-steps').innerHTML = STEPS.map((t, k) => `<div>${k < i ? '✅' : k === i ? '⏳' : '▫️'} ${k + 1}. ${t}</div>`).join(''); };
+const light = (ids) => st.forEach((s, k) => { s.on = ids.includes(k); s.el.classList.toggle('xl-on', s.on); const h = hoverCards['x_' + s.key]; h.statusEl.textContent = s.on ? 'Đang xử lý' : 'Sẵn sàng — Chờ lệnh'; });
+const drop = () => { if (walker) { xg.remove(walker.a.root); walker = null; } };
+const stand = (s) => new THREE.Vector3(s.x + Math.sin(s.rotY) * 2, 0.33, s.z + Math.cos(s.rotY) * 2);
+// ===== BẢNG HIỆU CÔNG TY CHO HAI KHU =====
+function signboard(x, title, sub, accent) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256;
+  const c = cv.getContext('2d');
+  const bg = c.createLinearGradient(0, 0, 0, 256); bg.addColorStop(0, '#14213d'); bg.addColorStop(1, '#070d1c');
+  c.fillStyle = bg; c.fillRect(0, 0, 1024, 256);
+  c.strokeStyle = '#e8c56a'; c.lineWidth = 10; c.strokeRect(14, 14, 996, 228);
+  c.lineWidth = 2; c.strokeRect(30, 30, 964, 196);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#ffe7a3'; c.font = 'bold 96px "Segoe UI", Roboto, sans-serif'; c.fillText(title, 512, 108, 900);
+  c.fillStyle = accent; c.fillRect(342, 166, 340, 4);
+  c.fillStyle = '#e2e8f0'; c.font = '600 36px "Segoe UI", Roboto, sans-serif'; c.fillText(sub, 512, 201, 900);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const g = new THREE.Group(); g.position.set(x, 0, -14.2); scene.add(g);
+  box(12.4, 3.2, 0.25, 0xb8933f, 0, 5, 0, g);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), new THREE.MeshBasicMaterial({ map: tex, fog: false })); face.position.set(0, 5, 0.14); g.add(face);
+  for (const px of [-5, 5]) box(0.28, 3.5, 0.28, 0x64748b, px, 1.75, 0, g);
+}
+signboard(0, 'SÀN CHỨNG KHOÁN', 'TRỢ LÝ HAN  |  HOSE', '#38bdf8');
+signboard(X, 'SÀN CRYPTO', 'TRỢ LÝ XINH  |  BẢN DEMO', '#e879f9');
+function reset() { run++; if (decide) decide(false); decide = null; drop(); light([]); steps(-1); q('x-tg').style.display = 'none'; q('x-run').disabled = false; }
+q('x-reset').onclick = () => { reset(); log('Đã đặt lại demo.'); };
+q('x-run').onclick = async () => {
+  reset(); const id = run, pair = q('x-pair').value; q('x-run').disabled = true;
+  let from = st[at('han')];
+  for (let i = 0; i < 6; i++) {
+    const to = st[WHERE[i]]; steps(i); light([at('han'), WHERE[i]]); log(`${pair}: ${STEPS[i]}`);
+    drop(); const a = person(0xec4899);
+    box(0.42, 0.06, 0.32, 0xe879f9, 0, 0.18, 0.34, a.torsoGroup, true);
+    walker = { a, from: stand(from), to: stand(to), t: 0 }; from = to;
+    await new Promise((r) => setTimeout(r, 1800)); if (id !== run) return;
+    if (i === 3) {
+      q('x-tg-msg').textContent = `📨 Telegram (mô phỏng): duyệt lệnh Paper MUA ${pair}?`; q('x-tg').style.display = 'block';
+      const ok = await new Promise((r) => { decide = r; }); if (id !== run) return;
+      decide = null; q('x-tg').style.display = 'none';
+      if (!ok) { log(`${pair}: bạn đã bỏ qua, không tạo lệnh.`, 'warn'); light([]); drop(); q('x-run').disabled = false; return; }
+    }
+  }
+  steps(6); light([]); drop(); q('x-run').disabled = false; log(`${pair}: hoàn tất demo Paper.`, 'ok');
+};
+q('x-yes').onclick = () => decide && decide(true);
+q('x-no').onclick = () => decide && decide(false);
+steps(-1);
+const panel = q('panel-xinh');
+const place = () => { const r = q('panel').getBoundingClientRect(); Object.assign(panel.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', boxSizing: 'border-box' }); };
+function zone(z) {
+  window.__zone = z; panel.classList.toggle('on', z === 'xinh'); place(); q('st-info').style.display = 'none';
+  if (z === 'xinh') fly([X + 9, 19, 29], [X, 1, 0]); else fly([26, 25, 28], [0, 1.5, 0]);
+}
+q('z-han').onclick = () => zone('han'); q('z-xinh').onclick = () => zone('xinh');
+['btn-over-top', 'd-over', 'st-over'].forEach((i) => q(i).addEventListener('click', () => { window.__zone = ''; panel.classList.remove('on'); }));
+window.addEventListener('resize', place); new ResizeObserver(place).observe(q('panel'));
+CAM_PRESETS.overview = { pos: [38, 44, 52], target: [11, 1, 0] };
+controls.maxDistance = 110; scene.fog.near = 80; scene.fog.far = 220;
+dirLight.shadow.camera.right = 48; dirLight.shadow.camera.updateProjectionMatrix();
+goOverview(true); setTimeout(() => goOverview(true), 200);
+let last = performance.now(), drawn = 0;
+(function tick(now = last) {
+  requestAnimationFrame(tick);
+  const dt = Math.min((now - last) / 1000, 0.05), t = now / 1000; last = now;
+  bulbs.forEach((m, i) => { m.emissiveIntensity = 0.6 + Math.sin(t * 3 + i * 0.65) * 0.5; });
+  st.forEach((s, k) => { s.ring.material.opacity = s.on ? 0.5 + Math.sin(t * 6) * 0.3 : 0; s.aura.material.opacity = s.on ? 0.14 : 0; if (s.a) s.a.headGroup.rotation.y = Math.sin(t + k) * 0.2; if (s.on && s.a) s.a.leftArm.rotation.x = -0.8 + Math.sin(t * 14) * 0.12; });
+  if (walker) {
+    const w = walker; w.t = Math.min(1, w.t + dt / 1.5); w.a.root.position.lerpVectors(w.from, w.to, w.t);
+    w.a.root.rotation.y = Math.atan2(w.to.x - w.from.x, w.to.z - w.from.z);
+    const stride = w.t < 1 ? Math.sin(t * 10) * 0.55 : 0; w.a.leftLeg.rotation.x = stride; w.a.rightLeg.rotation.x = -stride;
+  }
+  if (now - drawn > 160) { drawn = now; st.forEach((s, k) => {
+    const c = s.cv.getContext('2d'); c.fillStyle = s.on ? '#4a044e' : '#0f0a1f'; c.fillRect(0, 0, 256, 144);
+    for (let i = 0; i < 16; i++) { const v = Math.sin(i * 0.8 + t * (s.on ? 3 : 0.6) + k); c.fillStyle = v > 0 ? '#34d399' : '#fb7185'; c.fillRect(8 + i * 15, 80 - v * 26, 9, 14 + Math.abs(v) * 20); }
+    c.fillStyle = '#f5d0fe'; c.font = 'bold 18px sans-serif'; c.fillText(s.name, 8, 22); c.fillText(s.on ? 'ĐANG XỬ LÝ' : 'DEMO — CHỜ', 8, 136); s.tex.needsUpdate = true;
+  }); }
+})();
+})();
 
 </script>
 </body>
