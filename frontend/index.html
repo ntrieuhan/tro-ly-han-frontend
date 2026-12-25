@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-qzYW3kUUtwBE3/5CjkY2hbKnfjKscZOaQ3mbkCOwCBc=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-LErjugd48izADaR+ubyGTmpaJ8O/ZoEuv+33f0j5unE=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -962,6 +962,26 @@ details.card:not([open])>summary::after{content:'▸'}
   .x-only{display:none!important}body.zx .x-only{display:flex!important}body.zx .x-only.x-tg:not(.on){display:none!important}
   body.zx #dock>div:has(#d-txt),body.zx #d-run,body.zx #d-next,body.zx #d-reset{display:none!important}
 </style>
+<style>
+/* Gọn giao diện điện thoại: tránh che khuất */
+@media (max-width:600px){
+  .top-bar .brand{display:none!important}
+  .top-bar .tb-actions{flex:1 1 auto;justify-content:space-between;gap:4px}
+  .roadmap-btn{white-space:nowrap}
+  :is(#panel,#panel-xinh){max-height:40vh}
+  #audit-panel .audit-title{white-space:nowrap}
+  #audit-panel:not(.collapsed){height:min(34vh,calc(60vh - var(--tb,52px) - 32px))}
+  #audit-panel:not(.collapsed) .audit-head{height:auto;flex-wrap:wrap;gap:6px;padding:6px 10px}
+  #audit-panel:not(.collapsed) .audit-actions{width:100%}
+  #audit-panel:not(.collapsed) .audit-actions>*{flex:1 1 0;min-width:0;height:34px;white-space:nowrap}
+  #audit-panel:not(.collapsed) #exp-days{flex:0 0 64px}
+  #audit-panel .audit-filters{padding-top:4px;padding-bottom:4px}
+  #audit-panel.collapsed{left:auto;right:8px}
+  #audit-panel.collapsed .audit-title{font-size:0}
+  #audit-panel.collapsed .audit-title::before{content:"📋 Log";font-size:11.5px}
+  #audit-panel.collapsed :is(#exp-days,#btn-export-md,#btn-load-log){display:none}
+}
+</style>
 </head>
 <body>
 
@@ -1015,7 +1035,7 @@ details.card:not([open])>summary::after{content:'▸'}
     </div>
     <button class="b g" id="b-only" type="button">🛡 Chỉ chạy các mã đạt Cổng Luật (0) → tạo phiếu Paper</button>
     <div class="card"><div class="sec" id="rows-title"></div><div id="rows" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div></div>
-    <div class="card"><div class="sec">Hàng đợi 5 mã (tick để chọn mã chạy, bấm dòng để xem bước)</div><div id="ql" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div></div>
+    <div class="card"><div class="sec">Hàng đợi mã (tick để chọn mã chạy, bấm dòng để xem bước)</div><div id="ql" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></div></div>
     <div id="tickets" style="display:flex;flex-direction:column;gap:4px"></div>
   </div>
 </div>
@@ -1027,6 +1047,12 @@ details.card:not([open])>summary::after{content:'▸'}
       <span class="audit-count" id="audit-count">0</span>
     </div>
     <div class="audit-actions">
+      <select id="exp-days" class="audit-btn" style="background: rgba(15,23,42,0.55); padding: 2px 4px;" title="Số ngày xuất đối soát">
+        <option value="7" selected>7d</option>
+        <option value="14">14d</option>
+        <option value="30">30d</option>
+      </select>
+      <button class="audit-btn" id="btn-export-md" type="button" title="Xuất Nhật ký đối soát (.md) nạp vào Gemini Notebook">📄 .md</button>
       <button class="audit-btn" id="btn-load-log" title="Tải nhật ký từ server">⟳</button>
       <button class="audit-btn" id="btn-clear-log" title="Xóa log">Xóa</button>
       <button class="audit-btn" id="btn-toggle-log" title="Thu gọn / Mở rộng">—</button>
@@ -3081,6 +3107,29 @@ function build() {
   R.list.forEach((s) => { R.st[s] = ['', '', '', '']; R.info[s] = [null, null, null, null]; });
   R.i = 0; R.s = 0; R.tickets = 0; R.fails = 0; R.stop = false; R.paused = false; R.view = null;
 }
+// --- danh sách mã lấy từ server (ALLOWED_SYMBOLS) ---
+async function loadSymbols() {
+  if (!cfg().key || R.running || R.busy) return;
+  try {
+    const r = await api('GET', '/api/symbols');
+    if (!r.ok) throw new Error(why(r));
+    if (R.running || R.busy) return;
+    const list = [...new Set((r.data.symbols || []).filter((s) => /^[A-Z0-9]{3,10}$/.test(s)))];
+    if (!list.length) throw new Error('danh sách rỗng');
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('han_sel') || 'null'); } catch (_) {}
+    const changed = list.join() !== QSYMS.join();
+    const keep = $('n8n-sym').value;
+    $('n8n-sym').replaceChildren(...list.map((s) => new Option(s, s)));
+    if (list.includes(keep)) $('n8n-sym').value = keep;
+    if (!changed) return;
+    const want = Array.isArray(saved) ? saved : [...R.sel];
+    QSYMS.splice(0, QSYMS.length, ...list);
+    R.sel = new Set(want.filter((s) => list.includes(s)));
+    list.forEach((s) => { if (!R.st[s]) { R.st[s] = ['', '', '', '']; R.info[s] = [null, null, null, null]; } });
+    build(); renderAll();
+    appendLog(`Danh sách mã từ server: ${list.join(', ')}`, 'ok');
+  } catch (e) { appendLog(`Không lấy được danh sách mã (${e.message}), đang dùng danh sách sẵn có.`, 'warn'); }
+}
 async function doStep() {
   if (R.busy || R.i >= R.list.length) return;
   R.busy = true; document.body.dataset.liveBusy = '1';
@@ -3229,7 +3278,7 @@ async function check() {
     try { localStorage.setItem('han_url', c.base); } catch (_) {}
   } catch (e) { chip('c-url', 'Kết nối: lỗi', false); say(e.message, true); }
   renderAll();
-  if (cfg().key && $('c-url').textContent === 'Kết nối: OK') { await loadServerLog(true); await loadTickets(); }
+  if (cfg().key && $('c-url').textContent === 'Kết nối: OK') { await loadSymbols(); await loadServerLog(true); await loadTickets(); }
 }
 
 // --- quét 1 mã và gửi báo cáo Telegram ---
@@ -3280,6 +3329,47 @@ async function loadServerLog(silent) {
     AU.rows = AU.rows.concat(rows).slice(0, 150); renderAudit();
     if (!silent) say(`Đã tải ${rows.length} dòng nhật ký từ server.`);
   } catch (e) { if (!silent) say(`Không tải được nhật ký server: ${e.message}`, true); }
+}
+async function exportNotebookMd() {
+  const g = guard();
+  if (g) { say(g, true); return; }
+  const c = cfg();
+  const days = parseInt($('exp-days').value, 10) || 7;
+  const btn = $('btn-export-md');
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳';
+
+  try {
+    const r = await fetch(`${c.base}/api/export-notebook?days=${days}`, {
+      method: 'GET',
+      headers: { 'x-api-key': c.key }
+    });
+    if (!r.ok) {
+      const txt = await r.text();
+      throw new Error(`HTTP ${r.status}: ${txt.slice(0, 120)}`);
+    }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tro-ly-han-doi-soat-${days}d-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    say(`Đã xuất nhật ký đối soát ${days} ngày (.md) để nạp vào Gemini Notebook.`);
+    addAudit('ok', 'HỆ THỐNG', `Xuất báo cáo đối soát ${days} ngày (.md)`);
+    btn.textContent = '✅';
+    setTimeout(() => { btn.textContent = orig; }, 1800);
+  } catch (e) {
+    say(`Xuất .md thất bại: ${e.message}`, true);
+    addAudit('err', 'HỆ THỐNG', `Xuất .md lỗi: ${e.message}`);
+    btn.textContent = orig;
+  } finally {
+    btn.disabled = false;
+  }
 }
 async function loadTickets() {
   try {
@@ -3396,6 +3486,7 @@ $('mode-paper').onclick = () => setMode('PAPER'); $('mode-live').onclick = () =>
 $('audit-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-filter]'); if (!b) return; AU.filter = b.dataset.filter; document.querySelectorAll('.filter-pill').forEach((x) => x.classList.toggle('active', x === b)); renderAudit(); });
 $('btn-clear-log').onclick = () => { AU.rows = []; renderAudit(); };
 $('btn-load-log').onclick = () => loadServerLog(false);
+$('btn-export-md').onclick = () => exportNotebookMd();
 $('btn-toggle-log').onclick = () => { const p = $('audit-panel'); p.classList.toggle('collapsed'); $('btn-toggle-log').textContent = p.classList.contains('collapsed') ? '▢' : '—'; };
 if (window.innerWidth <= 820) { $('audit-panel').classList.add('collapsed'); $('btn-toggle-log').textContent = '▢'; }
 $('btn-ui-hide').onclick = () => setUiHidden(true); $('btn-dock-show').onclick = () => setUiHidden(false);
