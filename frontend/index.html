@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-LErjugd48izADaR+ubyGTmpaJ8O/ZoEuv+33f0j5unE=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-9Q1TeywVEJxvk/gZ/VWITusTHov9IUe9X7uv5PX+4Ec=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1604,14 +1604,21 @@ addGlassWall(13, 1.8, 0.08, 11.5, 3.6);
 function addSignboard(text, x, z, w, accent) {
   const cv = document.createElement('canvas');
   cv.width = 1024; cv.height = 192;
-  const c = cv.getContext('2d');
+  const c = cv.getContext('2d', { willReadFrequently: true });
+  const draw = () => {
   c.fillStyle = '#0f172a'; c.fillRect(0, 0, 1024, 192);
   c.strokeStyle = accent; c.lineWidth = 14; c.strokeRect(7, 7, 1010, 178);
   c.fillStyle = '#ffffff'; c.font = 'bold 96px system-ui, sans-serif';
   c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText(text, 512, 100, 960);
+  };
+  draw();
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
+  // Trình duyệt điện thoại có thể làm mất nội dung canvas: vẽ lại định kỳ và khi quay lại trang
+  const redraw = () => { if (!document.hidden) { draw(); tex.needsUpdate = true; } };
+  setInterval(redraw, 4000);
+  document.addEventListener('visibilitychange', redraw);
   const side = new THREE.MeshStandardMaterial({ color: 0x1e293b });
   const face = new THREE.MeshBasicMaterial({ map: tex });
   const h = w * 192 / 1024;
