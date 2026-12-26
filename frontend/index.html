@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-9Q1TeywVEJxvk/gZ/VWITusTHov9IUe9X7uv5PX+4Ec=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-e/gZiFs+HdhxJl7Bg/fUiE0OHsVaMkFBRY+/mAa1dbc=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -979,7 +979,7 @@ details.card:not([open])>summary::after{content:'▸'}
   #audit-panel.collapsed{left:auto;right:8px}
   #audit-panel.collapsed .audit-title{font-size:0}
   #audit-panel.collapsed .audit-title::before{content:"📋 Log";font-size:11.5px}
-  #audit-panel.collapsed :is(#exp-days,#btn-export-md,#btn-load-log){display:none}
+  #audit-panel.collapsed :is(#exp-days,#btn-export-md,#btn-download-local-log,#btn-load-log){display:none}
 }
 </style>
 </head>
@@ -1053,6 +1053,7 @@ details.card:not([open])>summary::after{content:'▸'}
         <option value="30">30d</option>
       </select>
       <button class="audit-btn" id="btn-export-md" type="button" title="Xuất Nhật ký đối soát (.md) nạp vào Gemini Notebook">📄 .md</button>
+      <button class="audit-btn" id="btn-download-local-log" type="button" title="Tải Log Tạm từ trình duyệt (.txt) — dùng khi Neon khóa">💾 .txt</button>
       <button class="audit-btn" id="btn-load-log" title="Tải nhật ký từ server">⟳</button>
       <button class="audit-btn" id="btn-clear-log" title="Xóa log">Xóa</button>
       <button class="audit-btn" id="btn-toggle-log" title="Thu gọn / Mở rộng">—</button>
@@ -1103,6 +1104,9 @@ details.card:not([open])>summary::after{content:'▸'}
 }
 </script>
 <script type="module">
+// Trên địa chỉ web thật, không chạy khi bị trang khác nhúng (chống lừa bấm). Trình xem file thì vẫn chạy.
+if (location.hostname === 'tro-ly-han-frontend.onrender.com' && window.self !== window.top) { document.body.textContent = 'Trang này không chạy trong khung nhúng. Hãy mở trực tiếp trên trình duyệt.'; throw new Error('framed'); }
+
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
@@ -3493,7 +3497,55 @@ $('mode-paper').onclick = () => setMode('PAPER'); $('mode-live').onclick = () =>
 $('audit-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-filter]'); if (!b) return; AU.filter = b.dataset.filter; document.querySelectorAll('.filter-pill').forEach((x) => x.classList.toggle('active', x === b)); renderAudit(); });
 $('btn-clear-log').onclick = () => { AU.rows = []; renderAudit(); };
 $('btn-load-log').onclick = () => loadServerLog(false);
+async function downloadLocalLog() {
+  if (!AU.rows.length) {
+    say('Chưa có dữ liệu log trên trình duyệt để tải.', true);
+    return;
+  }
+  const f = AU.filter === 'all' ? AU.rows : AU.rows.filter((e) => e.level === AU.filter);
+  const rowsToSave = (f.length ? f : AU.rows).filter((e) => !e.message.includes('[DEMO]'));
+  if (!rowsToSave.length) { say('Chỉ có dòng demo, không có log để tải.', true); return; }
+  if (!(await uiConfirm(`Tải ${rowsToSave.length} dòng log về máy? Đã bỏ dòng demo và che khóa. Hãy xem lại file trước khi gửi cho người khác.`, { title: 'Tải log tạm', ok: 'Tải về' }))) return;
+  const header = `# Log tạm Trợ lý Han (${new Date().toLocaleString('vi-VN')})\n# Số dòng: ${rowsToSave.length} (bộ lọc: ${AU.filter})\n\n`;
+  const lines = rowsToSave.map((e) => scrubLog(`[${e.time}] [${e.level.toUpperCase()}] [${e.tag}] ${e.message}`));
+  const blob = new Blob([header + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `log_tam_tro_ly_han_${new Date().toISOString().slice(0, 10)}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  say(`Đã tải ${rowsToSave.length} dòng log tạm (.txt) về máy.`);
+}
 $('btn-export-md').onclick = () => exportNotebookMd();
+$('btn-download-local-log').onclick = () => downloadLocalLog();
+// --- bảo mật bổ sung ---
+function scrubLog(line) {
+  const key = cfg().key;
+  if (key.length >= 6) line = line.split(key).join('[ẨN]');
+  return line
+    .replace(/postgres(ql)?:\/\/\S+/gi, '[ẨN]')
+    .replace(/\b\d{8,10}:[A-Za-z0-9_-]{30,}/g, '[ẨN]')
+    .replace(/AIza[A-Za-z0-9_-]{20,}/g, '[ẨN]')
+    .replace(/(x-api-key|token|secret|password)(\s*[:=]\s*)\S+/gi, '$1$2[ẨN]');
+}
+// Tự xóa key sau 15 phút không thao tác (không xóa khi đang chạy)
+const KEY_IDLE_MS = 15 * 60000;
+let lastUse = Date.now();
+function checkIdleKey() {
+  if (R.running || R.busy) { lastUse = Date.now(); return; }
+  if ($('f-key').value && Date.now() - lastUse >= KEY_IDLE_MS) {
+    $('f-key').value = '';
+    renderAll();
+    appendLog('Đã xóa x-api-key sau 15 phút không thao tác. Nhập lại khi cần.', 'warn');
+  }
+}
+function touched() { checkIdleKey(); lastUse = Date.now(); }
+['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, touched, true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdleKey(); });
+setInterval(checkIdleKey, 30000);
 $('btn-toggle-log').onclick = () => { const p = $('audit-panel'); p.classList.toggle('collapsed'); $('btn-toggle-log').textContent = p.classList.contains('collapsed') ? '▢' : '—'; };
 if (window.innerWidth <= 820) { $('audit-panel').classList.add('collapsed'); $('btn-toggle-log').textContent = '▢'; }
 $('btn-ui-hide').onclick = () => setUiHidden(true); $('btn-dock-show').onclick = () => setUiHidden(false);
