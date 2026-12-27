@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-R7XA/0YvclxwmNTaTrUMnWrKE8ZFpD+yBD6+D+a+Cx8=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-yG+WP5nipXlVFIKaH1HvYb0uNHUy7U7RXhARTOKOW08=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1017,6 +1017,37 @@ body,button,input,select,textarea,.node-label,.agent-hover-card{font-family:'BVP
 .info-tip b{display:block;color:#b45309}
 body.ui-hidden #dock>div:first-child>span{color:#fefce8!important}
 #dock #btn-kill-dock{background:#b91c1c!important;border:2px solid #fff!important}
+/* ===== Menu kiểu CRM: xanh đêm, thẻ màu ===== */
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___){background:linear-gradient(180deg,#0d1533,#0a0f26)!important;border:1.5px solid #3b4a8c!important;box-shadow:0 10px 34px rgba(5,8,30,.55)!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) *:not(button):not(option):not(.chip){color:#eef2ff!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) :is(.card,.mode-card,.pbody,.sec){background:#101a3d!important;border-color:#2c3a72!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) .phead{background:#0d1533!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) :is(.rw,.qr,.step-item){background:#0c1534!important;border-color:#2c3a72!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) .rw.run{background:#2a1d66!important;border-color:#8b5cf6!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) :is(.rw,.step-item) :is(b,.step-num){background:#7c3aed!important;color:#fff!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) :is(input,select,textarea){background:#0a1130!important;border:1px solid #3b4a8c!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) input[type=checkbox]{accent-color:#8b5cf6!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) .chip{background:#131f4a!important;color:#c7d2fe!important;border-color:#4356a8!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) .chip.ok{background:#06372a!important;color:#6ee7b7!important;border-color:#10b981!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) .chip.bad{background:#3f0d24!important;color:#fda4af!important;border-color:#f43f5e!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) .live-warn{background:#3f0d24!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) button,html body.crm:not(#_):not(#__):not(#___) #topbar :is(.roadmap-btn,.audio-bar),html body.crm:not(#_):not(#__):not(#___) #st-over{background:linear-gradient(160deg,#1e3a8a,#172554)!important;border:1.5px solid #3b82f6!important;color:#fff!important;font-weight:700!important;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) button *{color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #b-run,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #x-run,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-run,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-x-run{background:linear-gradient(160deg,#8b5cf6,#5b21b6)!important;border:1.5px solid #c4b5fd!important;color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #b-next,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #x-next,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-next,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-x-next{background:linear-gradient(160deg,#1d8cf8,#1e40af)!important;border:1.5px solid #7dd3fc!important;color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #b-reset,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #x-reset,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-reset,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-x-reset{background:linear-gradient(160deg,#d97706,#78350f)!important;border:1.5px solid #fbbf24!important;color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-over,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #btn-over-top,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #x-yes,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-x-yes,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #cf-ok{background:linear-gradient(160deg,#059669,#064e3b)!important;border:1.5px solid #34d399!important;color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #btn-dock-show,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #btn-ui-hide,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #b-check{background:linear-gradient(160deg,#7c3aed,#3b0764)!important;border:1.5px solid #a78bfa!important;color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #btn-kill-dock,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #btn-kill-top{background:linear-gradient(160deg,#e11d48,#881337)!important;border:1.5px solid #fda4af!important;color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #z-han,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-z-han{background:linear-gradient(160deg,#1d8cf8,#172f80)!important;border:1.5px solid #60a5fa!important;color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #z-xinh,html body.crm:not(#_):not(#__):not(#___):not(#____):not(#_____) #d-z-xinh{background:linear-gradient(160deg,#a855f7,#4c1d95)!important;border:1.5px solid #d8b4fe!important;color:#fff!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) .mode-btn:not(.active){background:#1e2547!important;border-color:#3b4a8c!important;opacity:.7}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) .mode-btn.paper.active{background:linear-gradient(160deg,#10b981,#065f46)!important;border-color:#6ee7b7!important}
+html body.crm :is(#panel,#panel-xinh,#dock):not(#_):not(#__):not(#___) button:disabled{opacity:.45}
+html body.crm:not(#_):not(#__):not(#___) #audit-panel>:first-child,html body.crm:not(#_):not(#__):not(#___)>div[style*="999px"],html body.crm:not(#_):not(#__):not(#___) #dock>div:first-child:not(.row){background:linear-gradient(135deg,#1e1b4b,#4c1d95)!important;border-color:#8b5cf6!important}
+html body.crm:not(#_):not(#__):not(#___)>div[style*="999px"]>span,html body.crm:not(#_):not(#__):not(#___) #dock>div:first-child>span{color:#fff!important}
+html body.crm:not(#_):not(#__):not(#___) .info-tip{background:#101a3d!important;border-color:#8b5cf6!important;color:#eef2ff!important}
+html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
 </style>
 </head>
 <body>
@@ -1475,17 +1506,17 @@ const container = document.getElementById('canvas-wrap');
 const scene = new THREE.Scene();
 { const c = document.createElement('canvas'); c.width = 4; c.height = 256;
   const x = c.getContext('2d'), sky = x.createLinearGradient(0, 0, 0, 256);
-  sky.addColorStop(0, '#34b59a'); sky.addColorStop(0.55, '#8fdcc4'); sky.addColorStop(1, '#f0fdf4');
+  sky.addColorStop(0, '#4a9ff0'); sky.addColorStop(0.55, '#a9dbff'); sky.addColorStop(1, '#f4fbff');
   x.fillStyle = sky; x.fillRect(0, 0, 4, 256);
   scene.background = new THREE.CanvasTexture(c); scene.background.colorSpace = THREE.SRGBColorSpace; }
-scene.fog = new THREE.Fog(0xd5f5e5, 70, 180);
+scene.fog = new THREE.Fog(0xdcefff, 130, 320);
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 250);
 camera.position.set(26, 25, 28);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
@@ -1499,7 +1530,7 @@ controls.maxDistance = 68;
 controls.target.set(0, 1.5, 0);
 
 // Lighting
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd9e8d0, 1.7);
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdde6d8, 1.4);
 hemiLight.position.set(0, 40, 0);
 scene.add(hemiLight);
 
@@ -1521,7 +1552,7 @@ scene.add(dirLight);
 // --- 3. EXTERIOR ENVIRONMENT ---
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(160, 160),
-  new THREE.MeshStandardMaterial({ color: 0xc9f0b8, roughness: 0.92 })
+  new THREE.MeshStandardMaterial({ color: 0x63b83f, roughness: 0.92 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.05;
@@ -1622,7 +1653,7 @@ scene.add(officeGroup);
 
 const floor = new THREE.Mesh(
   new THREE.BoxGeometry(40, 0.3, 28),
-  new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: 0.65 })
+  new THREE.MeshStandardMaterial({ color: 0xfff4e0, roughness: 0.65 })
 );
 floor.position.y = 0.15;
 floor.receiveShadow = true;
@@ -1631,22 +1662,22 @@ officeGroup.add(floor);
 function addCarpet(w, l, x, z, color) {
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(w, 0.04, l),
-    new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.55), roughness: 0.85 })
+    new THREE.MeshStandardMaterial({ color, roughness: 0.85 })
   );
   m.position.set(x, 0.31, z);
   m.receiveShadow = true;
   officeGroup.add(m);
 }
-addCarpet(36, 5.5, 0, -10.2, 0xe0f2fe);
-addCarpet(11, 7.5, -12.5, -1.5, 0xede9fe);
-addCarpet(22, 7.5, 6.5, -1.5, 0xdcfce7);
-addCarpet(12, 7.5, -11.5, 8.2, 0xffe4e6);
-addCarpet(21, 7.5, 7.0, 8.2, 0xfef3c7);
+addCarpet(36, 5.5, 0, -10.2, 0xbfe4ff);
+addCarpet(11, 7.5, -12.5, -1.5, 0xdccbff);
+addCarpet(22, 7.5, 6.5, -1.5, 0xc4f2d0);
+addCarpet(12, 7.5, -11.5, 8.2, 0xffcbd3);
+addCarpet(21, 7.5, 7.0, 8.2, 0xffe6a3);
 
 const glassMat = new THREE.MeshPhysicalMaterial({
-  color: 0xbae6fd, transparent: true, opacity: 0.24, roughness: 0.1, metalness: 0.1
+  color: 0x7cc4f0, transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.1
 });
-const frameMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.3 });
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.4, roughness: 0.4 });
 
 function addGlassWall(w, h, d, x, z) {
   const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glassMat);
@@ -1678,6 +1709,19 @@ function addSignboard(text, x, z, w, accent) {
   c.strokeStyle = accent; c.lineWidth = 14; c.strokeRect(7, 7, 1010, 178);
   c.fillStyle = '#fde68a'; c.font = '700 70px BVP, system-ui, sans-serif';
   c.textAlign = 'center'; c.textBaseline = 'middle';
+  if (window.crmTheme && text.includes('CHỨNG KHOÁN')) {
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, 1024, 192);
+    c.strokeStyle = '#c9513a'; c.lineWidth = 10; c.strokeRect(12, 12, 1000, 168);
+    c.strokeStyle = '#fbbf24'; c.lineWidth = 9; c.beginPath(); c.moveTo(250, 156); c.quadraticCurveTo(512, 130, 790, 154); c.stroke();
+    c.fillStyle = '#0b3a8c'; c.font = '700 70px BVP, system-ui, sans-serif';
+  }
+  if (window.crmTheme && text.includes('CRYPTO')) {
+    c.fillStyle = '#f8fbff'; c.fillRect(0, 0, 1024, 192);
+    c.strokeStyle = '#d4a017'; c.lineWidth = 9;
+    c.beginPath(); c.moveTo(380, 48); c.lineTo(512, 18); c.lineTo(644, 48); c.stroke();
+    c.beginPath(); c.moveTo(260, 166); c.quadraticCurveTo(512, 138, 780, 164); c.stroke();
+    c.fillStyle = '#1238a8'; c.font = '700 70px BVP, system-ui, sans-serif';
+  }
   c.fillText(text, 512, 100, 800);
   c.font = '60px sans-serif'; c.fillText('🌸', 70, 100); c.fillText('🌼', 954, 100);
   };
@@ -1686,6 +1730,7 @@ function addSignboard(text, x, z, w, accent) {
   tex.colorSpace = THREE.SRGBColorSpace;
   // Trình duyệt điện thoại có thể làm mất nội dung canvas: vẽ lại định kỳ và khi quay lại trang
   const redraw = () => { if (!document.hidden) { draw(); tex.needsUpdate = true; } };
+  document.addEventListener('han-theme', redraw);
   setInterval(redraw, 4000);
   document.addEventListener('visibilitychange', redraw);
   const side = new THREE.MeshStandardMaterial({ color: 0x1e293b });
@@ -1701,7 +1746,7 @@ function addSignboard(text, x, z, w, accent) {
   });
 }
 addSignboard('CÔNG TY CHỨNG KHOÁN', 0, -14, 12, '#22c55e');
-addSignboard('CÔNG TY CRYPTO', 32, -14, 10, '#a855f7');
+addSignboard('CÔNG TY CRYPTO', 32, -14, 10, '#d4a017');
 
 // ===== 🎄 TRANG TRÍ GIÁNG SINH (CHRISTMAS EDITION) =====
 const xmasTwinkles = [];
@@ -1875,7 +1920,7 @@ for (let i = 0; i < SNOW_COUNT; i++) {
 snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
 const snowPoints = new THREE.Points(
   snowGeo,
-  new THREE.PointsMaterial({ vertexColors: true, size: 0.3, transparent: true, opacity: 0.95 })
+  new THREE.PointsMaterial({ vertexColors: true, size: 0.18, transparent: true, opacity: 0.9 })
 );
 { const cols = new Float32Array(SNOW_COUNT * 3), tmp = new THREE.Color();
   for (let i = 0; i < SNOW_COUNT; i++) tmp.set([0xff8fc0, 0xffd60a, 0xffffff][i % 3]).toArray(cols, i * 3);
@@ -3664,6 +3709,7 @@ animate();
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:50%;top:calc(100px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:20;display:flex;gap:8px;align-items:center;white-space:nowrap;padding:4px 6px 4px 12px;border-radius:999px;background:linear-gradient(135deg,#065f46,#047857 60%,#b45309);border:1px solid #fde68a;color:#fefce8;font:700 12px BVP,system-ui,sans-serif;box-shadow:0 3px 12px rgba(16,185,129,.3)';
   const txt = document.createElement('span'), btn = document.createElement('button');
+  btn.id = 'st-fx';
   btn.style.cssText = 'border:0;border-radius:999px;padding:3px 8px;background:#0b2421;color:#fde68a;font:700 11px BVP,system-ui,sans-serif';
   box.append(txt, btn); document.body.appendChild(box);
   // Khi ẩn menu: gắn thông báo và nút loa vào khung nút thu gọn
@@ -3734,6 +3780,45 @@ animate();
   });
 }
 
+// ===== 🎨 Chuyển giữa 2 giao diện: Đêm (CRM) và Xuân =====
+setTimeout(() => {
+  const SPRING = { 0x63b83f: 0xc9f0b8, 0xfff4e0: 0xfffaf0, 0xbfe4ff: 0xe9f6fe, 0xdccbff: 0xf5f3fe, 0xc4f2d0: 0xedfdf2,
+    0xffcbd3: 0xfff3f4, 0xffe6a3: 0xfef9e3, 0x7cc4f0: 0xbae6fd, 0x475569: 0x64748b, 0xefd3ff: 0xf5e8ff, 0xe0b45a: 0xc4b5fd, 0x5b6675: 0xa855f7 };
+  const sky = (stops) => {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+    const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 256);
+    stops.forEach(([o, col]) => gr.addColorStop(o, col));
+    x.fillStyle = gr; x.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const nightSky = scene.background, springSky = sky([[0, '#34b59a'], [0.55, '#8fdcc4'], [1, '#f0fdf4']]);
+  const hemi = scene.children.find((o) => o.isHemisphereLight);
+  const apply = (crm) => {
+    window.crmTheme = crm;
+    document.body.classList.toggle('crm', crm);
+    scene.background = crm ? nightSky : springSky;
+    scene.fog.color.set(crm ? 0xdcefff : 0xd5f5e5); scene.fog.near = crm ? 130 : 70; scene.fog.far = crm ? 320 : 180;
+    if (hemi) hemi.intensity = crm ? 1.4 : 1.7;
+    scene.traverse((o) => {
+      const mat = o.material;
+      if (!o.isMesh || Array.isArray(mat) || !mat?.color) return;
+      mat.userData.base ??= mat.color.getHex();
+      const to = SPRING[mat.userData.base];
+      if (to !== undefined) mat.color.setHex(crm ? mat.userData.base : to);
+    });
+    document.dispatchEvent(new Event('han-theme'));
+  };
+  let crm = true;
+  try { crm = localStorage.getItem('han-theme') !== 'spring'; } catch {}
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'btn-theme';
+  b.style.cssText = 'border:1px solid #fde68a;border-radius:999px;padding:3px 8px;background:#7c3aed;color:#fff;font:700 11px BVP,system-ui,sans-serif';
+  const label = () => { b.textContent = crm ? '🌸 Xuân' : '🌙 Đêm'; b.style.background = crm ? '#db2777' : '#312e81'; };
+  b.onclick = () => { crm = !crm; apply(crm); label(); try { localStorage.setItem('han-theme', crm ? 'crm' : 'spring'); } catch {} };
+  label(); apply(crm);
+  document.getElementById('st-fx').parentNode.appendChild(b);
+}, 0);
+
 // ===== KHU TRỢ LÝ XINH — CRYPTO (DEMO, độc lập với logic của Han) =====
 (() => {
 const X = 32, q = (i) => document.getElementById(i);
@@ -3742,9 +3827,10 @@ const box = (w, h, d, color, x, y, z, parent = xg, glow = false) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glow ? new THREE.MeshBasicMaterial({ color }) : new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
   m.position.set(x, y, z); m.receiveShadow = true; parent.add(m); return m;
 };
-box(20, 0.3, 28, 0xf1f5f9, X, 0.15, 0); box(18, 0.04, 26, 0xf5e8ff, X, 0.31, 0);
-box(2, 0.3, 5, 0xc4b5fd, 21, 0.15, 0);
-const wall = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, d), glassMat); m.position.set(x, 1.4, z); xg.add(m); box(w + 0.06, 0.08, d + 0.06, 0xa855f7, x, 2.5, z); };
+box(20, 0.3, 28, 0xfff4e0, X, 0.15, 0); box(18, 0.04, 26, 0xefd3ff, X, 0.31, 0);
+box(2, 0.3, 5, 0xe0b45a, 21, 0.15, 0);
+const wall = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, d), glassMat); m.position.set(x, 1.4, z); xg.add(m); box(w + 0.06, 0.08, d + 0.06, 0x5b6675, x, 2.5, z); };
+for (let z = -10; z <= 10; z += 5) { box(0.7, 0.55, 0.7, 0xf8fafc, 41.2, 0.55, z); box(0.55, 0.7, 0.55, 0x4caf50, 41.2, 1.1, z); }
 wall(20, 0.1, X, -14); wall(20, 0.1, X, 14); wall(0.1, 28, 42, 0);
 const bulbs = [];
 for (let i = 0; i <= 40; i++) for (const z of [-14, 14]) {
