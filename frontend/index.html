@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-1474ww8nRwlfLz4GqHYGS6e5M+4Ov4m3FxbBJWoo+QY=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-R7XA/0YvclxwmNTaTrUMnWrKE8ZFpD+yBD6+D+a+Cx8=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1015,6 +1015,8 @@ body,button,input,select,textarea,.node-label,.agent-hover-card{font-family:'BVP
 .node-label.show{opacity:1!important}
 .info-tip{display:none;position:fixed;z-index:6;transform:translate(-50%,-100%);max-width:180px;padding:5px 10px;border-radius:12px;background:#fff;border:2px solid #10b981;color:#064e3b;font:11px/1.35 BVP,system-ui,sans-serif;text-align:center;box-shadow:0 4px 14px rgba(3,60,40,.3);pointer-events:none}
 .info-tip b{display:block;color:#b45309}
+body.ui-hidden #dock>div:first-child>span{color:#fefce8!important}
+#dock #btn-kill-dock{background:#b91c1c!important;border:2px solid #fff!important}
 </style>
 </head>
 <body>
@@ -3664,6 +3666,24 @@ animate();
   const txt = document.createElement('span'), btn = document.createElement('button');
   btn.style.cssText = 'border:0;border-radius:999px;padding:3px 8px;background:#0b2421;color:#fde68a;font:700 11px BVP,system-ui,sans-serif';
   box.append(txt, btn); document.body.appendChild(box);
+  // Khi ẩn menu: gắn thông báo và nút loa vào khung nút thu gọn
+  const dock = document.getElementById('dock'), floatCss = box.style.cssText;
+  const spk = document.createElement('button');
+  spk.type = 'button'; spk.className = 'b s'; spk.id = 'd-audio'; spk.setAttribute('aria-label', 'Bật/tắt âm thanh');
+  const spkIcon = () => { spk.textContent = soundEngine.enabled ? '🔊' : '🔇'; };
+  spk.onclick = () => { soundEngine.toggle(); spkIcon(); };
+  spkIcon(); dock.querySelector('.row').appendChild(spk);
+  const place = () => {
+    spkIcon();
+    if (document.body.classList.contains('ui-hidden')) {
+      if (box.parentNode !== dock) {
+        dock.prepend(box);
+        box.style.position = 'static'; box.style.transform = 'none'; box.style.justifyContent = 'space-between';
+      }
+    } else if (box.parentNode === dock) { document.body.appendChild(box); box.style.cssText = floatCss; }
+  };
+  new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  place();
   let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const apply = () => { ny.visible = on; snowPoints.visible = on; btn.textContent = on ? 'Tắt hiệu ứng' : 'Bật hiệu ứng'; };
   btn.onclick = () => { on = !on; apply(); }; apply();
