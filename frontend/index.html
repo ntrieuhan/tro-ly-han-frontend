@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-xZSwxuHKUyowf8hoaPzqfXJmYcUhPyhOtbcKfjHh8i8=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-PgeSfmWCSeDmjcs42DZFO1lqc44GAMcGbL3hfSPnDHY=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -2688,6 +2688,53 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 });
 
 // --- 7. REALISTIC HUMANOID AI AVATARS & COURIERS ---
+// Tạo hình nhân vật theo ảnh mẫu: 'han' = người xanh phát sáng, 'xinh' = nữ vest xanh
+function styleAgent(av, look, color) {
+  const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o });
+  const add = (p, geo, m, x = 0, y = 0, z = 0) => { const n = new THREE.Mesh(geo, m); n.position.set(x, y, z); n.castShadow = true; p.add(n); return n; };
+  const cap = (r, len) => new THREE.CapsuleGeometry(r, len, 6, 14);
+  const { root, torsoGroup: T, headGroup: H, leftArm, rightArm, leftLeg, rightLeg, hips, torso, shirt, neck, head } = av;
+  const male = look === 'han';
+  const body = std(color);
+  const skin = std(0xf1c7a0);
+  // Áo theo màu khu vực; quần / váy cùng tông đậm hơn
+  const top = std(color), low = std(new THREE.Color(color).multiplyScalar(0.55));
+  torso.geometry = new THREE.CylinderGeometry(0.27, male ? 0.22 : 0.19, 0.56, 18); torso.scale.z = 0.6; torso.material = top;
+  hips.geometry = cap(0.14, 0.14); hips.rotation.z = Math.PI / 2; hips.material = low;
+  neck.material = head.material = skin;
+  [[leftArm, -1], [rightArm, 1]].forEach(([arm, d]) => {
+    const m = arm.children[0]; m.geometry = cap(0.065, 0.42); m.material = top;
+    add(arm, new THREE.SphereGeometry(0.085, 12, 12), top, -d * 0.02, -0.01, 0);
+    add(arm, new THREE.SphereGeometry(0.062, 12, 12), skin, 0, -0.58, 0);
+  });
+  [leftLeg, rightLeg].forEach((leg) => { const m = leg.children[0]; m.geometry = cap(male ? 0.085 : 0.075, 0.6); m.material = male ? low : skin; });
+  if (male) {
+    // Nam: tóc ngắn, cà vạt
+    const hair = std(0x1a1626, { roughness: 0.7 });
+    H.children.forEach((c) => { if (c !== head && c.geometry.type === 'SphereGeometry' && c.geometry.parameters.radius > 0.05) { c.material = hair; if (c.geometry.parameters.radius < 0.15) c.visible = false; } });
+    shirt.material = std(0xffffff); shirt.geometry = new THREE.BoxGeometry(0.13, 0.3, 0.3); shirt.position.set(0, 0.42, 0.012);
+    add(T, new THREE.BoxGeometry(0.045, 0.27, 0.02), std(0x14213d), 0, 0.39, 0.168);
+  } else {
+    const hair = std(0x1a1626, { roughness: 0.7 });
+    H.children.forEach((c) => { if (c !== head && c.geometry.type === 'SphereGeometry' && c.geometry.parameters.radius > 0.05) { c.material = hair; if (c.geometry.parameters.radius < 0.15) c.visible = false; } });
+    add(H, cap(0.17, 0.3), hair, 0, -0.17, -0.13).scale.set(1.15, 1, 0.55);
+    [-0.18, 0.18].forEach((x) => add(H, cap(0.055, 0.32), hair, x, -0.16, -0.03));
+    shirt.material = std(0xffffff); shirt.geometry = new THREE.BoxGeometry(0.11, 0.3, 0.3); shirt.position.set(0, 0.42, 0.012);
+  }
+}
+
+// Tư thế ngồi: đùi nằm ngang, cẳng chân buông xuống; Xinh mặc chân váy và giày cao gót
+function seatAgent(av, look) {
+  av.leftLeg.rotation.x = av.rightLeg.rotation.x = -Math.PI / 2;
+  [av.leftLeg, av.rightLeg].forEach((leg) => {
+    const thigh = leg.children[0], m = thigh.material, r = look === 'xinh' ? 0.065 : 0.078;
+    thigh.geometry = new THREE.CapsuleGeometry(r + 0.01, 0.3, 6, 14); thigh.position.y = -0.21;
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(r, 0.42, 6, 14), m); shin.rotation.x = Math.PI / 2; shin.position.set(0, -0.42, -0.25); leg.add(shin);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.17, 0.07), look === 'xinh' ? new THREE.MeshStandardMaterial({ color: 0x14213d }) : new THREE.MeshStandardMaterial({ color: 0x0f172a })); shoe.position.set(0, -0.47, -0.52); leg.add(shoe);
+    if (look === 'xinh') { const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.1, 0.32, 14), av.hips.material); skirt.position.y = -0.14; leg.add(skirt); }
+  });
+}
+
 function createHumanoid({ suitColor = 0x1e293b, shirtColor = 0xffffff, hairColor = 0x1f2937, skinColor = 0xf1c27d, female = false, isCourier = false }) {
   const root = new THREE.Group();
 
@@ -2795,14 +2842,14 @@ function createHumanoid({ suitColor = 0x1e293b, shirtColor = 0xffffff, hairColor
     torsoGroup.add(folder);
   }
 
-  return { root, torsoGroup, headGroup, leftArm, rightArm, leftLeg, rightLeg, folder };
+  return { root, torsoGroup, headGroup, leftArm, rightArm, leftLeg, rightLeg, folder, hips, torso, shirt, neck, head };
 }
 
 const staffAvatars = {};
 [
   { id: 'sources', x: -12, z: -9.6, rot: Math.PI, suit: 0x0369a1, female: false },
   { id: 'gateway', x: 4, z: -9.6, rot: Math.PI, suit: 0x0284c7, female: true },
-  { id: 'han', x: -13.4, z: -1.5, rot: Math.PI / 2, suit: 0x4338ca, female: true },
+  { id: 'han', x: -11.65, z: -1.5, rot: -Math.PI / 2, suit: 0x4338ca, female: true },
   { id: 'agent_data', x: 0.5, z: -2.3, rot: Math.PI, suit: 0x047857, female: false },
   { id: 'agent_tech', x: 6.5, z: -2.3, rot: Math.PI, suit: 0x059669, female: true },
   { id: 'agent_news', x: 12.5, z: -2.3, rot: Math.PI, suit: 0x0d9488, female: false },
@@ -2817,6 +2864,8 @@ const staffAvatars = {};
   av.root.rotation.y = cfg.rot;
   av.leftArm.rotation.x = -0.85;
   av.rightArm.rotation.x = -0.85;
+  styleAgent(av, 'han', cfg.suit); seatAgent(av, 'han');
+  av.root.position.y = 0.14; // ngồi vừa mặt ghế
   officeGroup.add(av.root);
   // Năm mới: không đội mũ Noel
   staffAvatars[cfg.id] = av;
@@ -2840,6 +2889,7 @@ function spawnCouriers(routes, isError = false) {
       female: idx % 2 === 1,
       isCourier: true
     });
+    styleAgent(avatar, 'han', r.error || isError ? 0xe11d48 : r.color);
     const badgeColor = r.error ? 0xfb7185 : (isError ? 0xfb7185 : r.color);
     avatar.folder.material.color.setHex(badgeColor);
     avatar.folder.material.emissive.setHex(badgeColor);
@@ -3840,7 +3890,7 @@ for (let i = 0; i <= 40; i++) for (const z of [-14, 14]) {
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), mat); b.position.set(22 + i * 0.5, 2.55 - Math.abs(Math.sin(i * 0.39)) * 0.2, z); xg.add(b); bulbs.push(mat);
 }
 addTree(44, -16, 1.1); addTree(44, 16, 1.0);
-const person = (color) => { const a = createHumanoid({ suitColor: color, female: true, hairColor: 0x3b0764 }); xg.add(a.root); return a; };
+const person = (color) => { const a = createHumanoid({ suitColor: color, female: true, hairColor: 0x1a1626 }); styleAgent(a, 'xinh', color); xg.add(a.root); return a; };
 const tag = (text, pos, onclick) => {
   const el = document.createElement('div'); el.className = 'node-label xl'; el.textContent = text; el.onclick = onclick || null;
   labelsLayer.appendChild(el); labelElements.push({ id: 'x:' + text, el, pos }); return el;
@@ -3882,7 +3932,7 @@ const st = DEFS.map(([key, name, color, hx, z, rotY, dual, full, role, rule]) =>
     box(0.75, 0.12, 0.75, 0x1e293b, 0, 0.55, 0.9, g); box(0.72, 0.75, 0.12, 0x1e293b, 0, 0.95, 1.24, g); box(0.12, 0.55, 0.12, 0x475569, 0, 0.275, 0.9, g);
     a = person(key === 'han' ? 0xdb2777 : color); g.add(a.root);
     a.root.position.set(0, -0.16, 0.9); a.root.rotation.y = Math.PI;
-    a.leftLeg.rotation.x = a.rightLeg.rotation.x = -Math.PI / 2; a.leftArm.rotation.x = a.rightArm.rotation.x = -0.8;
+    seatAgent(a, 'xinh'); a.leftArm.rotation.x = a.rightArm.rotation.x = -0.8;
   }
   const pos = new THREE.Vector3(x, key === 'neon' ? 2.3 : 2.75, z);
   STATION_PROFILES[id] = { name: full + ' — Khu Xinh', role, rule };
