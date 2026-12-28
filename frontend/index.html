@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-yG+WP5nipXlVFIKaH1HvYb0uNHUy7U7RXhARTOKOW08=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-xZSwxuHKUyowf8hoaPzqfXJmYcUhPyhOtbcKfjHh8i8=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1142,7 +1142,7 @@ html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
     <div id="x-stat" class="sec">Trợ lý Xinh sẵn sàng (DEMO).</div>
   </div>
   <div class="pbody">
-    <details class="card"><summary>🔌 Kết nối <span class="chips"><span class="chip">Sàn Crypto: chưa kết nối</span><span class="chip">Chế độ: PAPER</span><span class="chip">DEMO</span></span></summary><div class="cbody"><div class="sec">6 bước demo là mô phỏng. Giá thật cần URL và key ở mục Kết nối của Han. Không có chức năng đặt lệnh.</div></div></details>
+    <details class="card"><summary>🔌 Kết nối <span class="chips"><span class="chip">Sàn Crypto: chưa kết nối</span><span class="chip">Chỉ cảnh báo</span><span class="chip">DEMO</span></span></summary><div class="cbody"><div class="sec">7 bước demo là mô phỏng. Giá thật cần URL và key ở mục Kết nối của Han. Không có chức năng đặt lệnh.</div></div></details>
     <div class="mode-card"><div class="ttl">Chế độ giao dịch</div><div class="mode-switch"><button class="mode-btn paper active" type="button">🛡 PAPER (An toàn)</button><button class="mode-btn live" type="button" disabled style="opacity:.45">🔴 LIVE (chưa mở)</button></div></div>
     <div class="card opts">
       <label><input type="checkbox" id="x-cam" autocomplete="off" style="accent-color:#38bdf8"> Camera bay theo từng bước</label>
@@ -3469,9 +3469,10 @@ async function exportNotebookMd() {
   btn.disabled = true;
   btn.textContent = '⏳';
 
+  const ac = new AbortController(); R.ctl.add(ac); const to = setTimeout(() => ac.abort(), 45000);
   try {
     const r = await fetch(`${c.base}/api/export-notebook?days=${days}`, {
-      method: 'GET',
+      method: 'GET', signal: ac.signal,
       headers: { 'x-api-key': c.key }
     });
     if (!r.ok) {
@@ -3497,6 +3498,7 @@ async function exportNotebookMd() {
     addAudit('err', 'HỆ THỐNG', `Xuất .md lỗi: ${e.message}`);
     btn.textContent = orig;
   } finally {
+    clearTimeout(to); R.ctl.delete(ac);
     btn.disabled = false;
   }
 }
@@ -3846,17 +3848,14 @@ const tag = (text, pos, onclick) => {
 const fly = (p, t) => { camAnim = { targetPos: new THREE.Vector3(...p), targetLook: new THREE.Vector3(...t) }; };
 // Tên trạm, chú thích và bố cục theo đúng khu Trợ lý Han
 const DEFS = [
-  ['sources', 'Nguồn dữ liệu', 0x38bdf8, -12, -10.5, 0, true, 'Nguồn dữ liệu (Sàn crypto / Tin tức / Ảnh chart)', 'Cung cấp dữ liệu giá, khối lượng, sổ lệnh crypto, nguồn tin và ảnh chart.', 'Chỉ cung cấp dữ liệu thô, không tự ra quyết định giao dịch.'],
-  ['gateway', 'Lớp thu thập', 0x0ea5e9, 4, -10.5, 0, true, 'Lớp thu thập: Node.js Gateway', 'Tiếp nhận yêu cầu từ Telegram, chuẩn hóa dữ liệu và tính chỉ báo bằng code trước khi chuyển cho Xinh.', 'Mọi tương tác từ Telegram đều đi qua Gateway trước khi tới Trợ lý Xinh.'],
-  ['han', 'Trợ lý Xinh', 0x818cf8, -12.5, -1.5, Math.PI / 2, true, 'Trợ lý Xinh (Bộ não điều phối trung tâm)', 'Giao việc cho các Agent, tổng hợp đề xuất, chuyển qua Cổng Luật và xin duyệt.', 'Không bao giờ đặt lệnh khi chưa qua Cổng Luật và chưa được bạn duyệt.'],
-  ['agent_data', 'Agent dữ liệu', 0x34d399, 0.5, -3.2, 0, false, 'Agent dữ liệu', 'Kiểm tra chất lượng dữ liệu: thiếu nến, trễ feed, giá bất thường.', 'Dữ liệu lỗi thì báo Xinh dừng vòng chạy.'],
-  ['agent_tech', 'Agent kỹ thuật', 0x10b981, 6.5, -3.2, 0, true, 'Agent kỹ thuật', 'Phân tích xu hướng, MA, RSI và khối lượng của cặp crypto.', 'Chỉ đề xuất, không đặt lệnh.'],
-  ['agent_news', 'Agent tin tức', 0x14b8a6, 12.5, -3.2, 0, false, 'Agent tin tức', 'Tóm tắt tin crypto và cảnh báo tin xấu.', 'Chỉ cảnh báo hoặc chặn; tin phải có link, ngày, câu trích đối chiếu được. Không kiểm được thì ghi Chưa kiểm tra.'],
-  ['agent_report', 'Agent báo cáo', 0x2dd4bf, 12.5, 0.8, Math.PI, false, 'Agent báo cáo', 'Soạn bản tin Telegram từ kết quả các Agent.', 'Không tự thêm số liệu.'],
-  ['risk', 'Cổng Luật', 0xfb7185, -11.5, 8.2, 0, true, 'Cổng Luật', 'Kiểm tra giới hạn tỷ trọng, số lệnh mỗi ngày và Stop Loss.', 'Không đạt luật thì chặn lệnh.'],
-  ['user', 'Chủ lệnh', 0xfbbf24, 1.5, 8.2, 0, false, 'Chủ lệnh', 'Bạn duyệt hoặc bỏ qua phiếu lệnh.', 'Lớp bảo vệ cuối cùng.'],
-  ['paper', 'Chạy Thử', 0xf59e0b, 8, 8.2, 0, true, 'Chạy Thử (Paper Trading)', 'Khớp lệnh giả lập.', 'Không dùng tiền thật.'],
-  ['dnse', 'Sàn Crypto', 0xf97316, 14.5, 8.2, 0, true, 'Sàn Crypto', 'Vị trí dành cho sàn crypto, chưa kết nối.', 'Bản demo không gửi lệnh ra sàn.'],
+  ['sources', 'Thu giá', 0x38bdf8, -12, -10.5, 0, true, 'Agent Thu giá (code)', 'Lấy giá, khối lượng, funding từ API công khai, 15 phút/lần.', 'Chỉ đọc dữ liệu công khai.'],
+  ['han', 'Trợ lý Xinh', 0x818cf8, -12.5, -1.5, Math.PI / 2, true, 'Trợ lý Xinh (Bộ não điều phối trung tâm)', 'Giao việc cho các Agent, tổng hợp đề xuất, chuyển qua Cổng Luật và gửi cảnh báo.', 'Không bao giờ đặt lệnh khi chưa qua Cổng Luật và chưa được bạn duyệt.'],
+  ['agent_data', 'Kiểm số', 0x34d399, 0.5, -3.2, 0, false, 'Agent Kiểm số (code)', 'Đối chiếu 2 nguồn, kiểm tra độ mới của dữ liệu.', 'Dữ liệu cũ hoặc lệch thì chặn.'],
+  ['agent_tech', 'Tín hiệu', 0x10b981, 6.5, -3.2, 0, true, 'Agent Tín hiệu (code)', 'Xu hướng, RSI, đột biến khối lượng khung 4h và 1D.', 'Chỉ cảnh báo, không đặt lệnh.'],
+  ['risk', 'Cổng Luật', 0xfb7185, -11.5, 8.2, 0, true, 'Cổng Luật (code)', 'Lọc nhiễu, chống lặp cảnh báo.', 'Tối đa 5 cảnh báo/ngày; cùng mã cách ít nhất 4 giờ.'],
+  ['agent_news', 'Tin tức', 0x14b8a6, 12.5, -3.2, 0, false, 'Agent Tin tức (Gemini)', 'Tóm tắt tin 2–3 dòng khi có tín hiệu.', 'Bắt buộc có nguồn; lỗi thì ghi chưa có tin.'],
+  ['agent_report', 'Báo cáo', 0x2dd4bf, 12.5, 0.8, Math.PI, false, 'Agent Báo cáo (code)', 'Gửi Telegram và ghi nhật ký.', 'Không tự thêm số liệu.'],
+  ['user', 'Chủ lệnh', 0xfbbf24, 1.5, 8.2, 0, false, 'Chủ lệnh', 'Bạn chọn mã, chỉnh ngưỡng, tạm dừng.', 'Bạn là người quyết định.'],
   ['neon', 'Nhật ký', 0x22d3ee, 0, 3.6, 0, false, 'Nhật ký', 'Ghi lại từng bước của vòng chạy.', 'Bản demo chỉ ghi trên trình duyệt.']
 ];
 const mat = (color, o = 1) => new THREE.MeshBasicMaterial({ color, transparent: o < 1, opacity: o, side: THREE.DoubleSide, depthWrite: o === 1 });
@@ -3896,11 +3895,11 @@ const st = DEFS.map(([key, name, color, hx, z, rotY, dual, full, role, rule]) =>
   return { key, name, x, z, rotY, cv, tex, ring, aura, a, el, on: false };
 });
 const at = (k) => st.findIndex((s) => s.key === k);
-const STEPS = ['Thu thập giá Crypto', 'Agent kỹ thuật phân tích', 'Kiểm tra Cổng Luật', 'Chủ lệnh duyệt', 'Chạy Thử khớp lệnh', 'Ghi Nhật ký'];
-const WHERE = ['sources', 'agent_tech', 'risk', 'user', 'paper', 'neon'].map(at);
+const STEPS = ['Thu giá', 'Kiểm số', 'Tín hiệu', 'Cổng Luật', 'Tin tức', 'Báo cáo', 'Chủ lệnh nhận cảnh báo'];
+const WHERE = ['sources', 'agent_data', 'agent_tech', 'risk', 'agent_news', 'agent_report', 'user'].map(at);
 let run = 0, idx = 0, busy = false, auto = false, waiting = false, walker = null, pair = 'BTC/VND';
 const log = (m, level = 'info') => addAudit(level, 'XINH', '[DEMO] ' + m);
-const steps = (i) => { q('x-steps').innerHTML = STEPS.map((t, k) => `<div class="sec">${k < i ? '✅' : k === i ? '⏳' : '▫️'} ${k + 1}. ${t}</div>`).join(''); q('x-pbar-i').style.width = (Math.max(i, 0) / 6 * 100) + '%'; };
+const steps = (i) => { q('x-steps').innerHTML = STEPS.map((t, k) => `<div class="sec">${k < i ? '✅' : k === i ? '⏳' : '▫️'} ${k + 1}. ${t}</div>`).join(''); q('x-pbar-i').style.width = (Math.max(i, 0) / STEPS.length * 100) + '%'; };
 const light = (ids) => st.forEach((s, k) => { s.on = ids.includes(k); s.el.classList.toggle('xl-on', s.on); hoverCards['x_' + s.key].statusEl.textContent = s.on ? 'Đang xử lý' : 'Sẵn sàng — Chờ lệnh'; });
 const drop = () => { if (walker) { xg.remove(walker.a.root); walker = null; } };
 const stand = (s) => new THREE.Vector3(s.x + Math.sin(s.rotY) * 2, 0.33, s.z + Math.cos(s.rotY) * 2);
@@ -3910,7 +3909,7 @@ const label = () => { for (const p of ['x', 'd-x']) q(p + '-run').textContent = 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function reset() { run++; idx = 0; busy = auto = false; ask(false); drop(); light([]); steps(-1); label(); say('Trợ lý Xinh sẵn sàng (DEMO).'); }
 async function step() {
-  if (busy || waiting) return; if (idx >= 6) reset();
+  if (busy || waiting) return; if (idx >= STEPS.length) reset();
   const id = run, i = idx, from = st[i ? WHERE[i - 1] : at('han')], to = st[WHERE[i]]; busy = true;
   steps(i); light([at('han'), WHERE[i]]); say(`${pair}: ${STEPS[i]}`); log(`${pair}: ${STEPS[i]}`);
   drop(); const a = person(0xec4899); box(0.42, 0.06, 0.32, 0xe879f9, 0, 0.18, 0.34, a.torsoGroup, true);
@@ -3922,14 +3921,13 @@ async function step() {
   if (q('x-cam').checked && window.__zone === 'xinh') fly([to.x + Math.sin(to.rotY) * 7, 7, to.z + Math.cos(to.rotY) * 7], [to.x, 1.4, to.z]);
   await wait(1800); if (id !== run) return;
   busy = false; idx++;
-  if (i === 3) { ask(true); say(`${pair}: chờ bạn duyệt`); return; }
-  if (idx === 6) { auto = false; label(); steps(6); light([]); drop(); say(`${pair}: hoàn tất demo Paper.`); log(`${pair}: hoàn tất demo Paper.`, 'ok'); }
+  if (idx === STEPS.length) { auto = false; label(); steps(STEPS.length); light([]); drop(); say(`${pair}: hoàn tất demo cảnh báo.`); log(`${pair}: hoàn tất demo cảnh báo.`, 'ok'); }
 }
 async function loop() {
   const id = run;
   while (auto && id === run && !waiting) { await step(); if (!auto || id !== run || waiting || idx === 0) break; await wait(q('x-delay').value * 1000); }
 }
-function toggle() { if (auto) { auto = false; label(); return; } if (idx >= 6) reset(); auto = true; label(); if (!busy) loop(); }
+function toggle() { if (auto) { auto = false; label(); return; } if (idx >= STEPS.length) reset(); auto = true; label(); if (!busy) loop(); }
 function answer(ok) {
   if (!waiting) return; ask(false);
   if (!ok) { log(`${pair}: bạn đã bỏ qua, không tạo lệnh.`, 'warn'); reset(); say(`${pair}: đã bỏ qua.`); return; }
