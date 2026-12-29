@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-PgeSfmWCSeDmjcs42DZFO1lqc44GAMcGbL3hfSPnDHY=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-YRvqr1kueq+QOaGLQGCHMagQAs+opnBvZi2MwU8Kar0=' 'sha256-/TlnHv5gqp3d+0WNyxmU2mhV9tJ5TJvpHe2wZAjlgKI=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1049,6 +1049,207 @@ html body.crm:not(#_):not(#__):not(#___)>div[style*="999px"]>span,html body.crm:
 html body.crm:not(#_):not(#__):not(#___) .info-tip{background:#101a3d!important;border-color:#8b5cf6!important;color:#eef2ff!important}
 html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
 </style>
+<style>
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.ts-scope {
+    & {
+      --bg: #d9ecfa;
+      --panel: rgba(255, 255, 255, 0.94);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --pass: #15803d;
+      --warn: #b45309;
+      --blocked: #b91c1c;
+      --inpatient: #6d28d9;
+      --transfer: #0f766e;
+    }
+    &.dark {
+      --bg: #070e1a;
+      --panel: rgba(15, 23, 42, 0.92);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    & {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    #canvas-container { position: absolute; inset: 0; z-index: 1; }
+    #ts-labels {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden;
+    }
+    .tag-3d {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+      will-change: transform, left, top;
+    }
+    .tag-3d.patient-tag {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: #f59e0b;
+      color: #fde68a;
+      font-size: 11.5px;
+      padding: 3px 11px;
+    }
+
+    .top-nav {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 10;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      pointer-events: none;
+    }
+    .pill-bar {
+      background: var(--panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 8px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      pointer-events: auto;
+    }
+    .brand { font-size: 0.8rem; font-weight: 800; color: #0369a1; padding: 0 6px; }
+    &.dark .brand { color: #38bdf8; }
+    button {
+      background: rgba(241, 245, 249, 0.95); color: var(--text);
+      border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    &.dark button { background: #1e293b; }
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button.pass { background: var(--pass); color: #fff; border-color: var(--pass); }
+    button.inpatient { background: var(--inpatient); color: #fff; border-color: var(--inpatient); }
+    button.transfer { background: var(--transfer); color: #fff; border-color: var(--transfer); }
+    button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+    button.blocked { background: var(--blocked); color: #fff; border-color: var(--blocked); }
+    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .cam-badge {
+      position: absolute; top: 58px; right: 10px; z-index: 10;
+      background: rgba(15, 23, 42, 0.90); color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 8px;
+      padding: 5px 11px; font-size: 0.72rem; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: blink 1s infinite; }
+    
+
+    .hud-bottom {
+      position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
+      pointer-events: none;
+    }
+    .log-panel {
+      width: 100%; max-width: 600px;
+      background: var(--panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 11px; pointer-events: auto;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    }
+    .log-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 5px; font-size: 0.72rem; font-weight: 800; color: var(--accent); text-transform: uppercase;
+    }
+    #log-list { max-height: 112px; overflow-y: auto; font-size: 0.75rem; display: flex; flex-direction: column; gap: 3px; }
+    .log-item { padding: 4px 8px; border-radius: 6px; background: rgba(241, 245, 249, 0.92); border-left: 3px solid var(--accent); }
+    &.dark .log-item { background: rgba(30, 41, 59, 0.88); }
+    .log-item.PASS { border-left-color: var(--pass); }
+    .log-item.WARN { border-left-color: var(--warn); }
+    .log-item.BLOCKED { border-left-color: var(--blocked); }
+    .log-item.INPATIENT { border-left-color: var(--inpatient); }
+    .log-item.TRANSFER { border-left-color: var(--transfer); }
+
+    .legend {
+      background: var(--panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 7px 11px; font-size: 0.72rem; color: var(--muted);
+      pointer-events: auto; display: flex; gap: 9px; flex-wrap: wrap;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    @media (max-width: 780px) {
+      .hud-bottom { flex-direction: column; align-items: stretch; }
+      .log-panel { max-width: 100%; }
+      .cam-badge { top: 96px; }
+    }
+
+    .trinasoft-toggle {
+      background: #0f172a; color: #38bdf8; border: 1px solid rgba(56,189,248,0.65);
+    }
+    &.dark .trinasoft-toggle { background: #0284c7; color: #fff; }
+    .trinasoft-drawer {
+      position: absolute; top: 58px; left: 10px; z-index: 12;
+      width: 390px; max-width: calc(100vw - 20px); max-height: calc(100vh - 220px);
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(15,23,42,0.22);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .trinasoft-drawer.open { display: flex; }
+    .ts-head {
+      padding: 9px 12px; background: linear-gradient(90deg, #0369a1, #0f766e);
+      color: #fff; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; font-weight: 800;
+    }
+    .ts-tabs { display: flex; gap: 4px; padding: 7px 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .ts-tab { padding: 4px 9px; font-size: 0.7rem; border-radius: 8px; }
+    .ts-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .ts-body { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 0.74rem; }
+    .ts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .ts-field label { display: block; font-size: 0.67rem; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+    .ts-field input, .ts-field select {
+      width: 100%; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.9); color: #0f172a; font-size: 0.72rem;
+    }
+    &.dark .ts-field input, &.dark .ts-field select { background: #1e293b; color: #f8fafc; }
+    .ts-card {
+      padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(241,245,249,0.75);
+    }
+    &.dark .ts-card { background: rgba(30,41,59,0.75); }
+    .ts-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; color: #fff; }
+    .ts-badge.PASS { background: var(--pass); }
+    .ts-badge.WARN { background: var(--warn); }
+    .ts-badge.BLOCKED { background: var(--blocked); }
+    .ts-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ts-snap-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); margin-top: 4px; }
+    .ts-xml { width: 100%; height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.67rem; padding: 7px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #e2e8f0; }
+
+  }
+#ts-ui,#ts-labels{display:none;position:fixed;background:transparent;pointer-events:none;overflow:hidden;width:auto;height:auto}
+#ts-ui{inset:var(--tb,56px) 0 0 0;transform:translateZ(0);z-index:20}
+#ts-labels{inset:0;z-index:5}
+#ts-ui>*{pointer-events:auto}
+body.zts #ts-ui,body.zts #ts-labels{display:block}
+#ts-show{display:none;position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:60;width:48px;height:48px;border:0;border-radius:50%;background:#0369a1;color:#fff;font-size:20px}
+body.zts.ui-hidden #ts-ui{display:none}
+body.zts.ui-hidden #ts-show{display:block}
+#ts-ui .top-nav{flex-direction:column;align-items:center;gap:6px}
+#ts-ui .top-nav .pill-bar{flex-wrap:nowrap;gap:5px;padding:4px;width:auto;max-width:100%;overflow-x:auto;border-radius:99px;justify-content:flex-start}
+#ts-ui .top-nav .brand,#ts-ui .legend,#ts-ui .cam-badge{display:none!important}
+#ts-ui .top-nav button{font-size:0!important;padding:0 11px;height:34px;flex:0 0 auto}
+#ts-ui .top-nav button::before{font-size:13px}
+#ts-ui #btn-follow::before{content:'🎥'}#ts-ui #btn-overview::before{content:'🌐'}#ts-ui #btn-sound::before{content:'🔊'}#ts-ui #btn-theme::before{content:'🌙'}#ts-ui #btn-trinasoft::before{content:'🤖'}
+#ts-ui #btn-sound:not(.active)::before{content:'🔇'}
+#ts-ui #btn-pass::before{content:'▶ Demo'}#ts-ui #btn-inpatient::before{content:'🛏 Nội trú'}#ts-ui #btn-transfer::before{content:'🚑 Chuyển'}#ts-ui #btn-warn::before{content:'⚠ WARN'}#ts-ui #btn-blocked::before{content:'⛔ Chặn'}
+@media (max-width:700px){#ts-ui .log-list,#ts-ui #log-list{max-height:42px;overflow:auto}#ts-ui .top-nav button{padding:0 7px}#ts-ui .top-nav button::before{font-size:11.5px}#ts-ui .top-nav .pill-bar{gap:3px}}
+.tag-3d.trina-tag{width:max-content;background:#0369a1;color:#fff;border-color:#7dd3fc;max-width:220px;white-space:normal;text-align:center}
+
+@media (max-width:700px){#ts-ui :has(>#cam-label),#ts-ui .cam-badge:has(#cam-label){display:none!important}}
+body.zts :is(#audit-panel,body>div:not([id]):not([class])){display:none!important}
+body.zts :is(#panel,#panel-xinh,#dock,#st-info,#labels-layer){display:none!important}
+</style>
 </head>
 <body>
 
@@ -1057,7 +1258,7 @@ html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
 <div class="top-bar" id="topbar">
   <div class="brand"><span class="brand-dot" id="sys-dot"></span><span class="tx">🎆 Công ty Chứng Khoán · Crypto — 2027</span><span class="tx-m">🎆 2027</span><span class="xmas-banner">🧧 Happy New Year</span></div>
   <div class="tb-actions">
-    <button class="roadmap-btn" id="z-han" type="button">📈 Han</button><button class="roadmap-btn" id="z-xinh" type="button">💎 Xinh</button>
+    <button class="roadmap-btn" id="z-han" type="button">📈 Han</button><button class="roadmap-btn" id="z-xinh" type="button">💎 Xinh</button><button class="roadmap-btn" id="z-ts" type="button" title="Trinasoft" aria-label="Trinasoft">🏥</button>
     <div class="audio-bar" title="Bật/tắt âm thanh văn phòng 3D">
       <button class="audio-toggle-btn" id="btn-audio-toggle"><span id="audio-icon">🔇</span><span id="audio-label">Âm thanh: Tắt</span><span class="eq-bars"><span></span><span></span><span></span></span></button>
       <input type="range" class="vol-slider" id="audio-vol" min="0" max="100" value="55" title="Âm lượng">
@@ -1199,7 +1400,8 @@ class OfficeSoundEngine {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.enabled ? this.volume : 0;
-      this.masterGain.connect(this.ctx.destination);
+      this.zoneGain = this.ctx.createGain(); this.zoneGain.gain.value = window.__zone === 'ts' ? 0 : 1;
+      this.masterGain.connect(this.zoneGain); this.zoneGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume();
@@ -3192,7 +3394,17 @@ function animate() {
   });
 
   controls.update();
+  window.__tsStep?.();
+  const tw = window.__tween;
+  if (tw) {
+    const u = Math.min(1, (performance.now() - tw.t) / 2200), e = u * u * (3 - 2 * u);
+    camera.position.lerpVectors(tw.p, tw.p2, e); camera.position.y += Math.sin(Math.PI * e) * 14;
+    controls.target.lerpVectors(tw.l, tw.l2, e); camera.lookAt(controls.target);
+    if (u === 1 || window.__zone !== 'ts') window.__tween = null;
+  }
+  window.__fx?.(performance.now() / 1000);
   renderer.render(scene, camera);
+  window.__tsLabels?.();
 }
 
 
@@ -3636,15 +3848,15 @@ function freeRect() {
 function applyView() {
   document.documentElement.style.setProperty('--tb', Math.round($('topbar').getBoundingClientRect().bottom) + 'px');
   const W = window.innerWidth, H = window.innerHeight, r = freeRect();
-  camera.aspect = W / H; camera.setViewOffset(W, H, -(r.x + r.w / 2 - W / 2), -(r.y + r.h / 2 - H / 2), W, H); camera.updateProjectionMatrix(); renderer.setSize(W, H);
+  camera.aspect = W / H; if (window.__zone === 'ts') { camera.clearViewOffset(); renderer.setSize(W, H); return; } camera.setViewOffset(W, H, -(r.x + r.w / 2 - W / 2), -(r.y + r.h / 2 - H / 2), W, H); camera.updateProjectionMatrix(); renderer.setSize(W, H);
 }
 function goOverview(instant) {
   const o = CAM_PRESETS.overview, pos = new THREE.Vector3(...o.pos), look = new THREE.Vector3(...o.target);
-  if (instant) { camera.position.copy(pos); controls.target.copy(look); camAnim = null; } else camAnim = { targetPos: pos, targetLook: look };
+  if (instant) { pos.set(38, 44, 52); look.set(11, 1, 0); camera.position.copy(pos); controls.target.copy(look); camAnim = null; } else camAnim = { targetPos: pos, targetLook: look };
   document.getElementById('st-info').style.display = 'none';
 }
-function camTo(name) { if (window.__zone === 'xinh' || !$('sw-cam').checked) return; const p = CAM_PRESETS[name]; if (p) camAnim = { targetPos: new THREE.Vector3(...p.pos), targetLook: new THREE.Vector3(...p.target) }; }
-function setUiHidden(h) { document.body.classList.toggle('ui-hidden', h); setTimeout(() => { applyView(); goOverview(false); }, 30); setTimeout(applyView, 120); }
+function camTo(name) { if (['xinh', 'ts'].includes(window.__zone) || !$('sw-cam').checked) return; const p = CAM_PRESETS[name]; if (p) camAnim = { targetPos: new THREE.Vector3(...p.pos), targetLook: new THREE.Vector3(...p.target) }; }
+function setUiHidden(h) { document.body.classList.toggle('ui-hidden', h); setTimeout(() => { applyView(); if (window.__zone !== 'ts') goOverview(false); }, 30); setTimeout(applyView, 120); }
 
 // --- gắn sự kiện ---
 document.addEventListener('pointerdown', () => soundEngine.autoUnlockOnFirstGesture(), { once: true });
@@ -3728,7 +3940,127 @@ $('tickets').addEventListener('click', (e) => { const b = e.target.closest('[dat
 window.addEventListener('keydown', (e) => { if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) setUiHidden(!document.body.classList.contains('ui-hidden')); });
 window.addEventListener('resize', () => { applyView(); });
 if (window.ResizeObserver) { const ro = new ResizeObserver(() => applyView()); ro.observe($('panel')); ro.observe($('dock')); ro.observe($('topbar')); }
-build(); renderAll(); applyView(); goOverview(true); setTimeout(() => { applyView(); goOverview(true); }, 150); setInterval(renderLive, 15000); setInterval(renderMarket, 30000);
+build(); renderAll(); applyView(); // --- hành lang nối hai khu: đường xe, lối đi, cây, đèn, pháo hoa ---
+{
+  const g = new THREE.Group(); scene.add(g);
+  const mat = (c, e) => new THREE.MeshStandardMaterial({ color: c, emissive: e ? c : 0, emissiveIntensity: e || 0 });
+  const box = (w, hh, d, m, x, y, z, parent = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), m); o.position.set(x, y, z); parent.add(o); return o; };
+  const warm = new THREE.Color(0xffb347), cool = new THREE.Color(0x7dd3fc), grassA = new THREE.Color(0x76cc88), grassB = new THREE.Color(0x5a9e32);
+  const road = mat(0x3b4350), white = mat(0xffffff), trunk = mat(0x7c4a21);
+  for (let i = 0; i < 16; i++) {
+    const u = i / 15, x = -61 + i * 2;
+    box(2.05, 0.02, 22, mat(grassA.clone().lerp(grassB, u)), x, 0.045, 4);
+    box(2.05, 0.04, 4.4, road, x, 0.07, 2);
+    box(1, 0.02, 0.14, white, x, 0.1, 2);
+    box(1.7, 0.05, 1.8, mat(cool.clone().lerp(warm, u), 0.25), x, 0.08, 8);
+  }
+  box(2.4, 0.04, 4.4, road, -62.8, 0.07, 2);
+  for (let i = 0; i < 8; i++) {
+    const x = -59 + i * 4, c = cool.clone().lerp(warm, i / 7);
+    for (const z of [-3, 12]) {
+      box(0.35, 1.6, 0.35, trunk, x, 0.8, z);
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 0), mat(i % 2 ? 0x2f8f46 : 0x1f7a3a)); crown.position.set(x, 2.4, z); g.add(crown);
+    }
+    box(0.14, 2.6, 0.14, road, x + 2, 1.3, 5.6);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshBasicMaterial({ color: c })); bulb.position.set(x + 2, 2.75, 5.6); g.add(bulb);
+  }
+  for (const [x, c] of [[-58, cool], [-45, new THREE.Color(0xf5d0fe)], [-33, warm]]) { const l = new THREE.PointLight(c, 60, 22); l.position.set(x, 5, 5); g.add(l); }
+  const cars = [0x2563eb, 0xf59e0b].map((c, i) => {
+    const car = new THREE.Group(); g.add(car);
+    const mats = [mat(c), mat(0xdbeafe), mat(0x1f2937)]; mats.forEach(m => { m.transparent = true; });
+    box(2, 0.6, 1.1, mats[0], 0, 0.55, 0, car); box(1, 0.45, 1, mats[1], -0.1, 1.05, 0, car);
+    for (const wx of [-0.65, 0.65]) box(0.4, 0.4, 1.2, mats[2], wx, 0.3, 0, car);
+    return { car, mats, side: i % 2 ? -1 : 1, off: i / 6 };
+  });
+  // đường trước cổng, sau bệnh viện và đường nối phía tây
+  box(4.4, 0.04, 58.4, road, -64, 0.075, -1);
+  box(64.4, 0.04, 6, road, -94, 0.08, 26);
+  box(64.4, 0.04, 4.4, road, -94, 0.08, -28);
+  box(4.4, 0.04, 54, road, -124, 0.085, -1);
+  for (let x = -120; x < -68; x += 4) { box(1.6, 0.02, 0.14, white, x, 0.11, 26); box(1.6, 0.02, 0.14, white, x, 0.11, -28); }
+  // bo góc bán kính 3 rồi lấy mẫu mỗi 0.5 đơn vị
+  const route = (way, stopAt) => {
+    const path = new THREE.CurvePath(), V = (p) => new THREE.Vector2(p[0], p[1]);
+    let from = V(way[0]);
+    for (let i = 1; i < way.length - 1; i++) {
+      const c = V(way[i]), a = c.clone().add(V(way[i - 1]).sub(c).setLength(3)), e = c.clone().add(V(way[i + 1]).sub(c).setLength(3));
+      path.add(new THREE.LineCurve(from, a)); path.add(new THREE.QuadraticBezierCurve(a, c, e)); from = e;
+    }
+    path.add(new THREE.LineCurve(from, V(way[way.length - 1])));
+    const len = path.getLength(), n = Math.ceil(len / 0.5);
+    const pts = path.getSpacedPoints(n).map(p => [p.x, p.y]);
+    let best = 0; pts.forEach((p, i) => { if (Math.hypot(p[0] - stopAt[0], p[1] - stopAt[1]) < Math.hypot(pts[best][0] - stopAt[0], pts[best][1] - stopAt[1])) best = i; });
+    return { pts, len, stop: best * len / n };
+  };
+  const ROUTE_FRONT = route([[-30, 2], [-64, 2], [-64, 24.6], [-124, 24.6]], [-82, 24.6]);
+  const ROUTE_BACK = route([[-30, 2], [-64, 2], [-64, -28], [-124, -28], [-124, 27.4], [-68, 27.4]], [-95, -28]);
+  const bursts = [0xff4d6d, 0xffd60a, 0x4cc9f0, 0x80ed99].map((c, i) => {
+    const N = 70, dirs = [], pos = new Float32Array(N * 3);
+    for (let j = 0; j < N; j++) dirs.push(new THREE.Vector3().randomDirection().multiplyScalar(4 + Math.random() * 2));
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const p = new THREE.Points(geo, new THREE.PointsMaterial({ color: c, size: 0.4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    p.position.set(-58 + i * 9, 13 + (i % 2) * 4, -6 + (i % 3) * 5); p.frustumCulled = false; g.add(p);
+    return { p, dirs, geo, off: i * 0.7 };
+  });
+  window.__fx = (t) => {
+    for (const c of cars) {
+      // chạy tới điểm đỗ -> đậu 10 giây -> chạy tiếp theo cung đường ra trước cổng -> mờ dần
+      const r = c.side > 0 ? ROUTE_FRONT : ROUTE_BACK, v = 10;
+      const s = (t + (c.side > 0 ? 0 : 34)) % 60, t1 = r.stop / v;
+      const d = s < t1 ? s * v : s < t1 + 10 ? r.stop : r.stop + (s - t1 - 10) * v;
+      const i = Math.min(r.pts.length - 2, Math.floor(d / 0.5)), p = r.pts[i], q = r.pts[i + 1];
+      c.car.visible = d < r.len;
+      c.car.position.set(p[0], 0.04, p[1]);
+      c.car.rotation.y = Math.atan2(-(q[1] - p[1]), q[0] - p[0]);
+      const op = Math.max(0, Math.min(1, d / 4, (r.len - d) / 16));
+      c.mats.forEach(m => { m.opacity = op; });
+    }
+    let show = true; try { show = ny.visible; } catch (e) { /* hiệu ứng chưa khởi tạo */ }
+    for (const b of bursts) {
+      const u = ((t + b.off) % 2.8) / 2.8, a = b.geo.attributes.position, r = 1 - (1 - u) ** 3;
+      b.p.visible = show; b.p.material.opacity = 1 - u;
+      b.dirs.forEach((d, j) => a.setXYZ(j, d.x * r, d.y * r - 3 * u * u, d.z * r)); a.needsUpdate = true;
+    }
+  };
+}
+// --- trang trí Tết khu bệnh viện ---
+{
+  const tet = new THREE.Group(); tet.position.x = -95; scene.add(tet);
+  const M = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
+  const red = M(0xd90429), gold = M(0xffc300), wood = M(0x6b3f1d), pot = M(0xb23a2b), mai = M(0xffd60a), dao = M(0xff7aa8);
+  const add = (geo, m, x, y, z, p = tet) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
+  const bloom = new THREE.IcosahedronGeometry(0.13, 0), env = new THREE.BoxGeometry(0.24, 0.36, 0.03), seal = new THREE.BoxGeometry(0.09, 0.09, 0.05);
+  const tree = (x, z, flower) => {
+    const t = new THREE.Group(); t.position.set(x, 0, z); tet.add(t);
+    add(new THREE.CylinderGeometry(0.55, 0.4, 0.7, 12), pot, 0, 0.35, 0, t);
+    add(new THREE.CylinderGeometry(0.57, 0.57, 0.1, 12), gold, 0, 0.66, 0, t);
+    add(new THREE.CylinderGeometry(0.07, 0.14, 1.9, 6), wood, 0, 1.6, 0, t);
+    for (let i = 0; i < 70; i++) {
+      const a = i * 2.4, k = i / 70, r = (1 - k) * 1.05 + 0.12;
+      add(bloom, flower, Math.cos(a) * r * (0.5 + (i % 3) * 0.25), 1.35 + k * 1.9, Math.sin(a) * r * (0.5 + (i % 4) * 0.17), t);
+    }
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.3, y = 1.5 + (i % 3) * 0.3, ex = Math.cos(a) * 0.85, ez = Math.sin(a) * 0.85; add(env, red, ex, y, ez, t); add(seal, gold, ex, y, ez, t); }
+  };
+  [[-6, 11, mai], [6, 15.6, dao], [-5.6, 20.5, dao], [5.6, 20.5, mai], [-15, 12, dao], [18.5, 12, mai], [9, 6.5, mai], [18, 6, dao]].forEach(p => tree(...p));
+  const sign = (lines, w, hh, x, y, z) => {
+    const c = document.createElement('canvas'); c.width = Math.round(w * 128); c.height = Math.round(hh * 128);
+    const g = c.getContext('2d'); g.fillStyle = '#c1121f'; g.fillRect(0, 0, c.width, c.height);
+    g.strokeStyle = '#ffd60a'; g.lineWidth = 10; g.strokeRect(9, 9, c.width - 18, c.height - 18);
+    g.fillStyle = '#ffe566'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const step = (c.height - 30) / lines.length, size = Math.min(step * 0.75, c.width * 0.66);
+    g.font = `bold ${size}px serif`;
+    lines.forEach((s, i) => g.fillText(s, c.width / 2, 15 + step * (i + 0.5), c.width - 40));
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    add(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }), x, y, z);
+  };
+  sign(['CHÚC MỪNG NĂM MỚI 2027'], 9, 1.1, 0, 7.2, 17.6);
+  sign(['AN', 'KHANG', 'THỊNH', 'VƯỢNG'], 1.3, 3.6, -8.6, 2.2, 18);
+  sign(['SỨC', 'KHỎE', 'DỒI', 'DÀO'], 1.3, 3.6, 8.6, 2.2, 18);
+  for (const [s, x] of [['PHÚC', -14.6], ['LỘC', -12], ['THỌ', 12]]) { sign([s], 1.8, 1.8, x, 1.9, 15); add(new THREE.BoxGeometry(0.14, 1.1, 0.14), wood, x, 0.55, 14.95); }
+  for (const x of [-4.5, -2.8, 2.8, 4.5]) { add(new THREE.SphereGeometry(0.42, 12, 10), new THREE.MeshBasicMaterial({ color: 0xe5262f }), x, 3.0, 17.5).scale.y = 0.85; add(new THREE.CylinderGeometry(0.05, 0.12, 0.45, 6), gold, x, 2.45, 17.5); }
+}
+window.__han3d = { scene, camera, renderer, controls };
+goOverview(true); setTimeout(() => { applyView(); goOverview(true); }, 150); setInterval(renderLive, 15000); setInterval(renderMarket, 30000);
 appendLog('Văn phòng AI 3D v5 sẵn sàng: nhập key rồi bấm Kiểm tra.', 'ok'); window.__han_ok = true;
 animate();
 
@@ -4006,13 +4338,14 @@ const queue = () => { q('x-ql').replaceChildren(...['BTC/VND', 'ETH/VND', 'SOL/V
 queue(); steps(-1);
 const panel = q('panel-xinh');
 function zone(z) {
-  window.__zone = z; panel.classList.toggle('on', z === 'xinh'); document.body.classList.toggle('zx', z === 'xinh'); q('st-info').style.display = 'none';
-  if (z === 'xinh') fly([X + 9, 19, 29], [X, 1, 0]); else fly([26, 25, 28], [0, 1.5, 0]);
+  window.__zone = z; if (soundEngine.zoneGain) soundEngine.zoneGain.gain.value = z === 'ts' ? 0 : 1; document.body.classList.toggle('zts', z === 'ts'); applyView(); panel.classList.toggle('on', z === 'xinh'); document.body.classList.toggle('zx', z === 'xinh'); q('st-info').style.display = 'none';
+  if (z === 'ts') { camera.clearViewOffset(); const k = innerWidth < innerHeight ? 1.8 : 1; camAnim = null; window.__tween = { t: performance.now(), p: camera.position.clone(), l: controls.target.clone(), p2: window.__tsHome().p, l2: window.__tsHome().l }; } else if (z === 'xinh') fly([X + 9, 19, 29], [X, 1, 0]); else fly([26, 25, 28], [0, 1.5, 0]);
 }
 for (const p of ['z', 'd-z']) { q(p + '-han').onclick = () => zone('han'); q(p + '-xinh').onclick = () => zone('xinh'); }
-['btn-over-top', 'd-over', 'st-over'].forEach((i) => q(i).addEventListener('click', () => { window.__zone = ''; panel.classList.remove('on'); document.body.classList.remove('zx'); }));
-CAM_PRESETS.overview = { pos: [38, 44, 52], target: [11, 1, 0] };
-controls.maxDistance = 110; scene.fog.near = 80; scene.fog.far = 220;
+q('z-ts').onclick = () => zone('ts');
+['btn-over-top', 'd-over', 'st-over'].forEach((i) => q(i).addEventListener('click', () => { window.__zone = ''; if (soundEngine.zoneGain) soundEngine.zoneGain.gain.value = 1; document.body.classList.remove('zts'); applyView(); panel.classList.remove('on'); document.body.classList.remove('zx'); }));
+CAM_PRESETS.overview = { pos: [-30, 85, 115], target: [-28, 0, 0] };
+controls.maxDistance = 190; scene.fog.near = 170; scene.fog.far = 420; camera.far = 600; camera.updateProjectionMatrix();
 dirLight.shadow.camera.right = 48; dirLight.shadow.camera.updateProjectionMatrix();
 goOverview(true); setTimeout(() => goOverview(true), 200);
 let last = performance.now(), drawn = 0;
@@ -4036,5 +4369,1434 @@ let last = performance.now(), drawn = 0;
 })();
 
 </script>
+<div id="ts-labels" class="ts-scope"></div>
+<button id="ts-show" type="button" title="Hiện menu" aria-label="Hiện menu">👁</button>
+<div id="ts-ui" class="ts-scope">
+  
+  
+
+  <div id="ts-drawer" class="trinasoft-drawer open">
+    <div class="ts-head">
+      <span>🤖 TRỢ LÝ TRINASOFT · EMR &amp; RISK GATE</span>
+      <button id="ts-close" style="padding:2px 8px;font-size:0.68rem;">✕</button>
+    </div>
+    <div class="ts-tabs">
+      <button class="ts-tab active" data-tab="gate">1. Risk Gate</button>
+      <button class="ts-tab" data-tab="cls">2. CLS &amp; Panic</button>
+      <button class="ts-tab" data-tab="tg">3. Duyệt Telegram</button>
+      <button class="ts-tab" data-tab="xml">4. XML 130</button>
+    </div>
+
+    <div id="tab-gate" class="ts-body">
+      <div class="ts-grid">
+        <div class="ts-field"><label>Hồ sơ bệnh nhân</label>
+          <select id="ts-preset">
+            <option value="pass">BN Nguyễn Văn A (PASS)</option>
+            <option value="warn_cls">BN Trần Thị B (Trùng CLS 72h)</option>
+            <option value="blocked_allergy">BN Lê Văn C (Dị ứng Penicillin)</option>
+            <option value="blocked_icd">BN Phạm Thị D (Thiếu ICD-10)</option>
+          </select>
+        </div>
+        <div class="ts-field"><label>Mã ICD-10</label><input id="ts-icd" value="J18.9" /></div>
+        <div class="ts-field"><label>Thẻ BHYT</label><input id="ts-bhyt" value="DN4790123456789" /></div>
+        <div class="ts-field"><label>Thuốc kê</label><input id="ts-drug" value="Azithromycin 500mg" /></div>
+      </div>
+      <div class="ts-actions">
+        <button id="ts-run-gate" class="pass">▶ Chạy Risk Gate &amp; 3D</button>
+        <button id="ts-seed-warn" class="warn">Test WARN 72h</button>
+        <button id="ts-seed-block" class="blocked">Test BLOCKED</button>
+      </div>
+      <div id="ts-gate-result" class="ts-card">
+        <span class="ts-badge PASS">PASS</span> <b>Sẵn sàng kiểm tra EMR</b> — Chưa có cảnh báo.
+      </div>
+    </div>
+
+    <div id="tab-cls" class="ts-body" style="display:none;">
+      <div class="ts-grid">
+        <div class="ts-field"><label>Loại chỉ định CLS</label>
+          <select id="ts-cls-type">
+            <option value="BLOOD">Lấy mẫu máu (CBC/Điện giải)</option>
+            <option value="XRAY">Chụp X-Quang phổi KTS</option>
+            <option value="US">Siêu âm ổ bụng</option>
+          </select>
+        </div>
+        <div class="ts-field"><label>Kali máu (mmol/L)</label><input id="ts-k" value="4.2" /></div>
+      </div>
+      <div class="ts-actions">
+        <button id="ts-order-cls" class="active">+ Chỉ định CLS (Idempotent)</button>
+        <button id="ts-panic-k" class="blocked">⚡ Giả lập Kali 6.5 (Panic)</button>
+      </div>
+      <div id="ts-cls-log" class="ts-card">Chưa có lệnh CLS nào trong phiên.</div>
+    </div>
+
+    <div id="tab-tg" class="ts-body" style="display:none;">
+      <div class="ts-card" id="ts-tg-card">
+        Không có yêu cầu <b>PENDING_APPROVAL</b>. Bấm <b>Test WARN 72h</b> để tạo phiếu duyệt.
+      </div>
+      <div class="ts-actions">
+        <button id="ts-tg-approve" class="pass">✓ Duyệt lần 1 (200 OK)</button>
+        <button id="ts-tg-dup" class="warn">↻ Bấm trùng (409 EXECUTED)</button>
+      </div>
+      <div>
+        <b>EMR Snapshots &amp; Rollback</b>
+        <div id="ts-snapshots"></div>
+      </div>
+    </div>
+
+    <div id="tab-xml" class="ts-body" style="display:none;">
+      <div class="ts-actions">
+        <button id="ts-gen-xml" class="active">Tạo XML 130 (XML1–XML4)</button>
+        <button id="ts-dl-xml">⬇ Tải .xml</button>
+      </div>
+      <textarea id="ts-xml-box" class="ts-xml" readonly></textarea>
+    </div>
+  </div>
+
+
+  <div class="top-nav">
+    <div class="pill-bar">
+      <span class="brand">🏥 BỆNH VIỆN EMR</span>
+      <button id="btn-follow" class="active">🎥 Camera bám bệnh nhân: BẬT</button>
+      <button id="btn-overview">🌐 Toàn cảnh</button>
+      <button id="btn-sound" class="active">🔊 Âm thanh gọi số: BẬT</button>
+      <button id="btn-theme">🌙 Tối / Sáng</button>
+    </div>
+
+    <div class="pill-bar">
+      <button id="btn-pass" class="pass">▶ Ngoại trú PASS</button>
+      <button id="btn-inpatient" class="inpatient">🛏 Nội trú (Nằm viện)</button>
+      <button id="btn-transfer" class="transfer">🚑 Chuyển viện</button>
+      <button id="btn-warn" class="warn">⚠ WARN</button>
+      <button id="btn-blocked" class="blocked">⛔ BLOCKED</button>
+    </div>
+  </div>
+
+  <div class="cam-badge">
+    <span class="rec-dot"></span>
+    <span id="cam-label">CAM-01 · ĐANG ĐỢI BỆNH NHÂN</span>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="log-panel">
+      <div class="log-header">
+        <span>Hành trình Bệnh nhân &amp; EMR (Real-time)</span>
+        <span id="status-badge">Sẵn sàng</span>
+      </div>
+      <div id="log-list">
+        <div class="log-item PASS">Bản v9.3: Nâng cấp khu Cận lâm sàng (LIS/RIS) thành 3 phòng riêng biệt — (1) Phòng Lấy mẫu máu, (2) Phòng Chụp X-Quang (có máy X-Quang &amp; đèn báo tia), (3) Phòng Siêu âm (có giường &amp; máy siêu âm màn hình sóng).</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#c2410c"></i>Bệnh nhân</span>
+      <span><i class="dot" style="background:#1e293b"></i>Bảo vệ</span>
+      <span><i class="dot" style="background:#f8fafc;border:1px solid #94a3b8"></i>Bác sĩ / KTV / Dược</span>
+      <span><i class="dot" style="background:#06b6d4"></i>Điều dưỡng</span>
+      <span><i class="dot" style="background:#0f766e"></i>CLS (Máu·XQ·SA)</span>
+    </div>
+  </div>
+
+  </div>
+<script type="module">
+import * as THREE from 'three';
+const container = document.getElementById('canvas-wrap');
+    const labelsLayer = document.getElementById('ts-labels');
+    const logList = document.getElementById('log-list');
+    const statusBadge = document.getElementById('status-badge');
+    const camLabel = document.getElementById('cam-label');
+    const btnFollow = document.getElementById('btn-follow');
+
+    const H = window.__han3d, OX = -95;
+const scene = new THREE.Group(); scene.position.set(OX, 0.03, 0); H.scene.add(scene);
+const { camera, renderer, controls } = H;
+
+    function makeSignTexture(title, subtitle = '', bg = '#0369a1', fg = '#ffffff', subFg = '#bae6fd', w = 1024, h = 160) {
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.fillStyle = fg;
+      ctx.font = `bold ${subtitle ? 48 : 56}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(title, w / 2, subtitle ? h * 0.38 : h * 0.5);
+      if (subtitle) {
+        ctx.fillStyle = subFg;
+        ctx.font = '600 28px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(subtitle, w / 2, h * 0.72);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createWallSign(w, h, title, subtitle, bg = '#0369a1') {
+      const tex = makeSignTexture(title, subtitle, bg);
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+      const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 });
+      return new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, 0.14),
+        [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]
+      );
+    }
+
+    const floatingLabels = [];
+    function attachLabel(targetObj, text, yOffset, extraClass = '') {
+      const el = document.createElement('div');
+      el.className = `tag-3d ${extraClass}`;
+      el.textContent = text;
+      labelsLayer.appendChild(el);
+      floatingLabels.push({ obj: targetObj, el, yOffset });
+      return el;
+    }
+
+    // Mặt nền & đường nhựa nội bộ (mở rộng sang phải cho 3 phòng CLS)
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.96 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(70, 120), groundMat);
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
+    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
+
+    const mainRoad = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 54), asphaltMat);
+    mainRoad.position.set(0, 0.03, 4); mainRoad.receiveShadow = true; scene.add(mainRoad);
+    const crossRoad = new THREE.Mesh(new THREE.BoxGeometry(58, 0.06, 7), asphaltMat);
+    crossRoad.position.set(3, 0.03, 2.2); crossRoad.receiveShadow = true; scene.add(crossRoad);
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(54, 0.1, 8.2), sidewalkMat);
+    plaza.position.set(3, 0.05, -3.8); plaza.receiveShadow = true; scene.add(plaza);
+
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (let z = -16; z <= 26; z += 4) {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 1.8), lineMat);
+      dash.position.set(0, 0.04, z); scene.add(dash);
+    }
+
+    // Tòa nhà bệnh viện
+    function createBuilding(w, h, d, colorHex, x, z, signTitle, signSub, signBg = '#0369a1') {
+      const g = new THREE.Group(); g.position.set(x, 0, z);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.6 }));
+      body.position.y = h / 2; body.castShadow = true; body.receiveShadow = true; g.add(body);
+
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.18, metalness: 0.35 });
+      const rows = Math.max(1, Math.floor(h / 2.2));
+      for (let r = 1; r < rows; r++) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(w * 0.88, 0.72, d + 0.08), glassMat);
+        win.position.y = 1.6 + r * 2.1; g.add(win);
+      }
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.35, d + 0.4), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+      roof.position.y = h + 0.17; g.add(roof);
+      if (signTitle) {
+        const sign = createWallSign(Math.min(w * 0.88, 11.4), 1.35, signTitle, signSub, signBg);
+        sign.position.set(0, 3.65, d / 2 + 0.14);
+        g.add(sign);
+      }
+      scene.add(g);
+    }
+
+    createBuilding(16, 10, 8, 0xf8fafc, 0, -10.2, 'SẢNH TIẾP ĐÓN · KHÁM & NỘI TRÚ', 'CCCD/BHYT · Chỉ định CLS · Điều trị 5 đúng', '#0369a1');
+    createBuilding(14, 6.5, 7, 0xf1f5f9, 17, -9.2, 'KHU CẬN LÂM SÀNG (LIS/RIS)', 'Lấy mẫu máu · Chụp X-Quang · Siêu âm · Panic Value', '#0f766e');
+    createBuilding(10, 6.5, 7, 0xf1f5f9, -15, -9.2, 'VIỆN PHÍ & KHOA DƯỢC', 'Tạm ứng · XML 130 · Phiếu lĩnh nội trú', '#1e3a8a');
+
+    // Cầu vượt kính
+    const bridgeMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.72, metalness: 0.25 });
+    const bridgeR = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.8, 2.2), bridgeMat); bridgeR.position.set(9.2, 5.2, -9.2); scene.add(bridgeR);
+    const bridgeL = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.8, 2.2), bridgeMat); bridgeL.position.set(-10.5, 5.2, -9.2); scene.add(bridgeL);
+
+    // Cổng chính & bảng hiệu
+    const gateGroup = new THREE.Group(); gateGroup.position.set(0, 0, 17);
+    const pMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+    const pL = new THREE.Mesh(new THREE.BoxGeometry(1.3, 5.6, 1.3), pMat); pL.position.set(-6.6, 2.8, 0); gateGroup.add(pL);
+    const pR = new THREE.Mesh(new THREE.BoxGeometry(1.3, 5.6, 1.3), pMat); pR.position.set(6.6, 2.8, 0); gateGroup.add(pR);
+    const beamTex = makeSignTexture('BỆNH VIỆN EMR', 'Hệ thống Trợ lý Trinasoft — Theo dõi EMR Realtime', '#0369a1', '#ffffff', '#bae6fd', 1200, 180);
+    const beamFace = new THREE.MeshStandardMaterial({ map: beamTex, roughness: 0.3 });
+    const beamSide = new THREE.MeshStandardMaterial({ color: 0x0369a1 });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.9, 1.35), [beamSide, beamSide, beamSide, beamSide, beamFace, beamFace]);
+    beam.position.set(0, 5.0, 0); gateGroup.add(beam);
+
+    const booth = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.6, 20), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    booth.position.set(-3.2, 1.3, 1.0); gateGroup.add(booth);
+    const boothGlass = new THREE.Mesh(new THREE.CylinderGeometry(1.43, 1.43, 1.0, 20), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15 }));
+    boothGlass.position.set(-3.2, 1.5, 1.0); gateGroup.add(boothGlass);
+    const boothRoof = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 0.35, 20), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+    boothRoof.position.set(-3.2, 2.75, 1.0); gateGroup.add(boothRoof);
+    scene.add(gateGroup);
+
+    // XE CẤP CỨU CHUYÊN NGHIỆP
+    const ambulance = new THREE.Group();
+    const ambWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.1 });
+    const ambRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 });
+    const ambGlass = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.6 });
+    const ambTireMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+    const ambRimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.6 });
+
+    const ambCargo = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.75, 3.05), ambWhite);
+    ambCargo.position.set(0, 1.28, -0.65); ambCargo.castShadow = true; ambulance.add(ambCargo);
+    const ambCab = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.32, 1.35), ambWhite);
+    ambCab.position.set(0, 1.06, 1.52); ambCab.castShadow = true; ambulance.add(ambCab);
+    const ambHood = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.72, 0.55), ambWhite);
+    ambHood.position.set(0, 0.76, 2.38); ambHood.castShadow = true; ambulance.add(ambHood);
+
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.58, 0.08), ambGlass);
+    windshield.position.set(0, 1.36, 2.20); windshield.rotation.x = -0.18; ambulance.add(windshield);
+    const sideGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.52, 0.95), ambGlass);
+    sideGlassL.position.set(-1.02, 1.34, 1.48); ambulance.add(sideGlassL);
+    const sideGlassR = sideGlassL.clone(); sideGlassR.position.x = 1.02; ambulance.add(sideGlassR);
+    const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.55, 0.08), ambGlass);
+    rearGlass.position.set(0, 1.48, -2.18); ambulance.add(rearGlass);
+
+    const stripeCargo = new THREE.Mesh(new THREE.BoxGeometry(2.21, 0.24, 3.09), ambRed);
+    stripeCargo.position.set(0, 0.96, -0.65); ambulance.add(stripeCargo);
+    const stripeCab = new THREE.Mesh(new THREE.BoxGeometry(2.11, 0.24, 1.38), ambRed);
+    stripeCab.position.set(0, 0.96, 1.52); ambulance.add(stripeCab);
+
+    function addCross(x, y, z, rotY = 0) {
+      const cross = new THREE.Group();
+      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.62, 0.06), ambRed);
+      const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.18, 0.06), ambRed);
+      cross.add(vBar, hBar);
+      cross.position.set(x, y, z); cross.rotation.y = rotY;
+      ambulance.add(cross);
+    }
+    addCross(-1.09, 1.48, -0.65, -Math.PI / 2);
+    addCross(1.09, 1.48, -0.65, Math.PI / 2);
+
+    const bumperF = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.24, 0.18), ambTireMat);
+    bumperF.position.set(0, 0.44, 2.66); ambulance.add(bumperF);
+    const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.08), headlightMat); hlL.position.set(-0.72, 0.72, 2.65); ambulance.add(hlL);
+    const hlR = hlL.clone(); hlR.position.x = 0.72; ambulance.add(hlR);
+    const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.08), tailMat); tlL.position.set(-0.78, 0.72, -2.18); ambulance.add(tlL);
+    const tlR = tlL.clone(); tlR.position.x = 0.78; ambulance.add(tlR);
+
+    const lightBarBase = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.1, 0.28), ambTireMat);
+    lightBarBase.position.set(0, 2.20, 0.65); ambulance.add(lightBarBase);
+    const sirenRedMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const sirenBlueMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
+    const sirenRed = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.24), sirenRedMat);
+    sirenRed.position.set(-0.36, 2.28, 0.65); ambulance.add(sirenRed);
+    const sirenBlue = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.24), sirenBlueMat);
+    sirenBlue.position.set(0.36, 2.28, 0.65); ambulance.add(sirenBlue);
+
+    const ambWheels = [];
+    [[-1.08, -1.25], [1.08, -1.25], [-1.08, 1.65], [1.08, 1.65]].forEach(([wx, wz]) => {
+      const wg = new THREE.Group();
+      wg.position.set(wx, 0.42, wz);
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.28, 16), ambTireMat);
+      tire.rotation.z = Math.PI / 2; wg.add(tire);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.30, 12), ambRimMat);
+      rim.rotation.z = Math.PI / 2; wg.add(rim);
+      ambulance.add(wg);
+      ambWheels.push(wg);
+    });
+
+    const ambStartPos = { x: -9.5, z: 8.5 };
+    ambulance.position.set(ambStartPos.x, 0, ambStartPos.z);
+    scene.add(ambulance);
+    const ambLabelEl = attachLabel(ambulance, '🚑 XE CẤP CỨU · Sẵn sàng', 2.85);
+    const ambBox = new THREE.Box3().setFromObject(ambulance), ambFront = ambBox.max.z - ambulance.position.z, ambRear = ambBox.min.z - ambulance.position.z;
+    const ambLamps = [];
+    for (const [x, z, color] of [[-0.55, ambFront, 0xfff3a0], [0.55, ambFront, 0xfff3a0], [-0.8, ambFront - 0.1, 0xff9f1c], [0.8, ambFront - 0.1, 0xff9f1c], [-0.8, ambRear + 0.1, 0xff9f1c], [0.8, ambRear + 0.1, 0xff9f1c]]) {
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshBasicMaterial({ color })); lamp.position.set(x, 0.85, z); lamp.visible = false; ambulance.add(lamp); ambLamps.push(lamp);
+    }
+    const ambGlow = new THREE.PointLight(0xff2222, 0, 14); ambGlow.position.set(0, 3, 0.6); ambulance.add(ambGlow);
+    const ambMats = [];
+    ambulance.traverse(o => { if (o.material && o !== ambulance) { if (o.material !== sirenRedMat && o.material !== sirenBlueMat) o.material = o.material.clone(); ambMats.push({ m: o.material, op: o.material.opacity, tr: o.material.transparent }); } });
+    function ambFade(k) { for (const x of ambMats) { x.m.transparent = x.tr || k < 1; x.m.opacity = x.op * k; } ambulance.visible = k > 0.02; }
+
+    // KIOSK BỐC SỐ THỨ TỰ
+    const kiosk = new THREE.Group();
+    kiosk.position.set(-6.2, 0.05, -2.1);
+    const kBase = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.35, 0.45), new THREE.MeshStandardMaterial({ color: 0x0369a1 }));
+    kBase.position.y = 0.675; kBase.castShadow = true; kiosk.add(kBase);
+    const kioskCanvas = document.createElement('canvas');
+    kioskCanvas.width = 256; kioskCanvas.height = 192;
+    const kioskCtx = kioskCanvas.getContext('2d');
+    const kioskTex = new THREE.CanvasTexture(kioskCanvas);
+    kioskTex.colorSpace = THREE.SRGBColorSpace;
+    function updateKioskScreen(numStr, statusStr = 'ĐANG GỌI SỐ') {
+      kioskCtx.fillStyle = '#0f172a'; kioskCtx.fillRect(0, 0, 256, 192);
+      kioskCtx.strokeStyle = '#38bdf8'; kioskCtx.lineWidth = 6; kioskCtx.strokeRect(4, 4, 248, 184);
+      kioskCtx.fillStyle = '#bae6fd'; kioskCtx.font = 'bold 20px sans-serif'; kioskCtx.textAlign = 'center';
+      kioskCtx.fillText(statusStr, 128, 42);
+      kioskCtx.fillStyle = '#facc15'; kioskCtx.font = 'bold 68px monospace';
+      kioskCtx.fillText(numStr, 128, 120);
+      kioskCtx.fillStyle = '#4ade80'; kioskCtx.font = 'bold 18px sans-serif';
+      kioskCtx.fillText('MỜI VÀO QUẦY', 128, 162);
+      kioskTex.needsUpdate = true;
+    }
+    updateKioskScreen('A001', 'SỐ HIỆN TẠI');
+    const kScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.38), new THREE.MeshBasicMaterial({ map: kioskTex }));
+    kScreen.position.set(0, 1.02, 0.235); kiosk.add(kScreen);
+    const kSign = createWallSign(1.6, 0.38, 'BỐC SỐ THỨ TỰ', '', '#0284c7');
+    kSign.position.set(0, 1.68, 0); kiosk.add(kSign);
+    scene.add(kiosk);
+
+    // Hàm dựng HÀNG GHẾ CHỜ
+    function createWaitingBench(x, z, colorHex = 0x0ea5e9) {
+      const bench = new THREE.Group();
+      bench.position.set(x, 0.05, z);
+      const seatMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 });
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.46), seatMat);
+      seat.position.y = 0.44; seat.castShadow = true; bench.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.40, 0.07), seatMat);
+      back.position.set(0, 0.66, 0.20); bench.add(back);
+      [[-0.82, 0], [0.82, 0]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.36), legMat);
+        leg.position.set(lx, 0.21, lz); bench.add(leg);
+      });
+      scene.add(bench);
+    }
+
+    createWaitingBench(-3.6, -1.3, 0x10b981);  // Chờ Tiếp đón
+    createWaitingBench(0.4, -1.3, 0x0284c7);   // Chờ Phòng khám
+    createWaitingBench(12.2, -1.3, 0x0f766e);  // Chờ Lấy mẫu máu
+    createWaitingBench(16.6, -1.3, 0x334155);  // Chờ Chụp X-Quang
+    createWaitingBench(21.0, -1.3, 0x0284c7);  // Chờ Siêu âm
+    createWaitingBench(-16.8, -1.3, 0x1e3a8a); // Chờ Viện phí
+    createWaitingBench(-12.8, -1.3, 0x059669); // Chờ Quầy phát thuốc
+
+    // Hàm tạo NHÂN VẬT
+    function createHuman(shirtColor, pantsColor, options = {}) {
+      const { blueLady = false, isSeated = false, isDoctorCoat = false, isGuardHat = false, labelText = null, extraClass = '' } = options;
+      const root = new THREE.Group();
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.72 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.55 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c29a, roughness: 0.6 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+
+      function buildLeg(xOffset) {
+        const hip = new THREE.Group(); hip.position.set(xOffset, 0.86, 0);
+        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.28, 6, 10), pantsMat);
+        thigh.position.y = -0.19; thigh.castShadow = true; hip.add(thigh);
+        const knee = new THREE.Group(); knee.position.set(0, -0.39, 0);
+        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.28, 6, 10), pantsMat);
+        shin.position.y = -0.19; shin.castShadow = true; knee.add(shin);
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.25), shoeMat);
+        shoe.position.set(0, -0.41, 0.055); knee.add(shoe);
+        hip.add(knee);
+        return { hip, knee };
+      }
+      const leftLeg = buildLeg(-0.12);
+      const rightLeg = buildLeg(0.12);
+      bodyPivot.add(leftLeg.hip, rightLeg.hip);
+
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.16, 12), pantsMat);
+      pelvis.position.y = 0.89; bodyPivot.add(pelvis);
+
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.36, 8, 14), shirtMat);
+      torso.scale.set(1.18, 1.0, 0.68); torso.position.y = 1.19; torso.castShadow = true; bodyPivot.add(torso);
+
+      if (isDoctorCoat) {
+        const coatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
+        const coatSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.27, 0.48, 14), coatMat);
+        coatSkirt.position.y = 0.82; coatSkirt.castShadow = true; bodyPivot.add(coatSkirt);
+        const collar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.04), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+        collar.position.set(0, 1.28, 0.16); bodyPivot.add(collar);
+      }
+
+      function buildArm(xOffset) {
+        const shoulder = new THREE.Group(); shoulder.position.set(xOffset, 1.40, 0);
+        const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.064, 0.22, 6, 10), isDoctorCoat ? new THREE.MeshStandardMaterial({ color: 0xffffff }) : shirtMat);
+        upperArm.position.y = -0.14; shoulder.add(upperArm);
+        const elbow = new THREE.Group(); elbow.position.set(0, -0.29, 0);
+        const foreArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.054, 0.20, 6, 10), isDoctorCoat ? new THREE.MeshStandardMaterial({ color: 0xffffff }) : skinMat);
+        foreArm.position.y = -0.13; elbow.add(foreArm);
+        shoulder.add(elbow);
+        return { shoulder, elbow };
+      }
+      const leftArm = buildArm(-0.31);
+      const rightArm = buildArm(0.31);
+      bodyPivot.add(leftArm.shoulder, rightArm.shoulder);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.12, 10), skinMat);
+      neck.position.y = 1.54; bodyPivot.add(neck);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 16), skinMat);
+      head.position.y = 1.73; head.castShadow = true; bodyPivot.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), new THREE.MeshStandardMaterial({ color: isGuardHat ? 0x1e293b : 0x271c19 }));
+      hair.position.y = 1.76; bodyPivot.add(hair);
+
+      if (blueLady) {
+        shirtMat.color.setHex(0x1565d8);
+        hair.material.color.setHex(0x14141c); hair.rotation.x = -0.45;
+        const white = new THREE.MeshStandardMaterial({ color: 0xffffff }), dark = new THREE.MeshBasicMaterial({ color: 0x2a1a14 });
+        const part = (geo, m, x, y, z, parent = bodyPivot) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
+        for (const s of [-1, 1]) {
+          part(new THREE.BoxGeometry(0.13, 0.05, 0.05), white, s * 0.07, 1.47, 0.13).rotation.z = s * 0.5;
+          part(new THREE.SphereGeometry(0.022, 8, 8), dark, s * 0.065, 1.74, 0.182);
+          part(new THREE.CylinderGeometry(0.069, 0.069, 0.035, 10), white, 0, -0.25, 0, s < 0 ? leftArm.shoulder : rightArm.shoulder);
+          part(new THREE.CapsuleGeometry(0.035, 0.18, 4, 8), hair.material, s * 0.17, 1.72, 0.02);
+        }
+        part(new THREE.BoxGeometry(0.07, 0.014, 0.01), new THREE.MeshBasicMaterial({ color: 0xc2414b }), 0, 1.67, 0.184);
+        part(new THREE.SphereGeometry(0.09, 12, 10), hair.material, 0, 1.93, -0.14);
+        part(new THREE.CapsuleGeometry(0.075, 0.42, 6, 10), hair.material, 0, 1.66, -0.26).rotation.x = 0.22;
+        const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g2 = c.getContext('2d');
+        g2.fillStyle = '#fff'; g2.font = 'bold 28px sans-serif'; g2.textAlign = 'center'; g2.fillText('BV', 64, 28); g2.fillText('EMR', 64, 58);
+        const badge = new THREE.CanvasTexture(c);
+        part(new THREE.PlaneGeometry(0.17, 0.085), new THREE.MeshBasicMaterial({ map: badge, transparent: true }), 0.11, 1.28, 0.17);
+      }
+
+      if (isSeated) {
+        bodyPivot.position.y = -0.34;
+        leftLeg.hip.rotation.x = -Math.PI / 2; leftLeg.knee.rotation.x = Math.PI / 2;
+        rightLeg.hip.rotation.x = -Math.PI / 2; rightLeg.knee.rotation.x = Math.PI / 2;
+        leftArm.shoulder.rotation.x = -0.65; leftArm.elbow.rotation.x = -0.75;
+        rightArm.shoulder.rotation.x = -0.65; rightArm.elbow.rotation.x = -0.75;
+      }
+
+      const lblEl = labelText ? attachLabel(root, labelText, isSeated ? 1.88 : 2.22, extraClass) : null;
+      return { group: root, bodyPivot, leftLeg, rightLeg, leftArm, rightArm, lblEl };
+    }
+
+    // Thêm người ngồi chờ ở các băng ghế
+    const waitingConfigs = [
+      { bx: -3.6, offset: -0.62, shirt: 0x0284c7, pants: 0x1e293b },
+      { bx: -3.6, offset: 0.62,  shirt: 0xe11d48, pants: 0x334155 },
+      { bx: 0.4,  offset: -0.62, shirt: 0x8b5cf6, pants: 0x0f172a },
+      { bx: 0.4,  offset: 0.62,  shirt: 0xd97706, pants: 0x1e293b },
+      { bx: 12.2, offset: -0.62, shirt: 0x059669, pants: 0x334155 },
+      { bx: 16.6, offset: 0.62,  shirt: 0x475569, pants: 0x0f172a },
+      { bx: 21.0, offset: -0.62, shirt: 0x0284c7, pants: 0x1e293b },
+      { bx: -16.8, offset: 0.62, shirt: 0x2563eb, pants: 0x0f172a },
+      { bx: -12.8, offset: -0.62, shirt: 0xbe123c, pants: 0x1e293b },
+      { bx: -12.8, offset: 0.62,  shirt: 0x0f766e, pants: 0x334155 }
+    ];
+    waitingConfigs.forEach(cfg => {
+      const wp = createHuman(cfg.shirt, cfg.pants, { isSeated: true });
+      wp.group.position.set(cfg.bx + cfg.offset, 0.05, -1.3);
+      wp.group.rotation.y = Math.PI;
+      scene.add(wp.group);
+    });
+
+    // Đèn báo tia X-Quang (sẽ sáng đỏ khi bệnh nhân vào chụp)
+    let xrayLightMat = null;
+
+    function addRoomProps(room, roomType) {
+      if (roomType === 'PHARMACY') {
+        const shelf = new THREE.Group();
+        shelf.position.set(0, 0.08, -0.95);
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
+        const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.2, 0.08), frameMat);
+        shelfBack.position.y = 1.1; shelf.add(shelfBack);
+        const colors = [0x10b981, 0x0284c7, 0xf59e0b, 0xef4444, 0x8b5cf6];
+        for (let r = 0; r < 4; r++) {
+          const plank = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.05, 0.34), frameMat);
+          plank.position.set(0, 0.45 + r * 0.48, 0.14); shelf.add(plank);
+          for (let c = 0; c < 6; c++) {
+            const box = new THREE.Mesh(
+              new THREE.BoxGeometry(0.28, 0.24, 0.20),
+              new THREE.MeshStandardMaterial({ color: colors[(r + c) % colors.length] })
+            );
+            box.position.set(-1.0 + c * 0.40, 0.60 + r * 0.48, 0.16);
+            shelf.add(box);
+          }
+        }
+        room.add(shelf);
+      } else if (roomType === 'RECEPTION') {
+        const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.5, 0.4), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+        cabinet.position.set(-0.95, 0.83, -0.9); room.add(cabinet);
+        const scanner = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.24), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        scanner.position.set(-0.62, 0.89, 0.35); room.add(scanner);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.04), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+        led.position.set(-0.62, 0.96, 0.42); room.add(led);
+      } else if (roomType === 'CLINIC') {
+        const chart = createWallSign(0.9, 1.15, 'ICD-10', 'A · B · E · J', '#ffffff');
+        chart.position.set(0.95, 1.55, -1.11); room.add(chart);
+        const stetho = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.02, 8, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        stetho.rotation.x = Math.PI / 2; stetho.position.set(-0.55, 0.84, 0.32); room.add(stetho);
+      } else if (roomType === 'LAB_BLOOD') {
+        // Giá ống nghiệm máu (màu đỏ/tím/xanh/vàng) + máy phân tích huyết học
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.16), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+        rack.position.set(-0.55, 0.86, 0.34); room.add(rack);
+        [0xef4444, 0x8b5cf6, 0x3b82f6, 0xfacc15].forEach((c, i) => {
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.18, 8), new THREE.MeshStandardMaterial({ color: c }));
+          tube.position.set(-0.68 + i * 0.09, 0.96, 0.34); room.add(tube);
+        });
+        const analyzer = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.72, 0.55), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+        analyzer.position.set(0.95, 0.44, -0.82); room.add(analyzer);
+        const scr = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.04), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+        scr.position.set(0.95, 0.58, -0.54); room.add(scr);
+      } else if (roomType === 'XRAY') {
+        // Máy chụp X-Quang kỹ thuật số (cột đứng + tấm nhận ảnh + đèn cảnh báo tia đỏ)
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.15, 0.24), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+        pillar.position.set(-1.05, 1.15, -0.65); room.add(pillar);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.86, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        panel.position.set(-0.58, 1.38, -0.65); room.add(panel);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.12), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+        arm.position.set(-0.65, 1.98, -0.20); room.add(arm);
+        const tubeHead = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.28), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+        tubeHead.position.set(-0.25, 1.88, 0.05); room.add(tubeHead);
+        // Đèn báo tia X phía trên cửa
+        xrayLightMat = new THREE.MeshBasicMaterial({ color: 0x7f1d1d });
+        const warnLamp = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.12), xrayLightMat);
+        warnLamp.position.set(0, 2.52, 1.24); room.add(warnLamp);
+      } else if (roomType === 'ULTRASOUND') {
+        // Máy siêu âm (xe đẩy + màn hình sóng màu xanh) + giường khám siêu âm
+        const cart = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.88, 0.48), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
+        cart.position.set(0.95, 0.52, 0.15); room.add(cart);
+        const usScreen = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.05), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
+        usScreen.position.set(0.95, 1.12, 0.25); usScreen.rotation.x = -0.18; room.add(usScreen);
+        const bed = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.42, 0.68), new THREE.MeshStandardMaterial({ color: 0xbae6fd }));
+        bed.position.set(-0.55, 0.29, -0.78); room.add(bed);
+        const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, 0.56), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        pillow.position.set(-1.12, 0.54, -0.78); room.add(pillow);
+      } else if (roomType === 'BILLING') {
+        const printer = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.28), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        printer.position.set(-0.6, 0.92, 0.35); room.add(printer);
+        const safe = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.45), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+        safe.position.set(1.0, 0.45, -0.88); room.add(safe);
+      }
+    }
+
+    function createWorkRoom(x, z, title, roomType, staffCfg, accentHex = 0x0284c7) {
+      const room = new THREE.Group();
+      room.position.set(x, 0, z);
+
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 2.5), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      floor.position.y = 0.08; floor.receiveShadow = true; room.add(floor);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 0.12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+      backWall.position.set(0, 1.38, -1.19); room.add(backWall);
+
+      const glassWallMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.34, roughness: 0.1 });
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.6, 2.5), glassWallMat); leftWall.position.set(-1.56, 1.38, 0); room.add(leftWall);
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.6, 2.5), glassWallMat); rightWall.position.set(1.56, 1.38, 0); room.add(rightWall);
+
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(3.28, 0.18, 2.58), new THREE.MeshStandardMaterial({ color: accentHex }));
+      rim.position.set(0, 2.72, 0); room.add(rim);
+
+      const rSign = createWallSign(2.9, 0.46, title, '', '#' + accentHex.toString(16).padStart(6, '0'));
+      rSign.position.set(0, 2.95, 1.24); room.add(rSign);
+
+      const deskMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 });
+      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.8), deskMat);
+      deskTop.position.set(0, 0.78, 0.35); deskTop.castShadow = true; room.add(deskTop);
+      [[-0.86, 0.04], [0.86, 0.04], [-0.86, 0.66], [0.86, 0.66]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.74, 0.07), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+        leg.position.set(lx, 0.41, lz); room.add(leg);
+      });
+      const monitorStand = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.14), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      monitorStand.position.set(0.1, 0.86, 0.42); room.add(monitorStand);
+      const monitorScreen = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.05), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      monitorScreen.position.set(0.1, 1.12, 0.42); room.add(monitorScreen);
+      const screenGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.36), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      screenGlow.position.set(0.1, 1.12, 0.39); screenGlow.rotation.y = Math.PI; room.add(screenGlow);
+      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.15), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      kb.position.set(0.1, 0.83, 0.16); room.add(kb);
+
+      const chairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.08, 0.52), chairMat); seat.position.set(0, 0.50, -0.35); room.add(seat);
+      const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.56, 0.08), chairMat); backrest.position.set(0, 0.80, -0.58); room.add(backrest);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.42, 8), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+      stem.position.set(0, 0.29, -0.35); room.add(stem);
+
+      addRoomProps(room, roomType);
+
+      const staff = createHuman(staffCfg.shirt, staffCfg.pants, {
+        isSeated: true,
+        isDoctorCoat: !!staffCfg.isDoctor,
+        blueLady: !!staffCfg.blueLady,
+        labelText: staffCfg.label
+      });
+      staff.group.position.set(0, 0.06, -0.35);
+      room.add(staff.group);
+
+      scene.add(room);
+    }
+
+    createWorkRoom(-3.6, -4.4, 'QUẦY TIẾP ĐÓN · BHYT', 'RECEPTION', { shirt: 0x10b981, pants: 0x0f172a, label: 'NV Tiếp đón', blueLady: true }, 0x10b981);
+    createWorkRoom(0.4, -4.4, 'PHÒNG KHÁM NỘI TỔNG HỢP', 'CLINIC', { shirt: 0xffffff, pants: 0x0284c7, isDoctor: true, label: 'Bác sĩ (Áo blouse trắng)' }, 0x0284c7);
+
+    // 3 PHÒNG CẬN LÂM SÀNG RIÊNG BIỆT (LIS/RIS)
+    createWorkRoom(12.2, -4.4, 'PHÒNG LẤY MẪU MÁU (XN)', 'LAB_BLOOD', { shirt: 0xffffff, pants: 0x0f766e, isDoctor: true, label: 'KTV Lấy mẫu máu' }, 0x0f766e);
+    createWorkRoom(16.6, -4.4, 'PHÒNG CHỤP X-QUANG (KTS)', 'XRAY', { shirt: 0xffffff, pants: 0x334155, isDoctor: true, label: 'KTV X-Quang' }, 0x334155);
+    createWorkRoom(21.0, -4.4, 'PHÒNG SIÊU ÂM', 'ULTRASOUND', { shirt: 0xffffff, pants: 0x0284c7, isDoctor: true, label: 'BS Siêu âm' }, 0x0369a1);
+
+    createWorkRoom(-16.8, -4.4, 'QUẦY VIỆN PHÍ · XML 130', 'BILLING', { shirt: 0x10b981, pants: 0x334155, label: 'NV Viện phí', blueLady: true }, 0x1e3a8a);
+    createWorkRoom(-12.8, -4.4, 'QUẦY PHÁT THUỐC (DƯỢC)', 'PHARMACY', { shirt: 0xffffff, pants: 0x059669, isDoctor: true, label: 'Dược sĩ' }, 0x059669);
+
+    // Bảo vệ chốt cổng
+    const guard = createHuman(0x1e293b, 0x0f172a, { isGuardHat: true, labelText: 'Bảo vệ (Check-in)' });
+    guard.group.position.set(-1.1, 0, 18.0);
+    guard.group.rotation.y = Math.PI / 4;
+    scene.add(guard.group);
+
+    // PHÒNG NẰM NỘI TRÚ CÓ MÁI CHE
+    const bedGroup = new THREE.Group();
+    bedGroup.position.set(5.8, 0, -3.5);
+    const wardFloor = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.08, 2.8), new THREE.MeshStandardMaterial({ color: 0xf5f3ff }));
+    wardFloor.position.y = 0.08; wardFloor.receiveShadow = true; bedGroup.add(wardFloor);
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x475569 });
+    [[-1.78, -1.28], [1.78, -1.28], [-1.78, 1.28], [1.78, 1.28]].forEach(([px, pz]) => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.75, 0.12), pillarMat);
+      p.position.set(px, 1.42, pz); p.castShadow = true; bedGroup.add(p);
+    });
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.18, 3.0), new THREE.MeshStandardMaterial({ color: 0x6d28d9, transparent: true, opacity: 0.85 }));
+    canopy.position.set(0, 2.82, 0); canopy.castShadow = true; bedGroup.add(canopy);
+    const wardSign = createWallSign(2.8, 0.46, 'PHÒNG ĐIỀU TRỊ NỘI TRÚ', '', '#6d28d9');
+    wardSign.position.set(0, 3.12, 1.45); bedGroup.add(wardSign);
+
+    const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 1.05), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+    bedFrame.position.y = 0.55; bedFrame.castShadow = true; bedGroup.add(bedFrame);
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.18, 0.96), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    mattress.position.y = 0.72; bedGroup.add(mattress);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.74), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+    pillow.position.set(0.75, 0.86, 0); bedGroup.add(pillow);
+    const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.22, 1.00), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.9 }));
+    blanket.position.set(-0.30, 0.82, 0); bedGroup.add(blanket);
+    [[-1.0, -0.44], [1.0, -0.44], [-1.0, 0.44], [1.0, 0.44]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      leg.position.set(lx, 0.27, lz); bedGroup.add(leg);
+    });
+    scene.add(bedGroup);
+
+    const nurse = createHuman(0x06b6d4, 0x0e7490, { labelText: 'Điều dưỡng (5 đúng)' });
+    nurse.group.position.set(5.8, 0, -4.45);
+    scene.add(nurse.group);
+
+    // Cây xanh khuôn viên
+    function addTree(x, z, s = 1) {
+      const t = new THREE.Group(); t.position.set(x, 0, z);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.28 * s, 1.6 * s, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      trunk.position.y = 0.8 * s; t.add(trunk);
+      const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35 * s), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+      crown.position.y = 2.4 * s; crown.castShadow = true; t.add(crown);
+      scene.add(t);
+    }
+    [[-10, 14], [10, 14], [-18, 6], [24, 6], [-21, -2], [26, -2]].forEach(([x, z]) => addTree(x, z, 1.05));
+
+    // Nhân vật BỆNH NHÂN chính
+    const patient = createHuman(0xc2410c, 0x334155, { labelText: 'BỆNH NHÂN · Sẵn sàng', extraClass: 'patient-tag' });
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.42, 0.52, 32),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05;
+    patient.group.add(ring);
+    patient.group.position.set(2.0, 0, 22.0);
+    scene.add(patient.group);
+
+    let soundEnabled = true;
+    // còi xe cấp cứu (tổng hợp bằng WebAudio, âm lượng nhỏ)
+    let sirenCtx = null, sirenOsc = null, sirenGain = null;
+    document.getElementById('ts-ui').addEventListener('pointerdown', () => {
+      try {
+        if (!sirenCtx) {
+          sirenCtx = new (window.AudioContext || window.webkitAudioContext)();
+          sirenOsc = sirenCtx.createOscillator(); sirenOsc.type = 'triangle';
+          sirenGain = sirenCtx.createGain(); sirenGain.gain.value = 0;
+          sirenOsc.connect(sirenGain); sirenGain.connect(sirenCtx.destination); sirenOsc.start();
+        }
+        sirenCtx.resume();
+      } catch (e) { sirenCtx = null; }
+    });
+    function sirenTick(level) {
+      if (!sirenCtx) return;
+      const now = sirenCtx.currentTime;
+      sirenOsc.frequency.setTargetAtTime(performance.now() % 1100 < 550 ? 960 : 720, now, 0.03);
+      sirenGain.gain.setTargetAtTime(level * 0.07, now, 0.08);
+    }
+    const btnSound = document.getElementById('btn-sound');
+    btnSound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      btnSound.classList.toggle('active', soundEnabled);
+      btnSound.textContent = soundEnabled ? '🔊 Âm thanh gọi số: BẬT' : '🔇 Âm thanh gọi số: TẮT';
+    });
+
+    function playChimeAndSpeak(ticketNum, areaName) {
+      updateKioskScreen(ticketNum, 'ĐANG GỌI SỐ');
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          [523.25, 659.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.45);
+          });
+        }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const msg = new SpeechSynthesisUtterance(`Mời bệnh nhân số ${ticketNum.split('').join(' ')} đến ${areaName}`);
+          msg.lang = 'vi-VN'; msg.rate = 0.98;
+          window.speechSynthesis.speak(msg);
+        }
+      } catch (e) {}
+    }
+
+    let followCamera = false;
+    btnFollow.classList.remove('active');
+    window.__tsHome = () => { const k = innerWidth < innerHeight ? 1 : 0.62; return { p: new THREE.Vector3(OX, 48 * k, 2 + 60 * k), l: new THREE.Vector3(OX, 0, 2) }; };
+    let isRunning = false;
+    let activeMove = null;
+    let ambActiveMove = null;
+    let ambSirenOn = false;
+    let ambCarryPatient = false;
+    let xrayActive = false;
+
+    function driveAmbulanceTo(x, z, speed = 7.5) {
+      return new Promise((resolve) => {
+        ambActiveMove = { target: new THREE.Vector3(x, 0, z), speed, resolve };
+      });
+    }
+    let waveTimer = 0;
+    let walkPhase = 0;
+
+    btnFollow.addEventListener('click', () => {
+      followCamera = !followCamera;
+      btnFollow.classList.toggle('active', followCamera);
+      btnFollow.textContent = followCamera ? '🎥 Camera bám bệnh nhân: BẬT' : '🎥 Camera bám bệnh nhân: TẮT';
+    });
+
+    document.getElementById('btn-overview').addEventListener('click', () => {
+      followCamera = false;
+      btnFollow.classList.remove('active');
+      btnFollow.textContent = '🎥 Camera bám bệnh nhân: TẮT';
+      if (window.__zone === "ts") camera.position.copy(window.__tsHome().p);
+      if (window.__zone === "ts") controls.target.copy(window.__tsHome().l);
+      controls.update();
+    });
+
+    function addLog(text, level = 'PASS') {
+      trinaSay(text);
+      const div = document.createElement('div');
+      div.className = `log-item ${level}`;
+      const time = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+      div.textContent = `[${time}] ${text}`;
+      logList.prepend(div);
+      if (logList.children.length > 25) logList.lastChild.remove();
+    }
+
+    function resetPose() {
+      patient.leftLeg.hip.rotation.x = 0; patient.leftLeg.knee.rotation.x = 0;
+      patient.rightLeg.hip.rotation.x = 0; patient.rightLeg.knee.rotation.x = 0;
+      patient.leftArm.shoulder.rotation.x = 0; patient.leftArm.shoulder.rotation.z = 0; patient.leftArm.elbow.rotation.x = 0;
+      patient.rightArm.shoulder.rotation.x = 0; patient.rightArm.shoulder.rotation.z = 0; patient.rightArm.elbow.rotation.x = 0;
+      patient.bodyPivot.position.y = 0;
+      patient.bodyPivot.rotation.z = 0;
+      guard.rightArm.shoulder.rotation.x = 0; guard.rightArm.shoulder.rotation.z = 0; guard.rightArm.elbow.rotation.x = 0;
+    }
+
+    function setStandingPose() {
+      patient.group.rotation.set(0, 0, 0);
+      patient.group.position.y = 0;
+      ring.visible = true;
+      resetPose();
+    }
+
+    function sitOnBench(x, z = -1.3) {
+      resetPose();
+      patient.group.position.set(x, 0.05, z);
+      patient.group.rotation.set(0, Math.PI, 0);
+      patient.bodyPivot.position.y = -0.34;
+      patient.leftLeg.hip.rotation.x = -Math.PI / 2; patient.leftLeg.knee.rotation.x = Math.PI / 2;
+      patient.rightLeg.hip.rotation.x = -Math.PI / 2; patient.rightLeg.knee.rotation.x = Math.PI / 2;
+      ring.visible = false;
+    }
+
+    function waveGreeting(durationMs = 2000) {
+      return new Promise((resolve) => {
+        patient.group.lookAt(guard.group.position.x, 0, guard.group.position.z);
+        guard.group.lookAt(patient.group.position.x, 0, patient.group.position.z);
+        waveTimer = durationMs / 1000;
+        setTimeout(() => { waveTimer = 0; resetPose(); resolve(); }, durationMs);
+      });
+    }
+
+    function moveTo(x, z, speed = 4.6) {
+      return new Promise((resolve) => {
+        setStandingPose();
+        activeMove = { target: new THREE.Vector3(x, 0, z), speed, resolve };
+      });
+    }
+
+    async function walkPath(points, camText, patientText) {
+      camLabel.textContent = camText;
+      if (patient.lblEl) patient.lblEl.textContent = patientText;
+      for (const p of points) await moveTo(p[0], p[1]);
+    }
+
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function runFlow(type) {
+      if (isRunning) return;
+      isRunning = true;
+      logList.innerHTML = '';
+      patient.group.visible = true;
+      ambCarryPatient = false;
+      ambSirenOn = false;
+      ambFade(1);
+      xrayActive = false;
+      ambulance.position.set(ambStartPos.x, 0, ambStartPos.z);
+      ambulance.rotation.set(0, 0, 0);
+      ambLabelEl.textContent = '🚑 XE CẤP CỨU · Sẵn sàng';
+      setStandingPose();
+      patient.group.position.set(2.0, 0, 22.0);
+
+      if (type === 'PASS') {
+        statusBadge.textContent = 'Đang chạy: Ngoại trú PASS';
+        addLog('1. Bệnh nhân tới cổng BV và giơ tay chào anh Bảo vệ.', 'PASS');
+        await walkPath([[2.0, 18.0]], 'CAM-01 · 1. CHÀO BẢO VỆ', 'BỆNH NHÂN · Chào bảo vệ');
+        await waveGreeting(1600);
+
+        playChimeAndSpeak('A002', 'Quầy Tiếp đón');
+        addLog('2. Tới Kiosk bốc số thứ tự A002.', 'PASS');
+        await walkPath([[2.0, 2.5], [-6.2, 2.5], [-6.2, -1.2]], 'CAM-02 · 2. BỐC SỐ THỨ TỰ', 'BỆNH NHÂN · Bốc số');
+        await wait(1600);
+
+        addLog('3. Ngồi chờ Tiếp đón & quét CCCD/BHYT.', 'PASS');
+        await walkPath([[-6.2, 0.2], [-3.6, 0.2], [-3.6, -1.3]], 'CAM-02 · 3. NGỒI CHỜ TIẾP ĐÓN', 'BỆNH NHÂN · Ngồi chờ tiếp đón');
+        sitOnBench(-3.6, -1.3);
+        await wait(2200);
+
+        playChimeAndSpeak('A002', 'Phòng khám Nội tổng hợp');
+        addLog('4. Sang Phòng khám: Bác sĩ chỉ định Xét nghiệm máu, Chụp X-Quang & Siêu âm.', 'PASS');
+        await walkPath([[-3.6, 0.2], [0.4, 0.2], [0.4, -1.3]], 'CAM-03 · 4. KHÁM BỆNH & CHỈ ĐỊNH CLS', 'BỆNH NHÂN · Ngồi khám bệnh');
+        sitOnBench(0.4, -1.3);
+        await wait(2200);
+
+        // CLS 1: LẤY MẪU MÁU
+        playChimeAndSpeak('A002', 'Phòng Lấy mẫu máu');
+        addLog('5a. Khu CLS — Phòng Lấy mẫu máu: Lấy mẫu huyết học/sinh hóa (ống nghiệm đỏ/tím).', 'PASS');
+        await walkPath([[0.4, 1.5], [12.2, 1.5], [12.2, -1.3]], 'CAM-04A · 5A. LẤY MẪU MÁU', 'BỆNH NHÂN · Lấy mẫu máu');
+        sitOnBench(12.2, -1.3);
+        await wait(2400);
+
+        // CLS 2: CHỤP X-QUANG
+        playChimeAndSpeak('A002', 'Phòng Chụp X-Quang');
+        addLog('5b. Khu CLS — Phòng Chụp X-Quang KTS: Bật đèn báo tia X & chụp phim phổi.', 'PASS');
+        await walkPath([[12.2, 0.6], [16.6, 0.6], [16.6, -1.3]], 'CAM-04B · 5B. CHỤP X-QUANG', 'BỆNH NHÂN · Chụp X-Quang');
+        sitOnBench(16.6, -1.3);
+        xrayActive = true;
+        await wait(2400);
+        xrayActive = false;
+
+        // CLS 3: SIÊU ÂM
+        playChimeAndSpeak('A002', 'Phòng Siêu âm');
+        addLog('5c. Khu CLS — Phòng Siêu âm: Thực hiện siêu âm tổng quát & trả kết quả.', 'PASS');
+        await walkPath([[16.6, 0.6], [21.0, 0.6], [21.0, -1.3]], 'CAM-04C · 5C. SIÊU ÂM', 'BỆNH NHÂN · Siêu âm');
+        sitOnBench(21.0, -1.3);
+        await wait(2400);
+
+        addLog('6. QUAY LẠI Phòng khám: Đọc đủ 3 kết quả CLS (Máu, X-Quang, Siêu âm) & kê đơn.', 'PASS');
+        await walkPath([[21.0, 1.5], [0.4, 1.5], [0.4, -1.3]], 'CAM-03 · 6. KẾT LUẬN & KÊ ĐƠN', 'BỆNH NHÂN · Ngồi nhận đơn');
+        sitOnBench(0.4, -1.3);
+        await wait(2400);
+
+        addLog('7. Sang Viện phí & BHYT thanh toán.', 'PASS');
+        await walkPath([[0.4, 4.2], [-16.8, 4.2], [-16.8, -1.3]], 'CAM-06 · 7. VIỆN PHÍ & BHYT', 'BỆNH NHÂN · Ngồi chờ viện phí');
+        sitOnBench(-16.8, -1.3);
+        await wait(2000);
+
+        playChimeAndSpeak('A002', 'Quầy phát thuốc');
+        addLog('8. Sang Quầy phát thuốc nhận thuốc.', 'PASS');
+        await walkPath([[-16.8, 0.2], [-12.8, 0.2], [-12.8, -1.3]], 'CAM-07 · 8. QUẦY PHÁT THUỐC', 'BỆNH NHÂN · Ngồi chờ thuốc');
+        sitOnBench(-12.8, -1.3);
+        await wait(2000);
+
+        addLog('9. Ra cổng, bệnh nhân giơ tay chào tạm biệt anh Bảo vệ.', 'PASS');
+        await walkPath([[-12.8, 4.2], [2.0, 4.2], [2.0, 18.0]], 'CAM-01 · 9. CHÀO TẠM BIỆT', 'BỆNH NHÂN · Chào tạm biệt');
+        await waveGreeting(1600);
+        await walkPath([[2.0, 22.5]], 'CAM-01 · HOÀN TẤT RA VỀ', 'BỆNH NHÂN · Đã ra về');
+        statusBadge.textContent = 'Hoàn tất (PASS)';
+      }
+
+      if (type === 'INPATIENT') {
+        statusBadge.textContent = 'Đang chạy: Nội trú';
+        addLog('1. Bệnh nhân tới cổng chào anh Bảo vệ.', 'INPATIENT');
+        await walkPath([[2.0, 18.0]], 'CAM-01 · CHÀO BẢO VỆ', 'BỆNH NHÂN · Chào bảo vệ');
+        await waveGreeting(1600);
+
+        addLog('2. Tới Quầy Viện phí đóng tạm ứng 3.000.000đ.', 'INPATIENT');
+        await walkPath([[2.0, 4.2], [-16.8, 4.2], [-16.8, -1.3]], 'CAM-06 · TẠM ỨNG NỘI TRÚ', 'BỆNH NHÂN · Ngồi đóng tạm ứng');
+        sitOnBench(-16.8, -1.3);
+        await wait(2200);
+
+        addLog('3. Vào Phòng điều trị nội trú có mái che, lên giường bệnh.', 'INPATIENT');
+        await walkPath([[-16.8, 4.2], [5.8, 4.2], [5.8, -1.6]], 'CAM-08 · PHÒNG NỘI TRÚ (MÁI CHE)', 'BỆNH NHÂN · Lên giường');
+
+        camLabel.textContent = 'CAM-08 · NẰM ĐIỀU TRỊ NỘI TRÚ (4s)';
+        if (patient.lblEl) patient.lblEl.textContent = 'BỆNH NHÂN · Nằm nội trú (5 đúng)';
+        ring.visible = false; resetPose();
+        patient.group.position.set(4.75, 0.90, -3.5);
+        patient.group.rotation.set(0, 0, -Math.PI / 2);
+        addLog('🛏 Bệnh nhân nằm điều trị tại phòng nội trú (4 giây).', 'INPATIENT');
+        await wait(4000);
+
+        setStandingPose();
+        patient.group.position.set(5.8, 0, -1.6);
+        addLog('4. Ra viện: Quyết toán → Nhận thuốc → Chào bảo vệ.', 'PASS');
+        await walkPath([[5.8, 4.2], [-16.8, 4.2], [-16.8, -1.3]], 'CAM-06 · QUYẾT TOÁN RA VIỆN', 'BỆNH NHÂN · Ngồi quyết toán');
+        sitOnBench(-16.8, -1.3);
+        await wait(2200);
+        await walkPath([[-16.8, 0.2], [-12.8, 0.2], [-12.8, -1.3]], 'CAM-07 · NHẬN THUỐC RA VIỆN', 'BỆNH NHÂN · Ngồi chờ thuốc');
+        sitOnBench(-12.8, -1.3);
+        await wait(2200);
+        await walkPath([[-12.8, 4.2], [2.0, 4.2], [2.0, 18.0]], 'CAM-01 · CHÀO TẠM BIỆT', 'BỆNH NHÂN · Chào tạm biệt');
+        await waveGreeting(1600);
+        await walkPath([[2.0, 22.5]], 'CAM-01 · XUẤT VIỆN', 'BỆNH NHÂN · Xuất viện');
+        statusBadge.textContent = 'Xuất viện hoàn tất';
+      }
+
+      if (type === 'TRANSFER') {
+        statusBadge.textContent = 'Đang chạy: Chuyển viện';
+        ambCarryPatient = false; ambSirenOn = false;
+        ambulance.position.set(ambStartPos.x, 0, ambStartPos.z);
+        ambulance.rotation.set(0, 0, 0);
+        ambLabelEl.textContent = '🚑 XE CẤP CỨU · Sẵn sàng';
+        patient.group.visible = true;
+
+        await walkPath([[2.0, 18.0]], 'CAM-01 · CHÀO BẢO VỆ', 'BỆNH NHÂN · Chào bảo vệ');
+        await waveGreeting(1500);
+        addLog('Ngồi chờ tại Phòng khám để lập giấy chuyển tuyến.', 'TRANSFER');
+        await walkPath([[2.0, 2.5], [0.4, 2.5], [0.4, -1.3]], 'CAM-03 · GIẤY CHUYỂN VIỆN', 'BỆNH NHÂN · Ngồi khám chuyển viện');
+        sitOnBench(0.4, -1.3);
+        await wait(2200);
+        await walkPath([[0.4, 4.2], [-16.8, 4.2], [-16.8, -1.3]], 'CAM-06 · QUYẾT TOÁN', 'BỆNH NHÂN · Quyết toán');
+        sitOnBench(-16.8, -1.3);
+        await wait(1800);
+        await walkPath([[-16.8, 4.2], [-9.5, 4.2], [-9.5, 5.8]], 'CAM-01 · LÊN XE CẤP CỨU', 'BỆNH NHÂN · Lên xe cấp cứu');
+
+        patient.group.visible = false; ring.visible = false;
+        ambCarryPatient = true; ambSirenOn = true;
+        camLabel.textContent = 'CAM-01 · XE CẤP CỨU ĐANG CHỞ BỆNH NHÂN CHUYỂN VIỆN';
+        ambLabelEl.textContent = '🚑 ĐANG CHỞ BỆNH NHÂN CHUYỂN VIỆN';
+        addLog('🚑 Bệnh nhân đã lên xe cấp cứu → Bật đèn ưu tiên & lăn bánh theo nhánh phải!', 'TRANSFER');
+        addLog('🚨 Xe cấp cứu bật đèn tín hiệu, chuẩn bị khởi hành.', 'TRANSFER');
+        await wait(1500);
+        for (const [x, z] of [[-9.5, 4.2], [-8.6, 2.9], [-7, 2.2], [28, 2.2], [30.2, 2.9], [31, 5]]) await driveAmbulanceTo(x, z, 7);
+        await driveAmbulanceTo(31, 24, 7);
+        ambSirenOn = false;
+        statusBadge.textContent = 'Hoàn tất chuyển viện';
+        addLog('✅ Xe cấp cứu đã rời bệnh viện theo nhánh phải.', 'PASS');
+      }
+
+      if (type === 'WARN') {
+        statusBadge.textContent = 'Đang chạy: WARN';
+        await walkPath([[2.0, 18.0], [2.0, 2.5], [12.2, 2.5], [12.2, -1.3]], 'CAM-04A · WARN (TRÙNG XN MÁU 72H)', 'BỆNH NHÂN · Ngồi chờ duyệt WARN');
+        sitOnBench(12.2, -1.3);
+        addLog('CẢNH BÁO [WARN]: Trùng xét nghiệm máu trong 72h → Đẩy n8n → Telegram chờ bác sĩ duyệt (chống duyệt trùng 409).', 'WARN');
+        statusBadge.textContent = 'Chờ duyệt Telegram';
+      }
+
+      if (type === 'BLOCKED') {
+        statusBadge.textContent = 'Đang chạy: BLOCKED';
+        await walkPath([[2.0, 18.0], [2.0, 2.5], [0.4, 2.5], [0.4, -1.3]], 'CAM-03 · BLOCKED (DỊ ỨNG)', 'BỆNH NHÂN · Bị chặn cứng');
+        sitOnBench(0.4, -1.3);
+        addLog('CHẶN CỨNG [BLOCKED]: Amoxicillin trùng dị ứng penicillin! Chặn ngay tại phòng khám.', 'BLOCKED');
+        statusBadge.textContent = 'Bị chặn cứng (BLOCKED)';
+      }
+
+      isRunning = false;
+    }
+
+    document.getElementById('btn-pass').addEventListener('click', () => runFlow('PASS'));
+    document.getElementById('btn-inpatient').addEventListener('click', () => runFlow('INPATIENT'));
+    document.getElementById('btn-transfer').addEventListener('click', () => runFlow('TRANSFER'));
+    document.getElementById('btn-warn').addEventListener('click', () => runFlow('WARN'));
+    document.getElementById('btn-blocked').addEventListener('click', () => runFlow('BLOCKED'));
+
+    let isDark = false;
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      isDark = !isDark;
+      document.querySelectorAll('.ts-scope').forEach(e => e.classList.toggle('dark', isDark));
+      const bg = isDark ? 0x070e1a : 0xd9ecfa;
+      groundMat.color.setHex(isDark ? 0x0f172a : 0x86efac);
+    });
+
+    
+
+    const desiredTarget = new THREE.Vector3();
+    const desiredCamPos = new THREE.Vector3();
+    const projVec = new THREE.Vector3();
+    const clock = new THREE.Clock();
+    const moveDir = new THREE.Vector3();
+
+    const patPos = new THREE.Vector3();
+    const trina = new THREE.Group(); scene.add(trina); trina.position.set(4, 3, 14);
+    {
+      const skin = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0369a1, emissiveIntensity: 0.6 });
+      trina.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 16), skin));
+      for (const x of [-0.2, 0.2]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); eye.position.set(x, 0.08, 0.5); trina.add(eye); }
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 8, 32), skin); halo.rotation.x = Math.PI / 2; trina.add(halo);
+    }
+    const trinaEl = document.createElement('div'); trinaEl.className = 'tag-3d trina-tag'; trinaEl.textContent = '🤖 Trinasoft · Sẵn sàng điều hành';
+    document.getElementById('ts-labels').appendChild(trinaEl);
+    floatingLabels.push({ obj: trina, yOffset: 1.5, el: trinaEl });
+    const TRINA_STEPS = [
+      [/block|chặn|từ chối/i, 'Chặn quy trình, báo bác sĩ xử lý'], [/warn|cảnh báo/i, 'Cảnh báo, yêu cầu xác nhận'],
+      [/chuyển viện|chuyển tuyến|cấp cứu/i, 'Lập hồ sơ chuyển tuyến'], [/nội trú|nằm viện|điều dưỡng/i, 'Theo dõi y lệnh nội trú'],
+      [/xml|ra về|hoàn tất|xuất viện/i, 'Đóng hồ sơ, chuẩn bị XML 130'], [/viện phí|thanh toán/i, 'Đối soát viện phí & BHYT'],
+      [/thuốc|dược/i, 'Kiểm tra đơn & cấp phát thuốc'], [/máu|x-quang|siêu âm|cls|cận lâm/i, 'Điều phối chỉ định CLS'],
+      [/phòng khám|bác sĩ|khám/i, 'Mở hồ sơ EMR, chạy Risk Gate'], [/cccd|bhyt|tiếp đón/i, 'Xác thực CCCD & thẻ BHYT'],
+      [/số thứ tự|kiosk/i, 'Cấp số, điều phối hàng chờ'], [/cổng|bảo vệ/i, 'Ghi nhận bệnh nhân đến']
+    ];
+    function trinaSay(text) { const step = TRINA_STEPS.find(s => s[0].test(text)); if (step) trinaEl.textContent = '🤖 Trinasoft · ' + step[1]; }
+
+    function updateLabels() {
+      const w = window.innerWidth, h = window.innerHeight;
+      for (const item of floatingLabels) {
+        item.obj.getWorldPosition(projVec);
+        if (item.obj !== patient.group && item.obj !== trina && !item.el.classList.contains('patient-tag')) {
+          const q = patient.group.getWorldPosition(patPos);
+          if (!isRunning || Math.hypot(projVec.x - q.x, projVec.z - q.z) > 3.6) { item.el.style.display = 'none'; continue; }
+        }
+        projVec.y += item.yOffset;
+        projVec.project(camera);
+        if (projVec.z > 1) item.el.style.display = 'none';
+        else {
+          item.el.style.display = 'block';
+          item.el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+          item.el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+        }
+      }
+    }
+
+    function animate() {
+      
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (waveTimer > 0) {
+        waveTimer -= dt;
+        const w = Math.sin(performance.now() * 0.015) * 0.35;
+        patient.rightArm.shoulder.rotation.z = -2.4 + w;
+        patient.rightArm.elbow.rotation.x = -0.3;
+        guard.rightArm.shoulder.rotation.z = -2.3 - w;
+        guard.rightArm.elbow.rotation.x = -0.3;
+      }
+
+      if (activeMove) {
+        const pos = patient.group.position;
+        moveDir.subVectors(activeMove.target, pos); moveDir.y = 0;
+        const dist = moveDir.length();
+        const step = activeMove.speed * dt;
+        if (dist <= step) {
+          pos.x = activeMove.target.x; pos.z = activeMove.target.z;
+          resetPose();
+          const done = activeMove.resolve; activeMove = null; done();
+        } else {
+          moveDir.normalize(); pos.addScaledVector(moveDir, step);
+          const targetAngle = Math.atan2(moveDir.x, moveDir.z);
+          let diff = targetAngle - patient.group.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          patient.group.rotation.y += diff * Math.min(1, dt * 10);
+
+          walkPhase += dt * 7.8;
+          const stride = Math.sin(walkPhase);
+          const strideOpp = -stride;
+          patient.leftLeg.hip.rotation.x = stride * 0.55;
+          patient.leftLeg.knee.rotation.x = Math.max(0, -Math.cos(walkPhase)) * 0.62;
+          patient.rightLeg.hip.rotation.x = strideOpp * 0.55;
+          patient.rightLeg.knee.rotation.x = Math.max(0, Math.cos(walkPhase)) * 0.62;
+          patient.leftArm.shoulder.rotation.x = strideOpp * 0.44;
+          patient.leftArm.elbow.rotation.x = -0.22 - Math.max(0, stride) * 0.22;
+          patient.rightArm.shoulder.rotation.x = stride * 0.44;
+          patient.rightArm.elbow.rotation.x = -0.22 - Math.max(0, strideOpp) * 0.22;
+          patient.bodyPivot.position.y = Math.abs(Math.sin(walkPhase)) * 0.04;
+          patient.bodyPivot.rotation.z = stride * 0.022;
+        }
+      }
+
+      if (xrayLightMat) {
+        xrayLightMat.color.setHex(xrayActive ? (Math.sin(performance.now() * 0.015) > 0 ? 0xff1e1e : 0x991b1b) : 0x7f1d1d);
+      }
+
+      if (ambSirenOn) {
+        const flash = Math.sin(performance.now() * 0.022) > 0;
+        sirenRedMat.color.setHex(flash ? 0xff2222 : 0x550000);
+        sirenBlueMat.color.setHex(flash ? 0x001155 : 0x3b82f6);
+      } else {
+        sirenRedMat.color.setHex(0xef4444);
+        sirenBlueMat.color.setHex(0x3b82f6);
+      }
+
+      {
+        const on = ambSirenOn && Math.sin(performance.now() * 0.014) > 0;
+        ambLamps.forEach((l, i) => { l.visible = ambSirenOn && (i < 2 || on); });
+        sirenTick(ambSirenOn && soundEnabled && window.__zone === 'ts' ? Math.min(1, Math.hypot(31 - ambulance.position.x, 24 - ambulance.position.z) / 20) : 0);
+        ambGlow.intensity = ambSirenOn ? 40 : 0; ambGlow.color.setHex(on ? 0xff2222 : 0x3b82f6);
+        if (isRunning && ambCarryPatient) {
+          const k = Math.min(1, Math.hypot(31 - ambulance.position.x, 24 - ambulance.position.z) / 20);
+          if (k < 1) ambFade(k);
+          ambLabelEl.style.visibility = k < 0.3 ? 'hidden' : '';
+        } else ambLabelEl.style.visibility = '';
+      }
+
+      if (ambActiveMove) {
+        const apos = ambulance.position;
+        moveDir.subVectors(ambActiveMove.target, apos); moveDir.y = 0;
+        const dist = moveDir.length();
+        const step = ambActiveMove.speed * dt;
+        if (dist <= step) {
+          apos.x = ambActiveMove.target.x; apos.z = ambActiveMove.target.z;
+          const done = ambActiveMove.resolve; ambActiveMove = null; done();
+        } else {
+          moveDir.normalize(); apos.addScaledVector(moveDir, step);
+          const targetAngle = Math.atan2(moveDir.x, moveDir.z);
+          let diff = targetAngle - ambulance.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          ambulance.rotation.y += diff * Math.min(1, dt * 8);
+          ambWheels.forEach(w => { w.rotation.x += step * 2.4; });
+          if (ambCarryPatient) patient.group.position.set(apos.x, 0, apos.z);
+        }
+      }
+
+      {
+        const goal = patient.group.position;
+        const gx = isRunning ? goal.x + 1.6 : 4, gz = isRunning ? goal.z : 14, a = 1 - Math.exp(-3 * dt);
+        trina.position.x += (gx - trina.position.x) * a; trina.position.z += (gz - trina.position.z) * a;
+        trina.position.y = 3.4 + Math.sin(performance.now() * 0.003) * 0.15;
+      }
+
+      if (followCamera && window.__zone === "ts") {
+        const focusObj = ambCarryPatient ? ambulance : patient.group;
+        const p = focusObj.position;
+        desiredTarget.set(OX + p.x, 1.35, p.z);
+        desiredCamPos.set(OX + p.x + (ambCarryPatient ? 7.5 : 5.0), ambCarryPatient ? 6.2 : 5.2, p.z + (ambCarryPatient ? 10.5 : 8.4));
+        const alpha = 1 - Math.exp(-5.0 * dt);
+        controls.target.lerp(desiredTarget, alpha);
+        camera.position.lerp(desiredCamPos, alpha * 0.85);
+      }
+
+      if (window.__zone === "ts") controls.update();
+    }
+    window.__tsStep = animate;
+    window.__tsLabels = () => { if (window.__zone === "ts") updateLabels(); };
+
+    // === TÍCH HỢP TRỢ LÝ TRINASOFT TRÊN VĂN PHÒNG 3D ===
+    const tsDrawer = document.getElementById('ts-drawer');
+tsDrawer.classList.remove('open');
+document.getElementById('ts-show').onclick = () => document.getElementById('btn-dock-show').click();
+    const pillBars = document.querySelectorAll('#ts-ui .top-nav .pill-bar');
+    if (pillBars[0]) {
+      const btnTs = document.createElement('button');
+      btnTs.id = 'btn-trinasoft';
+      btnTs.className = 'trinasoft-toggle' + (tsDrawer.classList.contains('open') ? ' active' : '');
+      btnTs.textContent = '🤖'; btnTs.title = 'Trợ lý Trinasoft'; btnTs.setAttribute('aria-label', btnTs.title);
+      btnTs.addEventListener('click', () => {
+        tsDrawer.classList.toggle('open');
+        btnTs.classList.toggle('active', tsDrawer.classList.contains('open'));
+      });
+      pillBars[0].appendChild(btnTs);
+    }
+    document.getElementById('ts-close').addEventListener('click', () => {
+      tsDrawer.classList.remove('open');
+      const b = document.getElementById('btn-trinasoft');
+      if (b) b.classList.remove('active');
+    });
+
+    document.querySelectorAll('.ts-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.ts-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.dataset.tab;
+        ['gate', 'cls', 'tg', 'xml'].forEach(k => {
+          document.getElementById('tab-' + k).style.display = (k === target) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    const tsState = {
+      idempotencyKeys: new Set(),
+      clsOrders: [],
+      approval: null,
+      snapshots: [],
+      lastStatus: 'PASS'
+    };
+
+    const presets = {
+      pass: { icd: 'J18.9', bhyt: 'DN4790123456789', drug: 'Azithromycin 500mg' },
+      warn_cls: { icd: 'E11.9', bhyt: 'DN4790123456789', drug: 'Metformin 850mg' },
+      blocked_allergy: { icd: 'J03.9', bhyt: 'DN4790123456789', drug: 'Amoxicillin 500mg' },
+      blocked_icd: { icd: '', bhyt: '', drug: 'Paracetamol 500mg' }
+    };
+    const presetSel = document.getElementById('ts-preset');
+    presetSel.addEventListener('change', () => {
+      const p = presets[presetSel.value];
+      if (!p) return;
+      document.getElementById('ts-icd').value = p.icd;
+      document.getElementById('ts-bhyt').value = p.bhyt;
+      document.getElementById('ts-drug').value = p.drug;
+    });
+
+    function renderSnapshots() {
+      const wrap = document.getElementById('ts-snapshots');
+      if (!tsState.snapshots.length) {
+        wrap.innerHTML = '<div class="ts-card" style="margin-top:4px;">Chưa có snapshot nào.</div>';
+        return;
+      }
+      wrap.innerHTML = tsState.snapshots.map((s, idx) => `
+        <div class="ts-snap-row">
+          <span><b>#${s.id}</b> · ${s.note}</span>
+          <button data-rb="${idx}" style="padding:2px 7px;font-size:0.66rem;">Rollback</button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('button[data-rb]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const snap = tsState.snapshots[Number(btn.dataset.rb)];
+          if (!snap) return;
+          document.getElementById('ts-icd').value = snap.icd;
+          document.getElementById('ts-drug').value = snap.drug;
+          addLog(`⏪ Rollback EMR về Snapshot #${snap.id} (${snap.note}).`, 'WARN');
+        });
+      });
+    }
+
+    function createApproval(reason, flowType) {
+      tsState.approval = {
+        id: 'APR-' + Math.floor(1000 + Math.random() * 9000),
+        reason,
+        status: 'PENDING_APPROVAL',
+        executed: false
+      };
+      document.getElementById('ts-tg-card').innerHTML =
+        `<span class="ts-badge WARN">PENDING_APPROVAL</span> <b>${tsState.approval.id}</b><br/>Lý do: ${reason}`;
+      addLog(`📩 Đẩy n8n → Telegram chờ duyệt [${tsState.approval.id}]: ${reason}`, 'WARN');
+      if (flowType) runFlow(flowType);
+    }
+
+    function evaluateRiskGate() {
+      const icd = document.getElementById('ts-icd').value.trim();
+      const bhyt = document.getElementById('ts-bhyt').value.trim();
+      const drug = document.getElementById('ts-drug').value.trim().toLowerCase();
+      const resEl = document.getElementById('ts-gate-result');
+
+      if (!bhyt || !icd) {
+        tsState.lastStatus = 'BLOCKED';
+        resEl.innerHTML = '<span class="ts-badge BLOCKED">BLOCKED</span> Thiếu thẻ BHYT hoặc mã ICD-10.';
+        addLog('⛔ Risk Gate BLOCKED: Thiếu định danh BHYT/ICD-10.', 'BLOCKED');
+        runFlow('BLOCKED');
+        return;
+      }
+      if (drug.includes('amoxicillin') || drug.includes('penicillin')) {
+        tsState.lastStatus = 'BLOCKED';
+        resEl.innerHTML = '<span class="ts-badge BLOCKED">BLOCKED</span> Trùng dị ứng Penicillin.';
+        addLog('⛔ Risk Gate BLOCKED: Kê Amoxicillin trùng dị ứng Penicillin.', 'BLOCKED');
+        runFlow('BLOCKED');
+        return;
+      }
+      if (presetSel.value === 'warn_cls') {
+        tsState.lastStatus = 'WARN';
+        resEl.innerHTML = '<span class="ts-badge WARN">WARN</span> Trùng chỉ định CLS trong 72h → Cần duyệt Telegram.';
+        createApproval('Trùng chỉ định CLS trong 72h (E11.9)', 'WARN');
+        return;
+      }
+      tsState.lastStatus = 'PASS';
+      resEl.innerHTML = `<span class="ts-badge PASS">PASS</span> ICD-10 <b>${icd}</b> · BHYT hợp lệ · Không xung đột thuốc.`;
+      addLog(`✅ Risk Gate PASS (${icd}) → Khởi chạy luồng ngoại trú & CLS 3D.`, 'PASS');
+      runFlow('PASS');
+    }
+
+    document.getElementById('ts-run-gate').addEventListener('click', evaluateRiskGate);
+    document.getElementById('ts-seed-warn').addEventListener('click', () => {
+      presetSel.value = 'warn_cls';
+      presetSel.dispatchEvent(new Event('change'));
+      evaluateRiskGate();
+    });
+    document.getElementById('ts-seed-block').addEventListener('click', () => {
+      presetSel.value = 'blocked_allergy';
+      presetSel.dispatchEvent(new Event('change'));
+      evaluateRiskGate();
+    });
+
+    function submitCls(forcePanic = false) {
+      const clsType = document.getElementById('ts-cls-type').value;
+      const kVal = forcePanic ? '6.5' : document.getElementById('ts-k').value.trim();
+      document.getElementById('ts-k').value = kVal;
+      const key = `${clsType}-${kVal}`;
+      const isReplay = tsState.idempotencyKeys.has(key);
+      tsState.idempotencyKeys.add(key);
+
+      const panic = parseFloat(kVal) >= 6.0;
+      const item = { clsType, kVal, panic, isReplay };
+      tsState.clsOrders.unshift(item);
+
+      document.getElementById('ts-cls-log').innerHTML =
+        `<b>${clsType}</b> · K+=${kVal} mmol/L · ${isReplay ? '<span class="ts-badge WARN">idempotent_replay: true</span>' : '<span class="ts-badge PASS">CREATED</span>'} ` +
+        (panic ? '<span class="ts-badge BLOCKED">PANIC ALERT</span>' : '');
+
+      if (panic) {
+        addLog(`🚨 PANIC VALUE: Kali máu ${kVal} mmol/L → Cảnh báo khẩn cấp bác sĩ & điều dưỡng!`, 'BLOCKED');
+      } else if (isReplay) {
+        addLog(`♻ Idempotency Replay: Bỏ qua lệnh CLS trùng (${key}).`, 'WARN');
+      } else {
+        addLog(`🧪 Đã gửi lệnh CLS (${clsType}) vào LIS/RIS.`, 'PASS');
+        if (clsType === 'XRAY') { xrayActive = true; setTimeout(() => { xrayActive = false; }, 2500); }
+      }
+    }
+    document.getElementById('ts-order-cls').addEventListener('click', () => submitCls(false));
+    document.getElementById('ts-panic-k').addEventListener('click', () => submitCls(true));
+
+    document.getElementById('ts-tg-approve').addEventListener('click', () => {
+      const ap = tsState.approval;
+      if (!ap) { addLog('Không có phiếu duyệt đang chờ.', 'WARN'); return; }
+      if (ap.executed) {
+        addLog(`HTTP 409 EXECUTED: Phiếu ${ap.id} đã được duyệt trước đó.`, 'WARN');
+        return;
+      }
+      ap.executed = true;
+      ap.status = 'APPROVED';
+      const snap = {
+        id: 'SNP-' + (tsState.snapshots.length + 1),
+        note: `Duyệt ${ap.id}`,
+        icd: document.getElementById('ts-icd').value,
+        drug: document.getElementById('ts-drug').value
+      };
+      tsState.snapshots.unshift(snap);
+      renderSnapshots();
+      document.getElementById('ts-tg-card').innerHTML =
+        `<span class="ts-badge PASS">200 OK · APPROVED</span> <b>${ap.id}</b> · Đã lưu ${snap.id}.`;
+      addLog(`✅ Telegram duyệt 200 OK [${ap.id}] → Lưu snapshot ${snap.id}.`, 'PASS');
+    });
+
+    document.getElementById('ts-tg-dup').addEventListener('click', () => {
+      const ap = tsState.approval;
+      if (!ap) return;
+      if (ap.executed) {
+        addLog(`🛑 HTTP 409 EXECUTED: Chống duyệt trùng ${ap.id} (audit_logs: WARN).`, 'WARN');
+      } else {
+        addLog(`Phiếu ${ap.id} chưa duyệt lần 1 — hãy bấm Duyệt lần 1 trước.`, 'WARN');
+      }
+    });
+
+    function buildXml130() {
+      const icd = document.getElementById('ts-icd').value || 'J18.9';
+      const bhyt = document.getElementById('ts-bhyt').value || 'DN4790123456789';
+      const drug = document.getElementById('ts-drug').value || 'Azithromycin 500mg';
+      return [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<GOI_HS_BHYT version="XML130" cskcb="79025">',
+        `  <XML1><MA_THE>${bhyt}</MA_THE><MA_BENH>${icd}</MA_BENH><KET_QUA_CLS>BLOOD,XRAY,US</KET_QUA_CLS></XML1>`,
+        '  <XML2><NHOM_CLS>XN_CDHA_3D</NHOM_CLS><TRANG_THAI>VALIDATED</TRANG_THAI></XML2>',
+        `  <XML3><THUOC_KE>${drug}</THUOC_KE><RISK_GATE>${tsState.lastStatus}</RISK_GATE></XML3>`,
+        '  <XML4><CHI_SO_SINH_TON>K_4.2_SPO2_98</CHI_SO_SINH_TON></XML4>',
+        '</GOI_HS_BHYT>'
+      ].join('\n');
+    }
+    document.getElementById('ts-gen-xml').addEventListener('click', () => {
+      document.getElementById('ts-xml-box').value = buildXml130();
+      addLog('📄 Đã xuất staging XML 130 (XML1–XML4).', 'PASS');
+    });
+    document.getElementById('ts-dl-xml').addEventListener('click', () => {
+      const xml = document.getElementById('ts-xml-box').value || buildXml130();
+      const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'trinasoft_xml130_bv_tan_dinh.xml';
+      a.click(); URL.revokeObjectURL(url);
+    });
+    renderSnapshots();
+
+  </script>
 </body>
 </html>
