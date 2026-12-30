@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-YRvqr1kueq+QOaGLQGCHMagQAs+opnBvZi2MwU8Kar0=' 'sha256-/TlnHv5gqp3d+0WNyxmU2mhV9tJ5TJvpHe2wZAjlgKI=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lCcxWRt7kK7xQtz2v9tn8O7FbpLaOU8T3Q1wqNIjZC0=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-YRvqr1kueq+QOaGLQGCHMagQAs+opnBvZi2MwU8Kar0=' 'sha256-/TlnHv5gqp3d+0WNyxmU2mhV9tJ5TJvpHe2wZAjlgKI=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -5798,5 +5798,29 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
     renderSnapshots();
 
   </script>
+<!-- Miễn trừ trách nhiệm -->
+<div id="han-disclaimer" role="note">Trợ lý Han: công cụ nghiên cứu cá nhân. Dữ liệu tham khảo/mô phỏng, không phải khuyến nghị hay tư vấn đầu tư.</div>
+<style>
+#han-disclaimer{position:fixed;left:0;right:0;bottom:0;z-index:9999;box-sizing:border-box;padding:3px 10px calc(3px + env(safe-area-inset-bottom,0px));background:rgba(8,12,20,.86);color:#e5e7eb;font:10.5px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none}
+/* đẩy các khung nằm sát đáy lên trên dòng miễn trừ */
+#dock,#panel,#panel-xinh,#aq-dock,.side-panel,#engine-legend,#audit-panel,#st-info,#ts-show,.hud-bottom{margin-bottom:var(--han-h,34px)!important}
+</style>
+<script>
+(function(){
+  var el=document.getElementById('han-disclaimer');
+  function fit(){document.documentElement.style.setProperty('--han-h',el.offsetHeight+'px');}
+  var text={
+    han:'Trợ lý Han: công cụ nghiên cứu cá nhân. Dữ liệu tham khảo/mô phỏng, không phải khuyến nghị hay tư vấn đầu tư.',
+    xinh:'Trợ lý Xinh: chỉ demo giao dịch crypto. Dữ liệu mô phỏng, không phải khuyến nghị hay tư vấn đầu tư.',
+    ts:'Trợ lý Trinasoft: mô phỏng theo dõi EMR. Dữ liệu chỉ tham khảo, không thay thế chẩn đoán hay chỉ định của bác sĩ.',
+    all:'Dữ liệu tham khảo/mô phỏng, không phải tư vấn đầu tư hay y tế.'
+  };
+  function show(){
+    var z=window.__zone, t=z===''?text.all:(text[z]||text.han);
+    if(el.textContent!==t){el.textContent=t;fit();}
+  }
+  show();fit();setInterval(show,300);addEventListener('resize',fit);
+})();
+</script>
 </body>
 </html>
