@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lCcxWRt7kK7xQtz2v9tn8O7FbpLaOU8T3Q1wqNIjZC0=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-YRvqr1kueq+QOaGLQGCHMagQAs+opnBvZi2MwU8Kar0=' 'sha256-/TlnHv5gqp3d+0WNyxmU2mhV9tJ5TJvpHe2wZAjlgKI=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TzeHPHkBispgHrCVTaYj/zua1NxYd/IMYFOWWZQYKyc=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-YRvqr1kueq+QOaGLQGCHMagQAs+opnBvZi2MwU8Kar0=' 'sha256-O48S8UlZOFBurxFETUxue2ckgFkgqemdMelT6ogx+24=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1242,7 +1242,7 @@ body.zts.ui-hidden #ts-show{display:block}
 #ts-ui .top-nav button::before{font-size:13px}
 #ts-ui #btn-follow::before{content:'🎥'}#ts-ui #btn-overview::before{content:'🌐'}#ts-ui #btn-sound::before{content:'🔊'}#ts-ui #btn-theme::before{content:'🌙'}#ts-ui #btn-trinasoft::before{content:'🤖'}
 #ts-ui #btn-sound:not(.active)::before{content:'🔇'}
-#ts-ui #btn-pass::before{content:'▶ Demo'}#ts-ui #btn-inpatient::before{content:'🛏 Nội trú'}#ts-ui #btn-transfer::before{content:'🚑 Chuyển'}#ts-ui #btn-warn::before{content:'⚠ WARN'}#ts-ui #btn-blocked::before{content:'⛔ Chặn'}
+#ts-ui #btn-pass::before{content:'▶ Thử'}#ts-ui #btn-inpatient::before{content:'🛏 Nội trú'}#ts-ui #btn-transfer::before{content:'🚑 Chuyển'}#ts-ui #btn-warn::before{content:'⚠ Lưu ý'}#ts-ui #btn-blocked::before{content:'⛔ Chặn'}
 @media (max-width:700px){#ts-ui .log-list,#ts-ui #log-list{max-height:42px;overflow:auto}#ts-ui .top-nav button{padding:0 7px}#ts-ui .top-nav button::before{font-size:11.5px}#ts-ui .top-nav .pill-bar{gap:3px}}
 .tag-3d.trina-tag{width:max-content;background:#0369a1;color:#fff;border-color:#7dd3fc;max-width:220px;white-space:normal;text-align:center}
 
@@ -1258,7 +1258,7 @@ body.zts :is(#panel,#panel-xinh,#dock,#st-info,#labels-layer){display:none!impor
 <div class="top-bar" id="topbar">
   <div class="brand"><span class="brand-dot" id="sys-dot"></span><span class="tx">🎆 Công ty Chứng Khoán · Crypto — 2027</span><span class="tx-m">🎆 2027</span><span class="xmas-banner">🧧 Happy New Year</span></div>
   <div class="tb-actions">
-    <button class="roadmap-btn" id="z-han" type="button">📈 Han</button><button class="roadmap-btn" id="z-xinh" type="button">💎 Xinh</button><button class="roadmap-btn" id="z-ts" type="button" title="Trinasoft" aria-label="Trinasoft">🏥</button>
+    <button class="roadmap-btn" id="z-han" type="button">📈 Han</button><button class="roadmap-btn" id="z-xinh" type="button">💎 Xinh</button><button class="roadmap-btn" id="z-ts" type="button" title="Bin" aria-label="Bin">🏥</button>
     <div class="audio-bar" title="Bật/tắt âm thanh văn phòng 3D">
       <button class="audio-toggle-btn" id="btn-audio-toggle"><span id="audio-icon">🔇</span><span id="audio-label">Âm thanh: Tắt</span><span class="eq-bars"><span></span><span></span><span></span></span></button>
       <input type="range" class="vol-slider" id="audio-vol" min="0" max="100" value="55" title="Âm lượng">
@@ -4377,21 +4377,22 @@ let last = performance.now(), drawn = 0;
 
   <div id="ts-drawer" class="trinasoft-drawer open">
     <div class="ts-head">
-      <span>🤖 TRỢ LÝ TRINASOFT · EMR &amp; RISK GATE</span>
+      <span>🤖 Trợ lý Bin</span>
       <button id="ts-close" style="padding:2px 8px;font-size:0.68rem;">✕</button>
     </div>
     <div class="ts-tabs">
-      <button class="ts-tab active" data-tab="gate">1. Risk Gate</button>
-      <button class="ts-tab" data-tab="cls">2. CLS &amp; Panic</button>
+      <button class="ts-tab active" data-tab="gate">1. Kiểm luật</button>
+      <button class="ts-tab" data-tab="cls">2. CLS &amp; Báo động</button>
       <button class="ts-tab" data-tab="tg">3. Duyệt Telegram</button>
       <button class="ts-tab" data-tab="xml">4. XML 130</button>
+<button class="ts-tab" data-tab="ai">5. Hỏi đáp AI</button>
     </div>
 
     <div id="tab-gate" class="ts-body">
       <div class="ts-grid">
         <div class="ts-field"><label>Hồ sơ bệnh nhân</label>
           <select id="ts-preset">
-            <option value="pass">BN Nguyễn Văn A (PASS)</option>
+            <option value="pass">BN Nguyễn Văn A (Đạt)</option>
             <option value="warn_cls">BN Trần Thị B (Trùng CLS 72h)</option>
             <option value="blocked_allergy">BN Lê Văn C (Dị ứng Penicillin)</option>
             <option value="blocked_icd">BN Phạm Thị D (Thiếu ICD-10)</option>
@@ -4402,12 +4403,12 @@ let last = performance.now(), drawn = 0;
         <div class="ts-field"><label>Thuốc kê</label><input id="ts-drug" value="Azithromycin 500mg" /></div>
       </div>
       <div class="ts-actions">
-        <button id="ts-run-gate" class="pass">▶ Chạy Risk Gate &amp; 3D</button>
-        <button id="ts-seed-warn" class="warn">Test WARN 72h</button>
-        <button id="ts-seed-block" class="blocked">Test BLOCKED</button>
+        <button id="ts-run-gate" class="pass">▶ Kiểm luật &amp; chạy 3D</button>
+        <button id="ts-seed-warn" class="warn">Thử lưu ý 72h</button>
+        <button id="ts-seed-block" class="blocked">Thử chặn</button>
       </div>
       <div id="ts-gate-result" class="ts-card">
-        <span class="ts-badge PASS">PASS</span> <b>Sẵn sàng kiểm tra EMR</b> — Chưa có cảnh báo.
+        <span class="ts-badge PASS">ĐẠT</span> <b>Sẵn sàng kiểm tra EMR</b> — Chưa có cảnh báo.
       </div>
     </div>
 
@@ -4423,27 +4424,36 @@ let last = performance.now(), drawn = 0;
         <div class="ts-field"><label>Kali máu (mmol/L)</label><input id="ts-k" value="4.2" /></div>
       </div>
       <div class="ts-actions">
-        <button id="ts-order-cls" class="active">+ Chỉ định CLS (Idempotent)</button>
-        <button id="ts-panic-k" class="blocked">⚡ Giả lập Kali 6.5 (Panic)</button>
+        <button id="ts-order-cls" class="active">+ Chỉ định CLS (chống trùng)</button>
+        <button id="ts-panic-k" class="blocked">⚡ Giả lập Kali 6.5 (nguy kịch)</button>
       </div>
       <div id="ts-cls-log" class="ts-card">Chưa có lệnh CLS nào trong phiên.</div>
     </div>
 
     <div id="tab-tg" class="ts-body" style="display:none;">
       <div class="ts-card" id="ts-tg-card">
-        Không có yêu cầu <b>PENDING_APPROVAL</b>. Bấm <b>Test WARN 72h</b> để tạo phiếu duyệt.
+        Không có yêu cầu <b>chờ duyệt</b>. Bấm <b>Thử lưu ý 72h</b> để tạo phiếu duyệt.
       </div>
       <div class="ts-actions">
-        <button id="ts-tg-approve" class="pass">✓ Duyệt lần 1 (200 OK)</button>
-        <button id="ts-tg-dup" class="warn">↻ Bấm trùng (409 EXECUTED)</button>
+        <button id="ts-tg-approve" class="pass">✓ Duyệt lần 1</button>
+        <button id="ts-tg-dup" class="warn">↻ Bấm duyệt trùng</button>
       </div>
       <div>
-        <b>EMR Snapshots &amp; Rollback</b>
+        <b>Bản lưu EMR &amp; Khôi phục</b>
         <div id="ts-snapshots"></div>
       </div>
     </div>
 
-    <div id="tab-xml" class="ts-body" style="display:none;">
+    <div id="tab-ai" class="ts-body" style="display:none;">
+<div class="ts-actions"><button id="ai-kill" class="pass">🟢 Trợ lý AI: BẬT</button><button id="ai-cam">🎯 Xem trạm AI 3D</button></div>
+<div class="ts-actions" id="ai-mods"></div>
+<div class="ts-actions" id="ai-quick"></div>
+<div class="ts-actions" id="ai-steps"><span>1. Ngắt khẩn</span><span>2. Che thông tin cá nhân</span><span>3. Tra tài liệu (Neon)</span><span>4. Nhật ký</span></div>
+<div class="ts-card" id="ai-chat">Trợ lý hỏi đáp chạy tách khỏi HIS/EMR. Câu trả lời là dữ liệu mô phỏng.</div>
+<div id="ai-bar"><input id="ai-in" placeholder="Nhập câu hỏi…"><button id="ai-send" class="active">Gửi</button></div>
+<details id="ai-log"><summary>Nhật ký kiểm toán</summary><pre class="ts-card" id="ai-audit" style="white-space:pre-wrap;font-size:.75rem;background:#0f172a;color:#e2e8f0">Chưa có bản ghi</pre></details>
+</div>
+<div id="tab-xml" class="ts-body" style="display:none;">
       <div class="ts-actions">
         <button id="ts-gen-xml" class="active">Tạo XML 130 (XML1–XML4)</button>
         <button id="ts-dl-xml">⬇ Tải .xml</button>
@@ -4499,6 +4509,7 @@ let last = performance.now(), drawn = 0;
 <script type="module">
 import * as THREE from 'three';
 const container = document.getElementById('canvas-wrap');
+    const escH = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const labelsLayer = document.getElementById('ts-labels');
     const logList = document.getElementById('log-list');
     const statusBadge = document.getElementById('status-badge');
@@ -4606,7 +4617,7 @@ const { camera, renderer, controls } = H;
     const pMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
     const pL = new THREE.Mesh(new THREE.BoxGeometry(1.3, 5.6, 1.3), pMat); pL.position.set(-6.6, 2.8, 0); gateGroup.add(pL);
     const pR = new THREE.Mesh(new THREE.BoxGeometry(1.3, 5.6, 1.3), pMat); pR.position.set(6.6, 2.8, 0); gateGroup.add(pR);
-    const beamTex = makeSignTexture('BỆNH VIỆN EMR', 'Hệ thống Trợ lý Trinasoft — Theo dõi EMR Realtime', '#0369a1', '#ffffff', '#bae6fd', 1200, 180);
+    const beamTex = makeSignTexture('BỆNH VIỆN EMR', 'Hệ thống Trợ lý Bin — Theo dõi hồ sơ bệnh án trực tiếp', '#0369a1', '#ffffff', '#bae6fd', 1200, 180);
     const beamFace = new THREE.MeshStandardMaterial({ map: beamTex, roughness: 0.3 });
     const beamSide = new THREE.MeshStandardMaterial({ color: 0x0369a1 });
     const beam = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.9, 1.35), [beamSide, beamSide, beamSide, beamSide, beamFace, beamFace]);
@@ -5105,7 +5116,7 @@ const { camera, renderer, controls } = H;
       btnSound.textContent = soundEnabled ? '🔊 Âm thanh gọi số: BẬT' : '🔇 Âm thanh gọi số: TẮT';
     });
 
-    function playChimeAndSpeak(ticketNum, areaName) {
+    function playChimeAndSpeak(ticketNum, areaName, text) {
       updateKioskScreen(ticketNum, 'ĐANG GỌI SỐ');
       if (!soundEnabled) return;
       try {
@@ -5123,9 +5134,16 @@ const { camera, renderer, controls } = H;
             osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.45);
           });
         }
+        if (!('speechSynthesis' in window) && !window.__noTts) {
+          window.__noTts = true;
+          const n = document.createElement('div');
+          n.textContent = 'Trình xem này không hỗ trợ giọng đọc. Hãy mở file bằng Chrome.';
+          n.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#7f1d1d;color:#fff;padding:10px;border-radius:10px;font-size:14px';
+          document.body.appendChild(n); setTimeout(() => n.remove(), 8000);
+        }
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
-          const msg = new SpeechSynthesisUtterance(`Mời bệnh nhân số ${ticketNum.split('').join(' ')} đến ${areaName}`);
+          const msg = new SpeechSynthesisUtterance(text || `Mời bệnh nhân số ${ticketNum.split('').join(' ')} đến ${areaName}`);
           msg.lang = 'vi-VN'; msg.rate = 0.98;
           window.speechSynthesis.speak(msg);
         }
@@ -5226,7 +5244,7 @@ const { camera, renderer, controls } = H;
 
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    async function runFlow(type) {
+    async function runFlow(type, missing) {
       if (isRunning) return;
       isRunning = true;
       logList.innerHTML = '';
@@ -5242,7 +5260,7 @@ const { camera, renderer, controls } = H;
       patient.group.position.set(2.0, 0, 22.0);
 
       if (type === 'PASS') {
-        statusBadge.textContent = 'Đang chạy: Ngoại trú PASS';
+        statusBadge.textContent = 'Đang chạy: Ngoại trú';
         addLog('1. Bệnh nhân tới cổng BV và giơ tay chào anh Bảo vệ.', 'PASS');
         await walkPath([[2.0, 18.0]], 'CAM-01 · 1. CHÀO BẢO VỆ', 'BỆNH NHÂN · Chào bảo vệ');
         await waveGreeting(1600);
@@ -5306,7 +5324,7 @@ const { camera, renderer, controls } = H;
         await walkPath([[-12.8, 4.2], [2.0, 4.2], [2.0, 18.0]], 'CAM-01 · 9. CHÀO TẠM BIỆT', 'BỆNH NHÂN · Chào tạm biệt');
         await waveGreeting(1600);
         await walkPath([[2.0, 22.5]], 'CAM-01 · HOÀN TẤT RA VỀ', 'BỆNH NHÂN · Đã ra về');
-        statusBadge.textContent = 'Hoàn tất (PASS)';
+        statusBadge.textContent = 'Hoàn tất (Đạt)';
       }
 
       if (type === 'INPATIENT') {
@@ -5316,11 +5334,13 @@ const { camera, renderer, controls } = H;
         await waveGreeting(1600);
 
         addLog('2. Tới Quầy Viện phí đóng tạm ứng 3.000.000đ.', 'INPATIENT');
+        playChimeAndSpeak('A002', 'Quầy Viện phí đóng tạm ứng nội trú');
         await walkPath([[2.0, 4.2], [-16.8, 4.2], [-16.8, -1.3]], 'CAM-06 · TẠM ỨNG NỘI TRÚ', 'BỆNH NHÂN · Ngồi đóng tạm ứng');
         sitOnBench(-16.8, -1.3);
         await wait(2200);
 
         addLog('3. Vào Phòng điều trị nội trú có mái che, lên giường bệnh.', 'INPATIENT');
+        playChimeAndSpeak('A002', 'Phòng điều trị nội trú');
         await walkPath([[-16.8, 4.2], [5.8, 4.2], [5.8, -1.6]], 'CAM-08 · PHÒNG NỘI TRÚ (MÁI CHE)', 'BỆNH NHÂN · Lên giường');
 
         camLabel.textContent = 'CAM-08 · NẰM ĐIỀU TRỊ NỘI TRÚ (4s)';
@@ -5334,9 +5354,11 @@ const { camera, renderer, controls } = H;
         setStandingPose();
         patient.group.position.set(5.8, 0, -1.6);
         addLog('4. Ra viện: Quyết toán → Nhận thuốc → Chào bảo vệ.', 'PASS');
+        playChimeAndSpeak('A002', 'Quầy Viện phí quyết toán ra viện');
         await walkPath([[5.8, 4.2], [-16.8, 4.2], [-16.8, -1.3]], 'CAM-06 · QUYẾT TOÁN RA VIỆN', 'BỆNH NHÂN · Ngồi quyết toán');
         sitOnBench(-16.8, -1.3);
         await wait(2200);
+        playChimeAndSpeak('A002', 'Quầy phát thuốc');
         await walkPath([[-16.8, 0.2], [-12.8, 0.2], [-12.8, -1.3]], 'CAM-07 · NHẬN THUỐC RA VIỆN', 'BỆNH NHÂN · Ngồi chờ thuốc');
         sitOnBench(-12.8, -1.3);
         await wait(2200);
@@ -5357,12 +5379,15 @@ const { camera, renderer, controls } = H;
         await walkPath([[2.0, 18.0]], 'CAM-01 · CHÀO BẢO VỆ', 'BỆNH NHÂN · Chào bảo vệ');
         await waveGreeting(1500);
         addLog('Ngồi chờ tại Phòng khám để lập giấy chuyển tuyến.', 'TRANSFER');
+        playChimeAndSpeak('A002', 'Phòng khám để lập giấy chuyển tuyến');
         await walkPath([[2.0, 2.5], [0.4, 2.5], [0.4, -1.3]], 'CAM-03 · GIẤY CHUYỂN VIỆN', 'BỆNH NHÂN · Ngồi khám chuyển viện');
         sitOnBench(0.4, -1.3);
         await wait(2200);
+        playChimeAndSpeak('A002', 'Quầy Viện phí quyết toán');
         await walkPath([[0.4, 4.2], [-16.8, 4.2], [-16.8, -1.3]], 'CAM-06 · QUYẾT TOÁN', 'BỆNH NHÂN · Quyết toán');
         sitOnBench(-16.8, -1.3);
         await wait(1800);
+        playChimeAndSpeak('A002', 'xe cấp cứu để chuyển viện');
         await walkPath([[-16.8, 4.2], [-9.5, 4.2], [-9.5, 5.8]], 'CAM-01 · LÊN XE CẤP CỨU', 'BỆNH NHÂN · Lên xe cấp cứu');
 
         patient.group.visible = false; ring.visible = false;
@@ -5380,19 +5405,21 @@ const { camera, renderer, controls } = H;
       }
 
       if (type === 'WARN') {
-        statusBadge.textContent = 'Đang chạy: WARN';
-        await walkPath([[2.0, 18.0], [2.0, 2.5], [12.2, 2.5], [12.2, -1.3]], 'CAM-04A · WARN (TRÙNG XN MÁU 72H)', 'BỆNH NHÂN · Ngồi chờ duyệt WARN');
+        statusBadge.textContent = 'Đang chạy: Lưu ý';
+        playChimeAndSpeak('A002', '', 'Mời bệnh nhân số A 0 0 2 đến Phòng Lấy mẫu máu và vui lòng chờ bác sĩ xác nhận.');
+        await walkPath([[2.0, 18.0], [2.0, 2.5], [12.2, 2.5], [12.2, -1.3]], 'CAM-04A · LƯU Ý (TRÙNG XN MÁU 72H)', 'BỆNH NHÂN · Ngồi chờ duyệt');
         sitOnBench(12.2, -1.3);
-        addLog('CẢNH BÁO [WARN]: Trùng xét nghiệm máu trong 72h → Đẩy n8n → Telegram chờ bác sĩ duyệt (chống duyệt trùng 409).', 'WARN');
+        addLog('LƯU Ý: Trùng xét nghiệm máu trong 72h → Đẩy n8n → Telegram chờ bác sĩ duyệt (chống duyệt trùng 409).', 'WARN');
         statusBadge.textContent = 'Chờ duyệt Telegram';
       }
 
       if (type === 'BLOCKED') {
-        statusBadge.textContent = 'Đang chạy: BLOCKED';
-        await walkPath([[2.0, 18.0], [2.0, 2.5], [0.4, 2.5], [0.4, -1.3]], 'CAM-03 · BLOCKED (DỊ ỨNG)', 'BỆNH NHÂN · Bị chặn cứng');
+        statusBadge.textContent = 'Đang chạy: Chặn';
+        playChimeAndSpeak('A002', '', missing ? 'Mời bệnh nhân số A 0 0 2 đến Phòng khám. Vui lòng bổ sung thông tin hồ sơ.' : 'Mời bệnh nhân số A 0 0 2 đến Phòng khám. Vui lòng chờ bác sĩ kiểm tra lại đơn thuốc.');
+        await walkPath([[2.0, 18.0], [2.0, 2.5], [0.4, 2.5], [0.4, -1.3]], missing ? 'CAM-03 · CHẶN (THIẾU HỒ SƠ)' : 'CAM-03 · CHẶN (DỊ ỨNG)', 'BỆNH NHÂN · Bị chặn cứng');
         sitOnBench(0.4, -1.3);
-        addLog('CHẶN CỨNG [BLOCKED]: Amoxicillin trùng dị ứng penicillin! Chặn ngay tại phòng khám.', 'BLOCKED');
-        statusBadge.textContent = 'Bị chặn cứng (BLOCKED)';
+        addLog(missing ? `CHẶN CỨNG: Thiếu ${missing}. Cần bổ sung trước khi tiếp tục.` : 'CHẶN CỨNG: Amoxicillin trùng dị ứng penicillin! Chặn ngay tại phòng khám.', 'BLOCKED');
+        statusBadge.textContent = 'Bị chặn cứng';
       }
 
       isRunning = false;
@@ -5401,7 +5428,7 @@ const { camera, renderer, controls } = H;
     document.getElementById('btn-pass').addEventListener('click', () => runFlow('PASS'));
     document.getElementById('btn-inpatient').addEventListener('click', () => runFlow('INPATIENT'));
     document.getElementById('btn-transfer').addEventListener('click', () => runFlow('TRANSFER'));
-    document.getElementById('btn-warn').addEventListener('click', () => runFlow('WARN'));
+    document.getElementById('btn-warn').addEventListener('click', () => { if (!isRunning) createApproval('Trùng chỉ định CLS trong 72h (E11.9)', 'WARN'); });
     document.getElementById('btn-blocked').addEventListener('click', () => runFlow('BLOCKED'));
 
     let isDark = false;
@@ -5428,7 +5455,7 @@ const { camera, renderer, controls } = H;
       for (const x of [-0.2, 0.2]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); eye.position.set(x, 0.08, 0.5); trina.add(eye); }
       const halo = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 8, 32), skin); halo.rotation.x = Math.PI / 2; trina.add(halo);
     }
-    const trinaEl = document.createElement('div'); trinaEl.className = 'tag-3d trina-tag'; trinaEl.textContent = '🤖 Trinasoft · Sẵn sàng điều hành';
+    const trinaEl = document.createElement('div'); trinaEl.className = 'tag-3d trina-tag'; trinaEl.textContent = '🤖 Bin · Sẵn sàng điều hành';
     document.getElementById('ts-labels').appendChild(trinaEl);
     floatingLabels.push({ obj: trina, yOffset: 1.5, el: trinaEl });
     const TRINA_STEPS = [
@@ -5439,7 +5466,7 @@ const { camera, renderer, controls } = H;
       [/phòng khám|bác sĩ|khám/i, 'Mở hồ sơ EMR, chạy Risk Gate'], [/cccd|bhyt|tiếp đón/i, 'Xác thực CCCD & thẻ BHYT'],
       [/số thứ tự|kiosk/i, 'Cấp số, điều phối hàng chờ'], [/cổng|bảo vệ/i, 'Ghi nhận bệnh nhân đến']
     ];
-    function trinaSay(text) { const step = TRINA_STEPS.find(s => s[0].test(text)); if (step) trinaEl.textContent = '🤖 Trinasoft · ' + step[1]; }
+    function trinaSay(text) { const step = TRINA_STEPS.find(s => s[0].test(text)); if (step) trinaEl.textContent = '🤖 Bin · ' + step[1]; }
 
     function updateLabels() {
       const w = window.innerWidth, h = window.innerHeight;
@@ -5554,7 +5581,7 @@ const { camera, renderer, controls } = H;
       {
         const goal = patient.group.position;
         const gx = isRunning ? goal.x + 1.6 : 4, gz = isRunning ? goal.z : 14, a = 1 - Math.exp(-3 * dt);
-        trina.position.x += (gx - trina.position.x) * a; trina.position.z += (gz - trina.position.z) * a;
+        const atHub = !isRunning && window.__aiDuty; const to = atHub && window.__aiPos || { x: -1.9, z: 20.6 }; trina.position.x += ((atHub ? to.x : gx) - trina.position.x) * a; trina.position.z += ((atHub ? to.z : gz) - trina.position.z) * a;
         trina.position.y = 3.4 + Math.sin(performance.now() * 0.003) * 0.15;
       }
 
@@ -5573,7 +5600,7 @@ const { camera, renderer, controls } = H;
     window.__tsStep = animate;
     window.__tsLabels = () => { if (window.__zone === "ts") updateLabels(); };
 
-    // === TÍCH HỢP TRỢ LÝ TRINASOFT TRÊN VĂN PHÒNG 3D ===
+    // === TÍCH HỢP TRỢ LÝ BIN TRÊN VĂN PHÒNG 3D ===
     const tsDrawer = document.getElementById('ts-drawer');
 tsDrawer.classList.remove('open');
 document.getElementById('ts-show').onclick = () => document.getElementById('btn-dock-show').click();
@@ -5582,7 +5609,7 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
       const btnTs = document.createElement('button');
       btnTs.id = 'btn-trinasoft';
       btnTs.className = 'trinasoft-toggle' + (tsDrawer.classList.contains('open') ? ' active' : '');
-      btnTs.textContent = '🤖'; btnTs.title = 'Trợ lý Trinasoft'; btnTs.setAttribute('aria-label', btnTs.title);
+      btnTs.textContent = '🤖'; btnTs.title = 'Trợ lý Bin'; btnTs.setAttribute('aria-label', btnTs.title);
       btnTs.addEventListener('click', () => {
         tsDrawer.classList.toggle('open');
         btnTs.classList.toggle('active', tsDrawer.classList.contains('open'));
@@ -5600,13 +5627,175 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
         document.querySelectorAll('.ts-tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
         const target = tab.dataset.tab;
-        ['gate', 'cls', 'tg', 'xml'].forEach(k => {
+        ['gate', 'cls', 'tg', 'xml', 'ai'].forEach(k => {
           document.getElementById('tab-' + k).style.display = (k === target) ? 'flex' : 'none';
         });
       });
     });
 
-    const tsState = {
+    /* ===== Luồng B: AI / RAG Hub ===== */
+{
+const RAG_DATA = {
+      TIEP_DON: {
+        prompts: [
+          'Quy trình tiếp đón BHYT đúng tuyến và thông tuyến?',
+          'Khách SĐT 0909123456 CCCD 079099001234 quên thẻ BHYT xử lý sao?'
+        ],
+        answer: (q) => `<strong>[RAG: documents/TIEP_DON]</strong><br/>1. Quét mã QR trên ứng dụng <strong>VNeID / VssID</strong> hoặc CCCD gắn chip.<br/>2. Đối chiếu thông tin trên cổng giám định BHXH (mã nơi ĐKKCB ban đầu <code>790xx</code>).<br/>3. Nếu đúng/thông tuyến → In phiếu STT và phân luồng sang phòng khám chuyên khoa.`
+      },
+      BHYT: {
+        prompts: [
+          'Kiểm tra mã XML 130 bị lỗi thẻ hoặc sai ngày vào viện?',
+          'Bệnh nhân Nguyễn Văn An (SĐT 0912345678) hỏi về mức đồng chi trả 80%?'
+        ],
+        answer: () => `<strong>[RAG: documents/BHYT]</strong><br/>1. Chuẩn <strong>QĐ 130/QĐ-BYT</strong> yêu cầu <code>MA_LK</code> duy nhất, định dạng <code>NGAY_VAO</code> / <code>NGAY_RA</code> chuẩn <code>yyyyMMddHHmm</code>.<br/>2. Kiểm tra trường <code>MUC_HUONG</code> khớp với 2 ký tự đầu + ký tự số 3 của mã thẻ BHYT.<br/>3. Chạy nút <strong>Risk Gate</strong> ở Luồng A trước khi đẩy cổng giám định.`
+      },
+      DUOC: {
+        prompts: [
+          'Quy định cấp phát thuốc 5 đúng tại nhà thuốc bệnh viện?',
+          'Cảnh báo tương tác thuốc chống đông và NSAID?'
+        ],
+        answer: () => `<strong>[RAG: documents/DUOC]</strong><br/>Tuân thủ nguyên tắc <strong>5 Đúng</strong>: Đúng người bệnh – Đúng thuốc – Đúng liều lượng – Đúng đường dùng – Đúng thời gian.<br/><em>Lưu ý:</em> Dược sĩ lâm sàng rà soát tương tác nghiêm trọng (ví dụ Warfarin + Ibuprofen) trước khi xuất kho lẻ.`
+      },
+      CLS: {
+        prompts: [
+          'Cảnh báo trùng chỉ định Cận lâm sàng (CLS) trong 72h?',
+          'Quy trình trả kết quả xét nghiệm khẩn (STAT) cho phòng cấp cứu?'
+        ],
+        answer: () => `<strong>[RAG: documents/CLS]</strong><br/>Hệ thống tự động cảnh báo <strong>WARN</strong> khi bác sĩ chỉ định lặp các dịch vụ X-quang, CT, hoặc Sinh hóa máu trong vòng <strong>72 giờ</strong> cho cùng một bệnh nhân (trừ trường hợp diễn tiến lâm sàng nặng có ghi chú lý do).`
+      },
+      BAO_CAO: {
+        prompts: [
+          'Tổng hợp báo cáo giao ban cuối ngày theo chuẩn Bệnh viện EMR?',
+          'Xuất thống kê số lượt khám BHYT và tỷ lệ hồ sơ PASS?'
+        ],
+        answer: () => `<strong>[RAG: documents/BAO_CAO]</strong><br/>Báo cáo cuối ngày gồm 4 chỉ số lõi:<br/>• Tổng lượt khám ngoại trú / nội trú.<br/>• Tỷ lệ hồ sơ XML 130 đạt <strong>PASS</strong> ngay lần đầu.<br/>• Số cảnh báo trùng CLS 72h đã duyệt.<br/>• Tồn kho dược nhóm kháng sinh & cấp cứu.`
+      }
+    };
+
+    function maskPII(text) {
+      let masked = text;
+      let hit = false;
+      // Email, thẻ BHYT 15 ký tự, CMND 9 số, số bàn
+      [/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, /\b[A-Za-z]{2}[ .-]?\d(?:[ .-]?\d){12}\b/g, /\b\d{9}\b/g, /\b02\d(?:[ .-]?\d){8}\b/g].forEach(re => {
+        const next = masked.replace(re, '[REDACTED_PII]');
+        if (next !== masked) { masked = next; hit = true; }
+      });
+      // CCCD (12 digits)
+      if (/\b\d{12}\b/.test(masked)) {
+        masked = masked.replace(/\b\d{12}\b/g, '[REDACTED_PII]');
+        hit = true;
+      }
+      // VN Phone Number (09x, 03x, 07x, 08x, 05x)
+      if (/\b0[35789]\d{8}\b/.test(masked)) {
+        masked = masked.replace(/\b0[35789]\d{8}\b/g, '[REDACTED_PII]');
+        hit = true;
+      }
+      // Common name pattern ("Bệnh nhân X Y Z")
+      if (/(Bệnh nhân|BN)\s+[A-ZÀ-Ỹ][a-zà-ỹ]+\s+[A-ZÀ-Ỹ][a-zà-ỹ]+(\s+[A-ZÀ-Ỹ][a-zà-ỹ]+)?/i.test(masked)) {
+        masked = masked.replace(/(Bệnh nhân|BN)\s+[A-ZÀ-Ỹ][a-zà-ỹ]+\s+[A-ZÀ-Ỹ][a-zà-ỹ]+(\s+[A-ZÀ-Ỹ][a-zà-ỹ]+)?/gi, '$1 [REDACTED_PII]');
+        hit = true;
+      }
+      return { masked, hit };
+    }
+
+    
+const $a = id => document.getElementById(id);
+const safe = escH;
+let on = true, busy = false, mod = 'TIEP_DON';
+const hub = new THREE.Group(); hub.position.set(-3.2, 0, 21); hub.scale.setScalar(0.38); scene.add(hub);
+const coreMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x4c1d95 });
+const base = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.3, 0.5, 32), new THREE.MeshStandardMaterial({ color: 0x1e293b })); base.position.y = 0.25; hub.add(base);
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 0), coreMat); core.position.y = 2.6; hub.add(core);
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTexture('TRẠM HỎI ĐÁP AI', 'Trợ lý Bin trông coi', '#5b21b6', '#ffffff', '#ddd6fe', 1024, 192), side: THREE.DoubleSide })); sign.position.y = 5; hub.add(sign);
+const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-3.2, 3.2, 18), new THREE.Vector3(-3.4, 5, 20), new THREE.Vector3(-3.2, 1, 21));
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)), new THREE.LineBasicMaterial({ color: 0xa78bfa })));
+const dots = [0, 1, 2, 3].map(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshBasicMaterial({ color: 0xc4b5fd })); scene.add(d); return d; });
+(function spin(now = 0) { requestAnimationFrame(spin); if (window.__zone !== 'ts') return; if (on) core.rotation.y = now / 900; dots.forEach((d, i) => { d.visible = on; d.position.copy(curve.getPoint((now / 2600 + i / 4) % 1)); }); })();
+const steps = [...$a('ai-steps').children];
+steps.forEach(e => e.style.cssText = 'padding:3px 7px;border-radius:6px;border:1px solid #64748b;font-size:.68rem');
+const mark = (i, c) => steps[i].style.background = c;
+const say = h => { const d = document.createElement('div'); d.style.marginTop = '8px'; d.innerHTML = escH(h).replace(/&lt;(\/?(?:b|em|strong|code|br))\s*\/?&gt;/g, '<$1>'); $a('ai-chat').appendChild(d); $a('ai-chat').scrollTop = 1e6; };
+const audit = o => $a('ai-audit').textContent = JSON.stringify({ timestamp: new Date().toISOString(), module: mod, ...o }, null, 2);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function send(raw, auto) {
+  if (!auto) { holdUntil = Date.now() + 30000; trinaEl.style.visibility = 'hidden'; setTimeout(() => { if (Date.now() >= holdUntil) trinaEl.style.visibility = ''; }, 30100); }
+  raw = raw.trim(); if (!raw || busy) return; busy = true; if ($a('ai-in').value.trim() === raw) $a('ai-in').value = ''; steps.forEach((_, i) => mark(i, ''));
+  const { masked, hit } = maskPII(raw);
+  const area = asker(mod); say('<b>Nhân viên ' + area + ':</b> ' + masked); board(masked, 'Đang tra cứu…'); await wait(280);
+  if (!on) { mark(0, '#b91c1c'); say('⛔ 503: Module AI đang tắt. HIS/EMR vẫn hoạt động bình thường.'); audit({ status: '503_MODULE_DISABLED' }); board(masked, 'Mô-đun AI đang tắt.'); busy = false; return; }
+  for (let i = 0; i < 4; i++) { mark(i, '#15803d'); await wait(320); }
+  if (on) { const ans = RAG_DATA[mod].answer(masked); say(ans); const plain = new DOMParser().parseFromString(ans.replace(/<br\s*\/?>/g, ' '), 'text/html').body.textContent.replace(/\[RAG:[^\]]*\]/, '').trim(); board(masked, plain.replace(/Risk Gate/g, 'Cổng rủi ro')); if (!auto) { showHub(); } audit({ status: '200_OK', pii_masked: hit, query_sanitized: masked }); addLog(`🤖 AI Hub trả lời phân hệ ${mod}${hit ? ' (đã che PII)' : ''}.`, 'PASS'); }
+  busy = false;
+}
+function chip(box, text, fn) { const b = document.createElement('button'); b.textContent = text; b.onclick = () => fn(b); $a(box).appendChild(b); return b; }
+function quick() { $a('ai-quick').innerHTML = ''; RAG_DATA[mod].prompts.forEach(p => chip('ai-quick', p, () => send(p))); }
+Object.keys(RAG_DATA).forEach(k => chip('ai-mods', k, b => { mod = k; [...$a('ai-mods').children].forEach(x => x.classList.toggle('active', x === b)); quick(); }));
+$a('ai-mods').firstChild.classList.add('active'); quick();
+$a('ai-send').onclick = () => send($a('ai-in').value);
+$a('ai-in').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') send(e.target.value); };
+$a('ai-kill').onclick = () => { on = !on; $a('ai-kill').textContent = on ? '🟢 Trợ lý AI: BẬT' : '🔴 Trợ lý AI: TẮT'; $a('ai-kill').className = on ? 'pass' : 'blocked'; coreMat.color.set(on ? 0x7c3aed : 0x64748b); coreMat.emissive.set(on ? 0x4c1d95 : 0x000000); addLog(on ? '🤖 Bật lại module AI.' : '⛔ Tắt module AI. Luồng khám chữa bệnh không bị ảnh hưởng.', on ? 'PASS' : 'WARN'); };
+$a('ai-cam').onclick = () => { if ($a('btn-follow').classList.contains('active')) $a('btn-follow').click(); camera.position.set(OX - 0.5, 8, 37); controls.target.set(OX - 3.2, 3.4, 21); controls.update(); };
+/* Trợ lý Bin tự vận hành trạm hỏi đáp */
+let duty = true, turn = 0; window.__aiDuty = true;
+const tell = t => { trinaEl.textContent = '🤖 Bin · ' + t; };
+const dutyBtn = chip('ai-quick', '', () => {}); dutyBtn.remove(); $a('ai-kill').parentNode.appendChild(dutyBtn);
+const showDuty = () => { dutyBtn.textContent = duty ? '🤖 Tự vận hành: BẬT' : '🤖 Tự vận hành: TẮT'; dutyBtn.className = duty ? 'active' : ''; };
+dutyBtn.onclick = () => { duty = !duty; window.__aiDuty = duty; showDuty(); }; showDuty();
+async function patrol() {
+  if (Date.now() < holdUntil || tsDrawer.classList.contains('open') || window.__zone !== 'ts' || !duty || busy || isRunning || document.activeElement === $a('ai-in')) return;
+  if (!on) { tell('Mô-đun AI đang tắt, chờ bật lại'); return; }
+  const keys = Object.keys(RAG_DATA), k = keys[turn % keys.length], list = RAG_DATA[k].prompts;
+  const q = list[Math.floor(turn / keys.length) % list.length]; turn++;
+  [...$a('ai-mods').children][keys.indexOf(k)].click();
+  busy = true; qa.visible = false; trinaEl.style.visibility = ''; const name = asker(k), [, x, z] = AREAS[k];
+  window.__aiPos = { x, z: z + 1.2 }; tell('Đang đến khu ' + name); await wait(3200);
+  tell('Đang nhận câu hỏi tại ' + name); await wait(1400);
+  window.__aiPos = null; busy = false;
+  if (window.__zone !== 'ts' || isRunning) return;
+  const job = send(q, true);
+  await wait(900); tell('Trạm hỏi đáp AI đang tra cứu');
+  await job; if (on) tell('Trạm hỏi đáp AI đã trả lời ' + name);
+  while ($a('ai-chat').children.length > 16) $a('ai-chat').firstElementChild.remove();
+}
+setInterval(patrol, 11000);
+/* Nhân viên các khu hỏi, Trạm hỏi đáp AI trả lời */
+const AREAS = { TIEP_DON: ['Tiếp đón', -3.6, -0.2], BHYT: ['Viện phí & BHYT', -16.8, -0.2], DUOC: ['Khoa Dược', -12.8, -0.2], CLS: ['Cận lâm sàng', 16.6, -0.2], BAO_CAO: ['Nội trú', 5.8, -0.2] };
+const askSpot = new THREE.Object3D(); scene.add(askSpot);
+const askEl = document.createElement('div'); askEl.className = 'tag-3d patient-tag'; labelsLayer.appendChild(askEl);
+floatingLabels.push({ obj: askSpot, yOffset: 0, el: askEl });
+function asker(k) { const [name, x, z] = AREAS[k]; askSpot.position.set(x, 2.6, z); askEl.textContent = '🧑‍⚕️ Nhân viên ' + name + ' hỏi'; askEl.style.visibility = ''; return name; }
+askEl.style.visibility = 'hidden';
+let holdUntil = 0;
+const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 640;
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+const qa = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+qa.position.set(-3.2, 5, 21); qa.scale.set(5.6, 3.5, 1); qa.renderOrder = 10; qa.visible = false; scene.add(qa);
+function board(question, answer) {
+  const g = cv.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1024, 640); g.fillStyle = '#5b21b6'; g.fillRect(0, 0, 1024, 84);
+  const write = (text, y, max, font, color) => {
+    g.font = font; g.fillStyle = color; let line = '', n = 0;
+    for (const word of text.split(/\s+/)) {
+      if (line && g.measureText(line + ' ' + word).width > 960) { if (++n === max) { g.fillText(line + '…', 30, y); return y + 48; } g.fillText(line, 30, y); y += 48; line = word; }
+      else line += (line ? ' ' : '') + word;
+    }
+    g.fillText(line, 30, y); return y + 48;
+  };
+  write('Nhân viên ' + AREAS[mod][0] + ' hỏi', 57, 1, 'bold 42px sans-serif', '#ffffff');
+  const y = write(question, 140, 3, 'bold 40px sans-serif', '#111827') + 24;
+  write('Trạm hỏi đáp AI trả lời: ' + answer, y, Math.floor((620 - y) / 48) + 1, '36px sans-serif', '#334155');
+  tex.needsUpdate = true; qa.visible = true; trinaEl.style.visibility = askEl.style.visibility = 'hidden';
+}
+function showHub() { tsDrawer.classList.remove('open'); }
+/* Việt hóa chữ hiển thị (không đổi mã xử lý) */
+const VI = [['EMR & RISK GATE','HỒ SƠ BỆNH ÁN & CỔNG RỦI RO'],['AI_MODULE_ENABLED','Mô-đun AI'],[': ON\\b',': BẬT'],['([:=]) OFF\\b','$1 TẮT'],['Risk Gate','Cổng rủi ro'],['CLS & Panic','Cận lâm sàng & Báo động'],['\\bPASS\\b','ĐẠT'],['\\bWARN\\b','CẢNH BÁO'],['\\bBLOCKED\\b','CHẶN'],['PENDING_APPROVAL','CHỜ DUYỆT'],['EXECUTED','ĐÃ THỰC HIỆN'],['Audit Log','Nhật ký kiểm toán'],['audit_logs','nhật ký kiểm toán'],['Kill Switch','Ngắt khẩn'],['RAG Neon','Tra tài liệu'],['(AI|RAG) Hub','Trạm hỏi đáp'],['documents/','tài liệu/'],['TIEP_DON','Tiếp đón'],['BAO_CAO','Báo cáo'],['DUOC','Dược'],['\\bDemo\\b','Chạy thử'],['Idempotent','chống trùng'],['Rollback','Khôi phục'],['Snapshots?','Bản lưu'],['Real-time','trực tiếp'],['Panic','Báo động'],['Check-in','Đón tiếp'],['\\bTest ','Thử '],['\\bSTAT\\b','KHẨN'],['Camera','Máy quay']].map(([a,b]) => [new RegExp(a,'g'), b]);
+const vi = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (n.parentElement.closest('textarea,#ai-audit,script,style')) continue; const v = VI.reduce((t, [r, b]) => t.replace(r, b), n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } };
+[$a('ts-ui'), labelsLayer].forEach(el => { vi(el); new MutationObserver(() => vi(el)).observe(el, { childList: true, subtree: true, characterData: true }); });
+}
+
+
+const tsState = {
       idempotencyKeys: new Set(),
       clsOrders: [],
       approval: null,
@@ -5632,13 +5821,13 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
     function renderSnapshots() {
       const wrap = document.getElementById('ts-snapshots');
       if (!tsState.snapshots.length) {
-        wrap.innerHTML = '<div class="ts-card" style="margin-top:4px;">Chưa có snapshot nào.</div>';
+        wrap.innerHTML = '<div class="ts-card" style="margin-top:4px;">Chưa có bản lưu nào.</div>';
         return;
       }
       wrap.innerHTML = tsState.snapshots.map((s, idx) => `
         <div class="ts-snap-row">
-          <span><b>#${s.id}</b> · ${s.note}</span>
-          <button data-rb="${idx}" style="padding:2px 7px;font-size:0.66rem;">Rollback</button>
+          <span><b>#${escH(s.id)}</b> · ${escH(s.note)}</span>
+          <button data-rb="${idx}" style="padding:2px 7px;font-size:0.66rem;">Khôi phục</button>
         </div>
       `).join('');
       wrap.querySelectorAll('button[data-rb]').forEach(btn => {
@@ -5647,7 +5836,7 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
           if (!snap) return;
           document.getElementById('ts-icd').value = snap.icd;
           document.getElementById('ts-drug').value = snap.drug;
-          addLog(`⏪ Rollback EMR về Snapshot #${snap.id} (${snap.note}).`, 'WARN');
+          addLog(`⏪ Khôi phục EMR về bản lưu #${snap.id} (${snap.note}).`, 'WARN');
         });
       });
     }
@@ -5660,7 +5849,7 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
         executed: false
       };
       document.getElementById('ts-tg-card').innerHTML =
-        `<span class="ts-badge WARN">PENDING_APPROVAL</span> <b>${tsState.approval.id}</b><br/>Lý do: ${reason}`;
+        `<span class="ts-badge WARN">CHỜ DUYỆT</span> <b>${escH(tsState.approval.id)}</b><br/>Lý do: ${escH(reason)}`;
       addLog(`📩 Đẩy n8n → Telegram chờ duyệt [${tsState.approval.id}]: ${reason}`, 'WARN');
       if (flowType) runFlow(flowType);
     }
@@ -5673,27 +5862,27 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
 
       if (!bhyt || !icd) {
         tsState.lastStatus = 'BLOCKED';
-        resEl.innerHTML = '<span class="ts-badge BLOCKED">BLOCKED</span> Thiếu thẻ BHYT hoặc mã ICD-10.';
-        addLog('⛔ Risk Gate BLOCKED: Thiếu định danh BHYT/ICD-10.', 'BLOCKED');
-        runFlow('BLOCKED');
+        resEl.innerHTML = '<span class="ts-badge BLOCKED">CHẶN</span> Thiếu thẻ BHYT hoặc mã ICD-10.';
+        addLog('⛔ Kiểm luật CHẶN: Thiếu định danh BHYT/ICD-10.', 'BLOCKED');
+        runFlow('BLOCKED', [!bhyt && 'thẻ BHYT', !icd && 'mã ICD-10'].filter(Boolean).join(' và '));
         return;
       }
       if (drug.includes('amoxicillin') || drug.includes('penicillin')) {
         tsState.lastStatus = 'BLOCKED';
-        resEl.innerHTML = '<span class="ts-badge BLOCKED">BLOCKED</span> Trùng dị ứng Penicillin.';
-        addLog('⛔ Risk Gate BLOCKED: Kê Amoxicillin trùng dị ứng Penicillin.', 'BLOCKED');
+        resEl.innerHTML = '<span class="ts-badge BLOCKED">CHẶN</span> Trùng dị ứng Penicillin.';
+        addLog('⛔ Kiểm luật CHẶN: Kê Amoxicillin trùng dị ứng Penicillin.', 'BLOCKED');
         runFlow('BLOCKED');
         return;
       }
       if (presetSel.value === 'warn_cls') {
         tsState.lastStatus = 'WARN';
-        resEl.innerHTML = '<span class="ts-badge WARN">WARN</span> Trùng chỉ định CLS trong 72h → Cần duyệt Telegram.';
+        resEl.innerHTML = '<span class="ts-badge WARN">LƯU Ý</span> Trùng chỉ định CLS trong 72h → Cần duyệt Telegram.';
         createApproval('Trùng chỉ định CLS trong 72h (E11.9)', 'WARN');
         return;
       }
       tsState.lastStatus = 'PASS';
-      resEl.innerHTML = `<span class="ts-badge PASS">PASS</span> ICD-10 <b>${icd}</b> · BHYT hợp lệ · Không xung đột thuốc.`;
-      addLog(`✅ Risk Gate PASS (${icd}) → Khởi chạy luồng ngoại trú & CLS 3D.`, 'PASS');
+      resEl.innerHTML = `<span class="ts-badge PASS">ĐẠT</span> ICD-10 <b>${escH(icd)}</b> · BHYT hợp lệ · Không xung đột thuốc.`;
+      addLog(`✅ Kiểm luật ĐẠT (${icd}) → Khởi chạy luồng ngoại trú & CLS 3D.`, 'PASS');
       runFlow('PASS');
     }
 
@@ -5722,13 +5911,13 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
       tsState.clsOrders.unshift(item);
 
       document.getElementById('ts-cls-log').innerHTML =
-        `<b>${clsType}</b> · K+=${kVal} mmol/L · ${isReplay ? '<span class="ts-badge WARN">idempotent_replay: true</span>' : '<span class="ts-badge PASS">CREATED</span>'} ` +
-        (panic ? '<span class="ts-badge BLOCKED">PANIC ALERT</span>' : '');
+        `<b>${escH(clsType)}</b> · K+=${escH(kVal)} mmol/L · ${isReplay ? '<span class="ts-badge WARN">TRÙNG LỆNH</span>' : '<span class="ts-badge PASS">ĐÃ TẠO</span>'} ` +
+        (panic ? '<span class="ts-badge BLOCKED">BÁO ĐỘNG NGUY KỊCH</span>' : '');
 
       if (panic) {
-        addLog(`🚨 PANIC VALUE: Kali máu ${kVal} mmol/L → Cảnh báo khẩn cấp bác sĩ & điều dưỡng!`, 'BLOCKED');
+        addLog(`🚨 GIÁ TRỊ NGUY KỊCH: Kali máu ${kVal} mmol/L → Cảnh báo khẩn cấp bác sĩ & điều dưỡng!`, 'BLOCKED');
       } else if (isReplay) {
-        addLog(`♻ Idempotency Replay: Bỏ qua lệnh CLS trùng (${key}).`, 'WARN');
+        addLog(`♻ Chống trùng: Bỏ qua lệnh CLS trùng (${key}).`, 'WARN');
       } else {
         addLog(`🧪 Đã gửi lệnh CLS (${clsType}) vào LIS/RIS.`, 'PASS');
         if (clsType === 'XRAY') { xrayActive = true; setTimeout(() => { xrayActive = false; }, 2500); }
@@ -5741,7 +5930,7 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
       const ap = tsState.approval;
       if (!ap) { addLog('Không có phiếu duyệt đang chờ.', 'WARN'); return; }
       if (ap.executed) {
-        addLog(`HTTP 409 EXECUTED: Phiếu ${ap.id} đã được duyệt trước đó.`, 'WARN');
+        addLog(`Từ chối duyệt trùng: Phiếu ${ap.id} đã được duyệt trước đó.`, 'WARN');
         return;
       }
       ap.executed = true;
@@ -5755,15 +5944,15 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
       tsState.snapshots.unshift(snap);
       renderSnapshots();
       document.getElementById('ts-tg-card').innerHTML =
-        `<span class="ts-badge PASS">200 OK · APPROVED</span> <b>${ap.id}</b> · Đã lưu ${snap.id}.`;
-      addLog(`✅ Telegram duyệt 200 OK [${ap.id}] → Lưu snapshot ${snap.id}.`, 'PASS');
+        `<span class="ts-badge PASS">ĐÃ DUYỆT</span> <b>${ap.id}</b> · Đã lưu ${snap.id}.`;
+      addLog(`✅ Telegram đã duyệt [${ap.id}] → Lưu bản lưu ${snap.id}.`, 'PASS');
     });
 
     document.getElementById('ts-tg-dup').addEventListener('click', () => {
       const ap = tsState.approval;
       if (!ap) return;
       if (ap.executed) {
-        addLog(`🛑 HTTP 409 EXECUTED: Chống duyệt trùng ${ap.id} (audit_logs: WARN).`, 'WARN');
+        addLog(`🛑 Đã chặn duyệt trùng ${ap.id} (ghi vào nhật ký kiểm toán).`, 'WARN');
       } else {
         addLog(`Phiếu ${ap.id} chưa duyệt lần 1 — hãy bấm Duyệt lần 1 trước.`, 'WARN');
       }
@@ -5775,24 +5964,24 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
       const drug = document.getElementById('ts-drug').value || 'Azithromycin 500mg';
       return [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<GOI_HS_BHYT version="XML130" cskcb="79025">',
-        `  <XML1><MA_THE>${bhyt}</MA_THE><MA_BENH>${icd}</MA_BENH><KET_QUA_CLS>BLOOD,XRAY,US</KET_QUA_CLS></XML1>`,
+        '<GOI_HS_BHYT version="XML130" cskcb="790xx">',
+        `  <XML1><MA_THE>${escH(bhyt)}</MA_THE><MA_BENH>${escH(icd)}</MA_BENH><KET_QUA_CLS>BLOOD,XRAY,US</KET_QUA_CLS></XML1>`,
         '  <XML2><NHOM_CLS>XN_CDHA_3D</NHOM_CLS><TRANG_THAI>VALIDATED</TRANG_THAI></XML2>',
-        `  <XML3><THUOC_KE>${drug}</THUOC_KE><RISK_GATE>${tsState.lastStatus}</RISK_GATE></XML3>`,
+        `  <XML3><THUOC_KE>${escH(drug)}</THUOC_KE><RISK_GATE>${tsState.lastStatus}</RISK_GATE></XML3>`,
         '  <XML4><CHI_SO_SINH_TON>K_4.2_SPO2_98</CHI_SO_SINH_TON></XML4>',
         '</GOI_HS_BHYT>'
       ].join('\n');
     }
     document.getElementById('ts-gen-xml').addEventListener('click', () => {
       document.getElementById('ts-xml-box').value = buildXml130();
-      addLog('📄 Đã xuất staging XML 130 (XML1–XML4).', 'PASS');
+      addLog('📄 Đã tạo bản thử XML 130 (XML1–XML4).', 'PASS');
     });
     document.getElementById('ts-dl-xml').addEventListener('click', () => {
       const xml = document.getElementById('ts-xml-box').value || buildXml130();
       const blob = new Blob([xml], { type: 'application/xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'trinasoft_xml130_bv_tan_dinh.xml';
+      a.href = url; a.download = 'tro_ly_bin_xml130.xml';
       a.click(); URL.revokeObjectURL(url);
     });
     renderSnapshots();
@@ -5812,7 +6001,7 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
   var text={
     han:'Trợ lý Han: công cụ nghiên cứu cá nhân. Dữ liệu tham khảo/mô phỏng, không phải khuyến nghị hay tư vấn đầu tư.',
     xinh:'Trợ lý Xinh: chỉ demo giao dịch crypto. Dữ liệu mô phỏng, không phải khuyến nghị hay tư vấn đầu tư.',
-    ts:'Trợ lý Trinasoft: mô phỏng theo dõi EMR. Dữ liệu chỉ tham khảo, không thay thế chẩn đoán hay chỉ định của bác sĩ.',
+    ts:'Trợ lý Bin: mô phỏng theo dõi EMR. Dữ liệu chỉ tham khảo, không thay thế chẩn đoán hay chỉ định của bác sĩ.',
     all:'Dữ liệu tham khảo/mô phỏng, không phải tư vấn đầu tư hay y tế.'
   };
   function show(){
@@ -5822,5 +6011,29 @@ document.getElementById('ts-show').onclick = () => document.getElementById('btn-
   show();fit();setInterval(show,300);addEventListener('resize',fit);
 })();
 </script>
+<style>
+#ai-chat{max-height:220px;overflow:auto}
+#ai-bar{display:flex;gap:6px}
+#ai-bar input{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #94a3b8;font-size:16px}
+#ai-log summary{font-size:.72rem;cursor:pointer;padding:2px 0}
+@media (max-width:600px){
+ #ts-ui #ts-drawer.trinasoft-drawer{position:fixed!important;left:6px!important;right:6px!important;top:auto!important;bottom:calc(var(--han-h,34px) + 4px)!important;width:auto!important;height:min(70dvh,calc(100dvh - 170px))!important;max-height:none!important;transform:none!important;margin:0!important;overflow:hidden!important;flex-direction:column;z-index:60}
+ #ts-ui:has(#ts-drawer.open) .hud-bottom{display:none!important}
+ #ts-drawer .ts-head{flex:none;padding:8px 12px!important}
+ #ts-drawer .ts-tabs{flex:none;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:6px 8px!important;gap:5px!important}
+ #ts-drawer .ts-tabs>*,#ai-mods>*{flex:none;white-space:nowrap}
+ #ts-drawer .ts-body{flex:1;min-height:0;overflow-y:auto;padding:8px!important;gap:6px!important}
+ #tab-ai>*{flex:none}
+ #tab-ai .ts-actions{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:5px!important}
+ #tab-ai button{font-size:.72rem!important;padding:6px 10px!important}
+ #tab-ai .ts-actions button{flex:none!important;width:auto!important;height:30px!important;min-height:0!important;white-space:nowrap;line-height:1;border-radius:999px!important}
+ #tab-ai #ai-quick button{height:auto!important;min-height:36px!important;white-space:normal;line-height:1.3;border-radius:10px!important;flex:0 0 78%!important;padding:4px 10px!important}
+ #ai-steps span{line-height:1.2}
+ #ai-quick>*{flex:0 0 78%;text-align:left;border-radius:10px!important}
+ #ai-steps{display:grid!important;grid-template-columns:repeat(4,1fr)}
+ #ai-steps span{font-size:.6rem!important;text-align:center;padding:2px!important}
+ #tab-ai #ai-chat{flex:1 1 0;min-height:110px;max-height:none;font-size:.8rem;line-height:1.45}
+}
+</style>
 </body>
 </html>
