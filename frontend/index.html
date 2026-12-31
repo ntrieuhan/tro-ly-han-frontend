@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TzeHPHkBispgHrCVTaYj/zua1NxYd/IMYFOWWZQYKyc=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-xBTD4Xed7Zwjqm3U6xqrPT8PQokAXarbOQyq9nO2zh4=' 'sha256-O48S8UlZOFBurxFETUxue2ckgFkgqemdMelT6ogx+24=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TzeHPHkBispgHrCVTaYj/zua1NxYd/IMYFOWWZQYKyc=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-xBTD4Xed7Zwjqm3U6xqrPT8PQokAXarbOQyq9nO2zh4=' 'sha256-vx7a3SKhZG/2zO9hqyL+rmBP3I/AVu3y08M7zDhLIJA=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -5599,6 +5599,17 @@ const { camera, renderer, controls } = H;
       }
 
       {
+        // Đỏ khi nhân viên chat với AI; về màu cũ khi bay theo luồng bệnh nhân
+        if (isRunning || Date.now() > window.__trinaUntil) window.__trinaChat = false;
+        const skin = trina.children[0].material;
+        trina.userData.base = trina.userData.base || [skin.color.getHex(), skin.emissive.getHex()];
+        const [bc, be] = window.__trinaChat ? [0xdc2626, 0x7f1d1d] : trina.userData.base;
+        skin.color.setHex(bc); skin.emissive.setHex(be);
+        // Mắt vàng khi chat, trắng khi không chat
+        for (const eye of [trina.children[1], trina.children[2]]) {
+          if (window.__trinaChat) eye.material.color.setHex(0xfacc15);
+          else eye.material.color.setHex(0xffffff);
+        }
         const goal = patient.group.position;
         const gx = isRunning ? goal.x + 1.6 : 4, gz = isRunning ? goal.z : 14, a = 1 - Math.exp(-3 * dt);
         const atHub = !isRunning && window.__aiDuty; const to = atHub && window.__aiPos || { x: -1.9, z: 20.6 }; trina.position.x += ((atHub ? to.x : gx) - trina.position.x) * a; trina.position.z += ((atHub ? to.z : gz) - trina.position.z) * a;
@@ -5740,13 +5751,13 @@ const audit = o => $a('ai-audit').textContent = JSON.stringify({ timestamp: new 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function send(raw, auto) {
   if (!auto) { holdUntil = Date.now() + 30000; trinaEl.style.visibility = 'hidden'; setTimeout(() => { if (Date.now() >= holdUntil) trinaEl.style.visibility = ''; }, 30100); }
-  raw = raw.trim(); if (!raw || busy) return; busy = true; if ($a('ai-in').value.trim() === raw) $a('ai-in').value = ''; steps.forEach((_, i) => mark(i, ''));
+  raw = raw.trim(); if (!raw || busy) return; busy = true; window.__trinaChat = true; window.__trinaUntil = Infinity; if ($a('ai-in').value.trim() === raw) $a('ai-in').value = ''; steps.forEach((_, i) => mark(i, ''));
   const { masked, hit } = maskPII(raw);
   const area = asker(mod); say('<b>Nhân viên ' + area + ':</b> ' + masked); board(masked, 'Đang tra cứu…'); await wait(280);
-  if (!on) { mark(0, '#b91c1c'); say('⛔ 503: Module AI đang tắt. HIS/EMR vẫn hoạt động bình thường.'); audit({ status: '503_MODULE_DISABLED' }); board(masked, 'Mô-đun AI đang tắt.'); busy = false; return; }
+  if (!on) { mark(0, '#b91c1c'); say('⛔ 503: Module AI đang tắt. HIS/EMR vẫn hoạt động bình thường.'); audit({ status: '503_MODULE_DISABLED' }); board(masked, 'Mô-đun AI đang tắt.'); busy = false; window.__trinaUntil = Date.now() + 3000; return; }
   for (let i = 0; i < 4; i++) { mark(i, '#15803d'); await wait(320); }
   if (on) { const ans = RAG_DATA[mod].answer(masked); say(ans); const plain = new DOMParser().parseFromString(ans.replace(/<br\s*\/?>/g, ' '), 'text/html').body.textContent.replace(/\[RAG:[^\]]*\]/, '').trim(); board(masked, plain.replace(/Risk Gate/g, 'Cổng rủi ro')); if (!auto) { showHub(); } audit({ status: '200_OK', pii_masked: hit, query_sanitized: masked }); addLog(`🤖 AI Hub trả lời phân hệ ${mod}${hit ? ' (đã che PII)' : ''}.`, 'PASS'); }
-  busy = false;
+  busy = false; window.__trinaUntil = Date.now() + 3000;
 }
 function chip(box, text, fn) { const b = document.createElement('button'); b.textContent = text; b.onclick = () => fn(b); $a(box).appendChild(b); return b; }
 function quick() { $a('ai-quick').innerHTML = ''; RAG_DATA[mod].prompts.forEach(p => chip('ai-quick', p, () => send(p))); }
