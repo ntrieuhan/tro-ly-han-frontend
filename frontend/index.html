@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TzeHPHkBispgHrCVTaYj/zua1NxYd/IMYFOWWZQYKyc=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-YRvqr1kueq+QOaGLQGCHMagQAs+opnBvZi2MwU8Kar0=' 'sha256-O48S8UlZOFBurxFETUxue2ckgFkgqemdMelT6ogx+24=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TzeHPHkBispgHrCVTaYj/zua1NxYd/IMYFOWWZQYKyc=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-xBTD4Xed7Zwjqm3U6xqrPT8PQokAXarbOQyq9nO2zh4=' 'sha256-O48S8UlZOFBurxFETUxue2ckgFkgqemdMelT6ogx+24=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1250,6 +1250,7 @@ body.zts.ui-hidden #ts-show{display:block}
 body.zts :is(#audit-panel,body>div:not([id]):not([class])){display:none!important}
 body.zts :is(#panel,#panel-xinh,#dock,#st-info,#labels-layer){display:none!important}
 </style>
+<style>@media (max-width:480px){html body #topbar .tb-actions{gap:2px!important}html body #topbar .tb-actions .roadmap-btn{padding-left:4px!important;padding-right:4px!important;min-width:0!important}}</style>
 </head>
 <body>
 
@@ -1265,6 +1266,7 @@ body.zts :is(#panel,#panel-xinh,#dock,#st-info,#labels-layer){display:none!impor
     </div>
     <button class="roadmap-btn" id="btn-over-top" type="button" title="Toàn cảnh"><span class="ic">🔭</span><span class="tx"> Toàn cảnh</span></button>
     <button class="roadmap-btn" id="btn-kill-top" type="button" title="Ngắt khẩn cấp" style="border-color:#fb7185;color:#fecdd3;font-weight:800"><span class="ic">🛑</span><span class="tx"> NGẮT</span></button>
+    <button class="roadmap-btn" id="btn-eco-top" type="button" title="Tiết kiệm pin" aria-label="Tiết kiệm pin" aria-pressed="false"><span class="ic">🔋</span><span class="tx"> Tiết kiệm pin</span></button>
     <button class="roadmap-btn" id="btn-ui-hide" type="button" title="Ẩn menu (H)"><span class="ic">🙈</span><span class="tx"> Ẩn menu (H)</span></button>
   </div>
 </div>
@@ -3222,8 +3224,26 @@ function samplePolyline(points, t) {
   };
 }
 
+let ecoOn = false, ecoLast = 0;
+try { ecoOn = localStorage.getItem('eco') === '1'; } catch {}
+function applyEco() {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, ecoOn ? 1.25 : 2.5));
+  renderer.shadowMap.enabled = !ecoOn;
+  scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+  const t = document.getElementById('btn-eco-top');
+  t.setAttribute('aria-pressed', ecoOn);
+  t.style.outline = ecoOn ? '3px solid #fde047' : '';
+}
+document.getElementById('btn-eco-top').addEventListener('click', () => {
+  ecoOn = !ecoOn;
+  try { localStorage.setItem('eco', ecoOn ? '1' : '0'); } catch {}
+  applyEco();
+});
+applyEco();
+
 function animate() {
   requestAnimationFrame(animate);
+  if (ecoOn) { const t = performance.now(); if (t - ecoLast < 30) return; ecoLast = t; }
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.getElapsedTime();
 
