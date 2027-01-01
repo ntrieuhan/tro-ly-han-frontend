@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TzeHPHkBispgHrCVTaYj/zua1NxYd/IMYFOWWZQYKyc=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-xBTD4Xed7Zwjqm3U6xqrPT8PQokAXarbOQyq9nO2zh4=' 'sha256-vx7a3SKhZG/2zO9hqyL+rmBP3I/AVu3y08M7zDhLIJA=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qpKXuvUgdl+H5Jmv7GBAnT5wbJsbj2EnuPERQFlYZWA=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' 'sha256-TzeHPHkBispgHrCVTaYj/zua1NxYd/IMYFOWWZQYKyc=' 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg='   https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1286,7 +1286,8 @@ body.zts :is(#panel,#panel-xinh,#dock,#st-info,#labels-layer){display:none!impor
         <div class="row"><div class="fld"><small>Quét và gửi báo cáo Telegram</small><select class="in" id="n8n-sym"></select></div><button class="b" id="b-n8n" type="button">📡 Quét 1 mã</button></div>
       </div>
     </details>
-  <div class="mode-card" id="card-mode">
+  <div id="ds-han"></div>
+<div class="mode-card" id="card-mode">
     <div class="ttl">Chế độ giao dịch</div>
     <div class="mode-switch"><button class="mode-btn paper active" id="mode-paper" type="button">🛡 PAPER (An toàn)</button><button class="mode-btn live" id="mode-live" type="button">🔴 LIVE (Lệnh thật)</button></div>
     <div id="live-panel">
@@ -1353,7 +1354,8 @@ body.zts :is(#panel,#panel-xinh,#dock,#st-info,#labels-layer){display:none!impor
     </div>
     <div class="card x-tg " id="x-tg"><div class="sec" id="x-tg-msg"></div><div class="row"><button class="b g" id="x-yes" type="button">✔ Duyệt Paper</button><button class="b" id="x-no" type="button">✖ Bỏ qua</button></div></div>
     <div class="card"><div class="sec">Giá thật — chỉ theo dõi (USDT, nến 4h)</div><button class="b g" id="x-real" type="button">📡 Phân tích cặp đang chọn &amp; gửi Telegram</button><div class="sec" id="x-real-out" style="white-space:pre-line;margin-top:6px"></div></div>
-    <div class="card"><div class="sec">Các bước (demo)</div><div id="x-steps"></div></div>
+    <div id="ds-xinh"></div>
+<div class="card"><div class="sec">Các bước (demo)</div><div id="x-steps"></div></div>
     <div class="card"><div class="sec">Hàng đợi cặp crypto (bấm để chọn)</div><div class="row w" id="x-ql" style="margin-top:6px"></div></div>
   </div>
 </div>
@@ -1458,7 +1460,7 @@ class OfficeSoundEngine {
     }
   }
 
-  startGentleBreeze() {
+  startGentleBreeze() { return; // chỉ giữ tiếng chim
     if (!this.ctx || !this.masterGain || this.breezeNode) return;
     const bufferSize = this.ctx.sampleRate * 2;
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
@@ -1551,7 +1553,7 @@ class OfficeSoundEngine {
     }
   }
 
-  playMechanicalKeyTick() {
+  playMechanicalKeyTick() { return; // chỉ giữ tiếng chim
     if (!this.enabled || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     if (now - this.lastKeyTick < 0.085) return;
@@ -1573,7 +1575,7 @@ class OfficeSoundEngine {
     osc.stop(now + 0.035);
   }
 
-  playCourierWhoosh() {
+  playCourierWhoosh() { return; // chỉ giữ tiếng chim
     if (!this.enabled || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
@@ -1593,7 +1595,7 @@ class OfficeSoundEngine {
     osc.stop(now + 0.34);
   }
 
-  playConfirmDing() {
+  playConfirmDing() { return; // chỉ giữ tiếng chim
     if (!this.enabled || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     [587.33, 880].forEach((freq, idx) => {
@@ -1612,7 +1614,7 @@ class OfficeSoundEngine {
     });
   }
 
-  playWarningTone() {
+  playWarningTone() { return; // chỉ giữ tiếng chim
     if (!this.enabled || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     [440, 392].forEach((freq, idx) => {
@@ -1631,7 +1633,7 @@ class OfficeSoundEngine {
     });
   }
 
-  playErrorAlarm() {
+  playErrorAlarm() { return; // chỉ giữ tiếng chim
     if (!this.enabled || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     [311.13, 233.08, 196.0].forEach((freq, idx) => {
@@ -1827,6 +1829,29 @@ function addTree(x, z, scale = 1) {
   [-25, -6, 1.05], [-25, 6, 0.95], [47, -6, 1.0], [47, 6, 1.1]
 ].forEach(([x, z, s]) => addTree(x, z, s));
 
+function addTetCard(x, z, name) {
+  const cv = document.createElement('canvas'); cv.width = 896; cv.height = 384;
+  const c = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const draw = () => {
+    c.fillStyle = '#c1121f'; c.fillRect(0, 0, 896, 384);
+    c.strokeStyle = '#ffd60a'; c.lineWidth = 14; c.strokeRect(12, 12, 872, 360);
+    c.fillStyle = '#ffe566'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 72px BVP, system-ui, sans-serif'; c.fillText('CHÚC MỪNG NĂM MỚI', 448, 105, 800);
+    c.font = '700 110px BVP, system-ui, sans-serif'; c.fillText('🧧 2027 🧧', 448, 220, 800);
+    c.font = '700 44px BVP, system-ui, sans-serif'; c.fillText(name + ' · AN KHANG THỊNH VƯỢNG', 448, 325, 820);
+    tex.needsUpdate = true;
+  };
+  draw(); setTimeout(draw, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(7, 3), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+  card.position.set(x, 2.3, z); scene.add(card);
+  const post = new THREE.MeshStandardMaterial({ color: 0x6b3f1d });
+  for (const dx of [-3, 3]) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1, 0.18), post); o.position.set(x + dx, 0.5, z - 0.02); scene.add(o); }
+  for (const dx of [-6.4, -4.8, 4.8, 6.4]) addTree(x + dx, z, 0.6);
+}
+addTetCard(0, 16, 'CHỨNG KHOÁN');
+addTetCard(32, 16, 'CRYPTO');
+
 const cars = [];
 function createCar(color, z, dir) {
   const car = new THREE.Group();
@@ -1943,6 +1968,19 @@ function addSignboard(text, x, z, w, accent) {
   const board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.2), [side, side, side, side, face, side]);
   board.position.set(x, 3.4 + h / 2, z);
   scene.add(board);
+  const PAL = [0xff3b30, 0xffe600, 0x22e0ff];
+  const ledMats = PAL.map((col) => new THREE.MeshBasicMaterial({ color: col, fog: false }));
+  const leds = new THREE.Group(); scene.add(leds);
+  const bulb = new THREE.SphereGeometry(0.13, 8, 6), W = w + 0.3, T = h + 0.3;
+  const nx = Math.round(W / 0.45), ny = Math.round(T / 0.45), ring = [];
+  for (let i = 0; i < nx; i++) ring.push([-W / 2 + (W * i) / nx, T / 2]);
+  for (let i = 0; i < ny; i++) ring.push([W / 2, T / 2 - (T * i) / ny]);
+  for (let i = 0; i < nx; i++) ring.push([W / 2 - (W * i) / nx, -T / 2]);
+  for (let i = 0; i < ny; i++) ring.push([-W / 2, -T / 2 + (T * i) / ny]);
+  ring.forEach(([dx, dy], i) => { const o = new THREE.Mesh(bulb, ledMats[i % 3]); o.position.set(x + dx, 3.4 + h / 2 + dy, z + 0.16); leds.add(o); });
+  let step = 0;
+  const blink = () => { leds.visible = !!window.crmTheme; if (!leds.visible) return; step++; ledMats.forEach((mt, i) => mt.color.setHex(PAL[(i + step) % 3])); };
+  blink(); setInterval(blink, 250); document.addEventListener('han-theme', blink);
   [-w * 0.4, w * 0.4].forEach((dx) => {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.1, 0.16), side);
     post.position.set(x + dx, 1.85, z);
@@ -2613,9 +2651,9 @@ function createHoverCardForStation(id, shortTitle, posVec) {
   const card = document.createElement('div');
   card.className = 'agent-hover-card';
   card.innerHTML = `
-    <div class="ahc-title">${info ? info.name : shortTitle}</div>
+    <div class="ahc-title">${esc(info ? info.name : shortTitle)}</div>
     <div class="ahc-status">Sẵn sàng — Chờ lệnh</div>
-    <div class="ahc-role">${info ? info.role : ''}</div>
+    <div class="ahc-role">${esc(info ? info.role : '')}</div>
     <div class="ahc-hint">💡 Agent này sáng lên khi tới bước của mình</div>
   `;
   labelsLayer.appendChild(card);
@@ -2752,7 +2790,7 @@ function createDeskStation(id, title, colorHex, x, z, rotY = 0, hasDualScreen = 
   const labelPos = new THREE.Vector3(x, 2.75, z);
   const el = document.createElement('div');
   el.className = 'node-label';
-  el.innerHTML = `<span class="dot" style="background:#${colorHex.toString(16).padStart(6, '0')}"></span><span>${title}</span>`;
+  el.innerHTML = `<span class="dot" style="background:#${colorHex.toString(16).padStart(6, '0')}"></span><span>${esc(title)}</span>`;
   el.onmouseenter = () => setHoveredStation(id);
   el.onmouseleave = () => { if (hoveredStationId === id) setHoveredStation(null); };
   el.onclick = () => inspectStation(id, true);
@@ -3827,7 +3865,7 @@ function chip(id, t, ok) { const e = $(id); e.textContent = t; e.className = 'ch
 function renderAll() {
   const cls = { '': '', run: 'run', ok: 'ok', err: 'bad', block: 'bad', skip: 'skip' }, ico = { '': '·', run: '…', ok: '✔', err: '✖', block: '⛔', skip: '–' };
   const lst = R.list.length ? R.list : QSYMS.filter((s) => R.sel.has(s));
-  $('ql').innerHTML = QSYMS.map((s) => `<div class="qr${R.sel.has(s) ? '' : ' off'}${(R.view || lst[Math.min(R.i, lst.length - 1)]) === s ? ' sel' : ''}" data-sym="${s}"><span><input type="checkbox" data-chk="${s}" ${R.sel.has(s) ? 'checked' : ''} ${R.running || R.busy ? 'disabled' : ''}> <b>${s}</b></span><span class="chips">${R.st[s].map((x, k) => `<span class="chip ${cls[x]}">${ico[x]} ${LABELS[k]}</span>`).join('')}</span></div>`).join('');
+  $('ql').innerHTML = QSYMS.map((s) => `<div class="qr${R.sel.has(s) ? '' : ' off'}${(R.view || lst[Math.min(R.i, lst.length - 1)]) === s ? ' sel' : ''}" data-sym="${esc(s)}"><span><input type="checkbox" data-chk="${esc(s)}" ${R.sel.has(s) ? 'checked' : ''} ${R.running || R.busy ? 'disabled' : ''}> <b>${esc(s)}</b></span><span class="chips">${R.st[s].map((x, k) => `<span class="chip ${cls[x]}">${ico[x]} ${LABELS[k]}</span>`).join('')}</span></div>`).join('');
   const vs = R.view || lst[Math.min(R.i, lst.length - 1)] || QSYMS[0];
   const total = lst.length * 4, done = lst.reduce((n, s) => n + R.st[s].filter((x) => x && x !== 'run').length, 0), pct = total ? Math.round(done * 100 / total) : 0;
   $('rows-title').textContent = `Tiến trình ${vs} • ${done}/${total} bước (${pct}%)`;
@@ -4289,7 +4327,7 @@ const st = DEFS.map(([key, name, color, hx, z, rotY, dual, full, role, rule]) =>
   const pos = new THREE.Vector3(x, key === 'neon' ? 2.3 : 2.75, z);
   STATION_PROFILES[id] = { name: full + ' — Khu Xinh', role, rule };
   const el = document.createElement('div'); el.className = 'node-label';
-  el.innerHTML = `<span class="dot" style="background:#${color.toString(16).padStart(6, '0')}"></span><span>${name}</span>`;
+  el.innerHTML = `<span class="dot" style="background:#${color.toString(16).padStart(6, '0')}"></span><span>${esc(name)}</span>`;
   el.onmouseenter = () => setHoveredStation(id);
   el.onmouseleave = () => { if (hoveredStationId === id) setHoveredStation(null); };
   el.onclick = () => { inspectStation(id, false); fly([x + Math.sin(rotY) * 5, 4.4, z + Math.cos(rotY) * 5], [x, 1.7, z]); };
@@ -4350,6 +4388,7 @@ q('x-real').onclick = async () => {
     const d = r.data;
     out.textContent = `${sym}/USDT: ${d.price} (${d.change_24h_pct}% 24h)\n${d.trend} · RSI14 ${d.rsi14}${d.flags.length ? '\n⚠ ' + d.flags.join(', ') : ''}\n${d.telegram_sent ? 'Đã gửi Telegram.' : 'Không gửi được Telegram.'}\n${d.note}`;
     addAudit('ok', 'XINH', `${sym}/USDT ${d.price} ${d.trend} (theo dõi)`);
+if (window.dsXinh) window.dsXinh(sym, d);
   } catch (e) { out.textContent = e.message; addAudit('err', 'XINH', `${sym}: ${e.message}`); }
   finally { btn.disabled = false; }
 };
@@ -4368,6 +4407,52 @@ CAM_PRESETS.overview = { pos: [-30, 85, 115], target: [-28, 0, 0] };
 controls.maxDistance = 190; scene.fog.near = 170; scene.fog.far = 420; camera.far = 600; camera.updateProjectionMatrix();
 dirLight.shadow.camera.right = 48; dirLight.shadow.camera.updateProjectionMatrix();
 goOverview(true); setTimeout(() => goOverview(true), 200);
+
+// ===== 🔋 Chỉ vẽ khu đang quan sát: khu khác mờ dần rồi ngừng vẽ =====
+setTimeout(() => {
+  const zones = { bin: [], han: [], xinh: [] }, box = new THREE.Box3(), size = new THREE.Vector3(), mid = new THREE.Vector3();
+  // Dùng layers (không đụng .visible) để không ghi đè hiệu ứng đang tự bật/tắt
+  const sort = (o) => {
+    if (o.isLight || o.isCamera || o.isPoints) return;
+    box.setFromObject(o); if (box.isEmpty()) return;
+    box.getSize(size); box.getCenter(mid);
+    if (size.x > 30 || size.z > 45) { o.children.forEach(sort); return; }   // vật lớn (nền, đường) luôn hiện
+    if (mid.x > -64 && mid.x < -24) return;                                  // lối nối hai khu luôn hiện
+    zones[mid.x <= -64 ? 'bin' : mid.x > 16 ? 'xinh' : 'han'].push(o);
+  };
+  scene.children.forEach(sort);
+  const state = { bin: 1, han: 1, xinh: 1 }, fading = {};
+  const layer = (k, n) => zones[k].forEach((o) => o.traverse((m) => m.layers.set(n)));
+  const restore = (k) => { const f = fading[k]; if (!f) return; f.swapped.forEach(([m, mat]) => { m.material = mat; }); f.clones.forEach((c) => c.dispose()); delete fading[k]; };
+  const fade = (k, to) => {
+    const from = fading[k] ? fading[k].value : 1 - to;
+    restore(k); layer(k, 0);
+    const f = fading[k] = { value: from, swapped: [], clones: new Map() };
+    const copy = (mat) => { let c = f.clones.get(mat); if (!c) { c = mat.clone(); c.transparent = true; c.userData.full = mat.opacity; f.clones.set(mat, c); } return c; };
+    zones[k].forEach((o) => o.traverse((m) => { if (!m.material) return; f.swapped.push([m, m.material]); m.material = Array.isArray(m.material) ? m.material.map(copy) : copy(m.material); }));
+    const t0 = performance.now();
+    const step = () => {
+      if (fading[k] !== f) return;
+      const u = Math.min(1, (performance.now() - t0) / 700);
+      f.value = from + (to - from) * u;
+      f.clones.forEach((c) => { c.opacity = c.userData.full * f.value; });
+      if (u < 1) { requestAnimationFrame(step); return; }
+      restore(k); layer(k, to ? 0 : 1);
+    };
+    step();
+  };
+  const watch = () => {
+    const x = controls.target.x, d = camera.position.distanceTo(controls.target), far = d > 95;   // nhìn toàn cảnh: hiện tất cả
+    const want = {
+      bin: far || x < -50,
+      han: far || (x > -36 && x < 22),
+      xinh: far || x > 10,
+    };
+    for (const k in want) { const w = want[k] ? 1 : 0; if (w !== state[k]) { state[k] = w; fade(k, w); } }
+  };
+  setInterval(watch, 250);
+  window.__zones = () => ({ state: { ...state }, count: Object.fromEntries(Object.entries(zones).map(([k, v]) => [k, v.length])), calls: renderer.info.render.calls });
+}, 3000);
 let last = performance.now(), drawn = 0;
 (function tick(now = last) {
   requestAnimationFrame(tick);
@@ -4401,11 +4486,11 @@ let last = performance.now(), drawn = 0;
       <button id="ts-close" style="padding:2px 8px;font-size:0.68rem;">✕</button>
     </div>
     <div class="ts-tabs">
-      <button class="ts-tab active" data-tab="gate">1. Kiểm luật</button>
+      <button class="ts-tab active" data-tab="gate">1. Cổng rủi ro</button>
       <button class="ts-tab" data-tab="cls">2. CLS &amp; Báo động</button>
       <button class="ts-tab" data-tab="tg">3. Duyệt Telegram</button>
       <button class="ts-tab" data-tab="xml">4. XML 130</button>
-<button class="ts-tab" data-tab="ai">5. Hỏi đáp AI</button>
+<button class="ts-tab" data-tab="ai">5. Tra cứu tài liệu AI</button>
     </div>
 
     <div id="tab-gate" class="ts-body">
@@ -4465,10 +4550,10 @@ let last = performance.now(), drawn = 0;
     </div>
 
     <div id="tab-ai" class="ts-body" style="display:none;">
-<div class="ts-actions"><button id="ai-kill" class="pass">🟢 Trợ lý AI: BẬT</button><button id="ai-cam">🎯 Xem trạm AI 3D</button></div>
+<div class="ts-actions"><button id="ai-kill" class="pass">🟢 Mô-đun AI: BẬT</button><button id="ai-cam">🎯 Xem trạm AI 3D</button></div>
 <div class="ts-actions" id="ai-mods"></div>
 <div class="ts-actions" id="ai-quick"></div>
-<div class="ts-actions" id="ai-steps"><span>1. Ngắt khẩn</span><span>2. Che thông tin cá nhân</span><span>3. Tra tài liệu (Neon)</span><span>4. Nhật ký</span></div>
+<div class="ts-actions" id="ai-steps"><span>1. Ngắt khẩn</span><span>2. Che thông tin cá nhân</span><span>3. Tra tài liệu (Neon)</span><span>4. Nhật ký kiểm toán</span></div>
 <div class="ts-card" id="ai-chat">Trợ lý hỏi đáp chạy tách khỏi HIS/EMR. Câu trả lời là dữ liệu mô phỏng.</div>
 <div id="ai-bar"><input id="ai-in" placeholder="Nhập câu hỏi…"><button id="ai-send" class="active">Gửi</button></div>
 <details id="ai-log"><summary>Nhật ký kiểm toán</summary><pre class="ts-card" id="ai-audit" style="white-space:pre-wrap;font-size:.75rem;background:#0f172a;color:#e2e8f0">Chưa có bản ghi</pre></details>
@@ -5738,7 +5823,7 @@ const hub = new THREE.Group(); hub.position.set(-3.2, 0, 21); hub.scale.setScala
 const coreMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x4c1d95 });
 const base = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.3, 0.5, 32), new THREE.MeshStandardMaterial({ color: 0x1e293b })); base.position.y = 0.25; hub.add(base);
 const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 0), coreMat); core.position.y = 2.6; hub.add(core);
-const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTexture('TRẠM HỎI ĐÁP AI', 'Trợ lý Bin trông coi', '#5b21b6', '#ffffff', '#ddd6fe', 1024, 192), side: THREE.DoubleSide })); sign.position.y = 5; hub.add(sign);
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: makeSignTexture('TRẠM TRA CỨU TÀI LIỆU AI', 'Trợ lý Bin trông coi', '#5b21b6', '#ffffff', '#ddd6fe', 1024, 192), side: THREE.DoubleSide })); sign.position.y = 5; hub.add(sign);
 const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-3.2, 3.2, 18), new THREE.Vector3(-3.4, 5, 20), new THREE.Vector3(-3.2, 1, 21));
 scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)), new THREE.LineBasicMaterial({ color: 0xa78bfa })));
 const dots = [0, 1, 2, 3].map(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshBasicMaterial({ color: 0xc4b5fd })); scene.add(d); return d; });
@@ -5765,7 +5850,7 @@ Object.keys(RAG_DATA).forEach(k => chip('ai-mods', k, b => { mod = k; [...$a('ai
 $a('ai-mods').firstChild.classList.add('active'); quick();
 $a('ai-send').onclick = () => send($a('ai-in').value);
 $a('ai-in').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') send(e.target.value); };
-$a('ai-kill').onclick = () => { on = !on; $a('ai-kill').textContent = on ? '🟢 Trợ lý AI: BẬT' : '🔴 Trợ lý AI: TẮT'; $a('ai-kill').className = on ? 'pass' : 'blocked'; coreMat.color.set(on ? 0x7c3aed : 0x64748b); coreMat.emissive.set(on ? 0x4c1d95 : 0x000000); addLog(on ? '🤖 Bật lại module AI.' : '⛔ Tắt module AI. Luồng khám chữa bệnh không bị ảnh hưởng.', on ? 'PASS' : 'WARN'); };
+$a('ai-kill').onclick = () => { on = !on; $a('ai-kill').textContent = on ? '🟢 Mô-đun AI: BẬT' : '🔴 Mô-đun AI: TẮT'; $a('ai-kill').className = on ? 'pass' : 'blocked'; coreMat.color.set(on ? 0x7c3aed : 0x64748b); coreMat.emissive.set(on ? 0x4c1d95 : 0x000000); addLog(on ? '🤖 Bật lại module AI.' : '⛔ Tắt module AI. Luồng khám chữa bệnh không bị ảnh hưởng.', on ? 'PASS' : 'WARN'); };
 $a('ai-cam').onclick = () => { if ($a('btn-follow').classList.contains('active')) $a('btn-follow').click(); camera.position.set(OX - 0.5, 8, 37); controls.target.set(OX - 3.2, 3.4, 21); controls.update(); };
 /* Trợ lý Bin tự vận hành trạm hỏi đáp */
 let duty = true, turn = 0; window.__aiDuty = true;
@@ -5975,7 +6060,7 @@ const tsState = {
       tsState.snapshots.unshift(snap);
       renderSnapshots();
       document.getElementById('ts-tg-card').innerHTML =
-        `<span class="ts-badge PASS">ĐÃ DUYỆT</span> <b>${ap.id}</b> · Đã lưu ${snap.id}.`;
+        `<span class="ts-badge PASS">ĐÃ DUYỆT</span> <b>${escH(ap.id)}</b> · Đã lưu ${escH(snap.id)}.`;
       addLog(`✅ Telegram đã duyệt [${ap.id}] → Lưu bản lưu ${snap.id}.`, 'PASS');
     });
 
@@ -6066,5 +6151,52 @@ const tsState = {
  #tab-ai #ai-chat{flex:1 1 0;min-height:110px;max-height:none;font-size:.8rem;line-height:1.45}
 }
 </style>
+<script id="doi-soat">
+(function(){
+const MIN=30, el=(t,p,x)=>{const e=document.createElement(t);Object.assign(e,p||{});if(x)e.append(...x);return e;};
+function card(key,o){
+  const host=document.getElementById('ds-'+key); if(!host) return;
+  const K='doisoat_'+key; let rows=[];
+  try{rows=JSON.parse(localStorage.getItem(K))||[];}catch(e){}
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(rows));}catch(e){msg.textContent='Trình duyệt không cho lưu, hãy tải .csv.';}};
+  const css='min-width:0;flex:1 1 90px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:5px';
+  const inp=(ph,v)=>{const i=el('input',{placeholder:ph,value:v||''});i.style.cssText=css;i.setAttribute('aria-label',ph);return i;};
+  const btn=(t,f)=>el('button',{type:'button',className:'b s',textContent:t,onclick:f});
+  const line=()=>el('div',{className:'row w'}), sec=()=>el('div',{className:'sec'});
+  const num=v=>parseFloat(String(v).replace(',','.'));
+  const f={sym:inp('Mã / cặp'),p0:inp('Giá lúc báo'),b0:o.bench&&inp('VN-Index lúc báo'),ver:inp('Model + prompt',o.ver)};
+  const cost=inp('Phí + thuế %',o.cost), stat=sec(), msg=sec(), list=el('div');
+  const score=r=>{ if(!(r.p1>0)||!r.dir) return null; let v=(r.p1/r.p0-1)*100*r.dir-r.cost; if(o.bench){ if(!(r.b1>0)) return null; v-=(r.b1/r.b0-1)*100; } return v; };
+  function add(r){rows.unshift(Object.assign({t:Date.now(),dir:1,cost:num(cost.value)||0},r));save();draw();}
+  function draw(){
+    const v=rows.map(score).filter(x=>x!==null), n=v.length;
+    stat.textContent=!n?'Chưa có tín hiệu nào được chấm.':
+      `Đã chấm ${n} · đúng ${Math.round(v.filter(x=>x>0).length/n*100)}% · TB ${(v.reduce((a,b)=>a+b,0)/n).toFixed(2)}%${o.bench?' so VN-Index':''} (sau phí)`+(n<MIN?` · chưa đủ ${MIN} mẫu, đừng đổi luật`:' · đủ mẫu để rà soát');
+    list.replaceChildren(...rows.slice(0,8).map(r=>{
+      const s=score(r), row=line(), h=sec();
+      h.textContent=`${new Date(r.t).toLocaleDateString('vi-VN')} ${r.sym} @ ${r.p0}${r.dir<0?' (giảm)':r.dir?'':' (đi ngang, không chấm)'}${s===null?'':' → '+s.toFixed(2)+'%'}`;
+      row.append(h);
+      if(s===null&&r.dir){const a=inp('Giá '+o.after), b=o.bench&&inp('VN-Index '+o.after);
+        row.append(a,...(b?[b]:[]),btn('Chấm',()=>{if(!(num(a.value)>0)||(b&&!(num(b.value)>0))){msg.textContent='Nhập đủ số dương để chấm.';return;}r.p1=num(a.value);if(b)r.b1=num(b.value);msg.textContent='';save();draw();}));}
+      row.append(btn('✕',()=>{rows.splice(rows.indexOf(r),1);save();draw();}));
+      return row;}));
+  }
+  const form=line(); form.append(...[f.sym,f.p0,f.b0,f.ver,cost].filter(Boolean),btn('Ghi tín hiệu',()=>{
+    const r={sym:f.sym.value.trim().toUpperCase(),p0:num(f.p0.value),ver:f.ver.value.trim()};
+    if(f.b0) r.b0=num(f.b0.value);
+    if(!r.sym||!(r.p0>0)||(f.b0&&!(r.b0>0))){msg.textContent='Cần mã và giá'+(o.bench?', kèm VN-Index':'')+'.';return;}
+    msg.textContent='';add(r);f.sym.value=f.p0.value='';}));
+  const csv=btn('Tải .csv',()=>{const h=['t','sym','dir','p0','p1','b0','b1','cost','ver'];
+    const q=x=>'"'+String(x??'').replace(/^[=+\-@](?!\d)/,"'$&").replace(/"/g,'""')+'"';
+    const u=URL.createObjectURL(new Blob(['\ufeff'+[h.join(',')].concat(rows.map(r=>h.map(k=>q(k==='t'?new Date(r.t).toISOString():r[k])).join(','))).join('\n')],{type:'text/csv'}));const a=el('a',{download:K+'.csv',href:u});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
+  const d=el('details',{className:'card'},[el('summary',{textContent:o.title}),el('div',{className:'cbody'},[stat,form,msg,list,csv])]);
+  host.append(d); draw(); return add;
+}
+card('han',{title:'📊 Đối soát tín hiệu (T+5)',bench:true,cost:'0.4',after:'T+5',ver:'gemini / prompt v1'});
+const x=card('xinh',{title:'📊 Đối soát cảnh báo (6 nến 4h)',cost:'0.2',after:'sau 24h',ver:'code v1'});
+window.dsXinh=(sym,d)=>{ if(!x||!d.telegram_sent) return; const t=String(d.trend);
+  x({sym:sym+'/USDT',p0:+d.price,ver:'code v1',dir:t==='XU_HUONG_TANG'?1:t==='XU_HUONG_GIAM'?-1:0}); };
+})();
+</script>
 </body>
 </html>
