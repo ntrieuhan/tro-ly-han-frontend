@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-ZJtp2xHMYH3NpkloOUegdXv/8IecwWFdXzUcl1F/QoY=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-8w+G7gE7gLlENvzxUNg3s89Fi4n3znOKUU4wSlb0ZDE=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-AoBMwp8wBqFFWZ0cSI+13AXkCtpFQdGWZoYWlvkOVnA=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-8w+G7gE7gLlENvzxUNg3s89Fi4n3znOKUU4wSlb0ZDE=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -5150,6 +5150,114 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
         );
         p.m.rotation.set(s * 1.8 + p.ph, s * 1.4, s * 2.1);
       });
+    });
+  }
+
+
+  // ---- 🎋 Phong thủy 2 góc tường trước: khóm trúc, đá cảnh, đèn trụ đá & ghế đá cong ----
+  {
+    const stoneMat = mat(0x9ca3af, { roughness: 0.88 });
+    const stoneLightMat = mat(0xd6d3d1, { roughness: 0.8 });
+    const stoneDarkMat = mat(0x6b7280, { roughness: 0.9 });
+    const bambooMat = mat(0x16a34a, { roughness: 0.65 });
+    const bambooNodeMat = mat(0x15803d, { roughness: 0.7 });
+    const bambooLeafMat = mat(0x22c55e, { roughness: 0.75 });
+    const bambooSway = [];
+
+    // Hàm dựng khóm trúc quân tử (lay nhẹ trong gió)
+    const addBambooClump = (cx, cz, scale = 1, count = 7) => {
+      const grp = new THREE.Group(); grp.position.set(cx, 0, cz); grp.scale.setScalar(scale); G.add(grp);
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const r = i === 0 ? 0 : 0.42 + (i % 2) * 0.25;
+        const h = 3.2 + (i % 3) * 0.75;
+        const stalkGrp = new THREE.Group();
+        stalkGrp.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+        grp.add(stalkGrp);
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.085, h, 7), bambooMat);
+        stalk.position.y = h / 2; stalk.castShadow = true; stalkGrp.add(stalk);
+        for (let k = 1; k <= 3; k++) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.015, 4, 8), bambooNodeMat);
+          ring.rotation.x = Math.PI / 2; ring.position.y = h * (k / 4); stalkGrp.add(ring);
+        }
+        const crown1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 7, 6), bambooLeafMat);
+        crown1.position.set(0.12, h - 0.15, 0.08); crown1.scale.set(1.2, 0.7, 1.0); stalkGrp.add(crown1);
+        const crown2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 7, 6), bambooNodeMat);
+        crown2.position.set(-0.14, h - 0.75, -0.08); crown2.scale.set(1.15, 0.6, 1.0); stalkGrp.add(crown2);
+        bambooSway.push({ g: stalkGrp, ph: i * 0.9 + cx * 0.2 });
+      }
+    };
+
+    // Hàm dựng đèn trụ đá Á Đông (tụ khí, sáng dịu ban đêm nhờ vividGlow)
+    const addStoneLantern = (x, y, z, scale = 1) => {
+      const grp = new THREE.Group(); grp.position.set(x, y, z); grp.scale.setScalar(scale); G.add(grp);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.22, 0.95), stoneDarkMat);
+      base.position.y = 0.11; grp.add(base);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.95, 8), stoneMat);
+      pillar.position.y = 0.68; grp.add(pillar);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.14, 0.78), stoneLightMat);
+      deck.position.y = 1.22; grp.add(deck);
+      const core = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.46), vividGlow);
+      core.position.y = 1.5; grp.add(core);
+      [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]].forEach(([dx, dz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.08), stoneDarkMat);
+        post.position.set(dx, 1.5, dz); grp.add(post);
+      });
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.76, 0.46, 4), stoneDarkMat);
+      roof.position.y = 1.92; roof.rotation.y = Math.PI / 4; grp.add(roof);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), stoneLightMat);
+      knob.position.y = 2.2; grp.add(knob);
+    };
+
+    // Hàm dựng cụm đá cuội phong thủy
+    const addRockCluster = (spots) => {
+      spots.forEach(([x, y, z, r, sx, sy, sz], i) => {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), i % 2 ? stoneMat : stoneDarkMat);
+        rock.position.set(x, y, z); rock.scale.set(sx, sy, sz);
+        rock.castShadow = rock.receiveShadow = true; G.add(rock);
+      });
+    };
+
+    // Góc Đông Nam (phía sân tennis & chòi trà: 56, 78)
+    addBambooClump(53.4, 75.4, 1.15, 8);
+    addRockCluster([
+      [51.4, 0.45, 76.2, 0.72, 1.25, 0.78, 1.0],
+      [54.2, 0.35, 72.8, 0.56, 1.15, 0.7, 1.1],
+      [52.6, 0.28, 74.2, 0.44, 1.2, 0.68, 0.9],
+    ]);
+    addStoneLantern(56, 1.2, 78, 0.95);
+    addStoneLantern(54.4, 0, 76.4, 0.85);
+
+    // Ghế đá cong bo góc hướng vào sân vườn / chòi trà
+    {
+      const bx = 52.8, bz = 74.8, R = 2.4;
+      const benchGrp = new THREE.Group();
+      benchGrp.position.set(bx, 0, bz);
+      benchGrp.rotation.y = Math.PI * 0.75; // mặt cong quay vào tâm sân
+      G.add(benchGrp);
+      const seat = new THREE.Mesh(new THREE.TorusGeometry(R, 0.34, 8, 18, Math.PI * 0.55), stoneLightMat);
+      seat.rotation.x = Math.PI / 2; seat.rotation.z = -Math.PI * 0.275;
+      seat.scale.set(1, 1, 0.42); seat.position.y = 0.62; seat.castShadow = seat.receiveShadow = true;
+      benchGrp.add(seat);
+      [-0.22 * Math.PI, 0, 0.22 * Math.PI].forEach((a) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.52, 0.36), stoneDarkMat);
+        leg.position.set(Math.cos(a) * R, 0.26, Math.sin(a) * R); leg.rotation.y = -a;
+        leg.castShadow = true; benchGrp.add(leg);
+      });
+    }
+
+    // Góc Tây Nam (phía hồ cá Koi & núi đá: -17, 78) — né núi đá hiện có
+    addBambooClump(-15.5, 76.2, 1.08, 7);
+    addRockCluster([
+      [-15.3, 0.38, 73.9, 0.62, 1.2, 0.75, 1.0],
+      [-14.6, 0.26, 76.8, 0.42, 1.15, 0.65, 1.0],
+    ]);
+    addStoneLantern(-17, 1.2, 78, 0.95);
+    addStoneLantern(-15.2, 0, 75.0, 0.82);
+
+    moves.push((t) => {
+      const s = t / 1100;
+      bambooSway.forEach(({ g, ph }) => { g.rotation.z = Math.sin(s + ph) * 0.045; });
     });
   }
 
