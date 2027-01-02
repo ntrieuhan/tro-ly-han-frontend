@@ -1052,7 +1052,6 @@ html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
 <style>
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 .ts-scope {
-    & {
       --bg: #d9ecfa;
       --panel: rgba(255, 255, 255, 0.94);
       --border: rgba(15, 23, 42, 0.12);
@@ -1065,7 +1064,7 @@ html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
       --inpatient: #6d28d9;
       --transfer: #0f766e;
     }
-    &.dark {
+.ts-scope.dark {
       --bg: #070e1a;
       --panel: rgba(15, 23, 42, 0.92);
       --border: rgba(148, 163, 184, 0.22);
@@ -1073,8 +1072,8 @@ html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
       --muted: #94a3b8;
       --accent: #38bdf8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    & {
+.ts-scope * { box-sizing: border-box; margin: 0; padding: 0; }
+.ts-scope {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -1082,11 +1081,11 @@ html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
       height: 100vh;
       width: 100vw;
     }
-    #canvas-container { position: absolute; inset: 0; z-index: 1; }
-    #ts-labels {
+.ts-scope #canvas-container { position: absolute; inset: 0; z-index: 1; }
+.ts-scope #ts-labels {
       position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden;
     }
-    .tag-3d {
+.ts-scope .tag-3d {
       position: absolute;
       transform: translate(-50%, -100%);
       background: rgba(15, 23, 42, 0.88);
@@ -1100,95 +1099,89 @@ html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
       will-change: transform, left, top;
     }
-    .tag-3d.patient-tag {
+.ts-scope .tag-3d.patient-tag {
       background: rgba(15, 23, 42, 0.95);
       border-color: #f59e0b;
       color: #fde68a;
       font-size: 11.5px;
       padding: 3px 11px;
     }
-
-    .top-nav {
+.ts-scope .top-nav {
       position: absolute; top: 10px; left: 10px; right: 10px; z-index: 10;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
       pointer-events: none;
     }
-    .pill-bar {
+.ts-scope .pill-bar {
       background: var(--panel); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 999px;
       padding: 5px 8px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
       pointer-events: auto;
     }
-    .brand { font-size: 0.8rem; font-weight: 800; color: #0369a1; padding: 0 6px; }
-    &.dark .brand { color: #38bdf8; }
-    button {
+.ts-scope .brand { font-size: 0.8rem; font-weight: 800; color: #0369a1; padding: 0 6px; }
+.ts-scope.dark .brand { color: #38bdf8; }
+.ts-scope button {
       background: rgba(241, 245, 249, 0.95); color: var(--text);
       border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px;
       font-size: 0.73rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
     }
-    &.dark button { background: #1e293b; }
-    button:hover { border-color: var(--accent); transform: translateY(-1px); }
-    button.pass { background: var(--pass); color: #fff; border-color: var(--pass); }
-    button.inpatient { background: var(--inpatient); color: #fff; border-color: var(--inpatient); }
-    button.transfer { background: var(--transfer); color: #fff; border-color: var(--transfer); }
-    button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
-    button.blocked { background: var(--blocked); color: #fff; border-color: var(--blocked); }
-    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    .cam-badge {
+.ts-scope.dark button { background: #1e293b; }
+.ts-scope button:hover { border-color: var(--accent); transform: translateY(-1px); }
+.ts-scope button.pass { background: var(--pass); color: #fff; border-color: var(--pass); }
+.ts-scope button.inpatient { background: var(--inpatient); color: #fff; border-color: var(--inpatient); }
+.ts-scope button.transfer { background: var(--transfer); color: #fff; border-color: var(--transfer); }
+.ts-scope button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+.ts-scope button.blocked { background: var(--blocked); color: #fff; border-color: var(--blocked); }
+.ts-scope button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.ts-scope .cam-badge {
       position: absolute; top: 58px; right: 10px; z-index: 10;
       background: rgba(15, 23, 42, 0.90); color: #f8fafc;
       border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 8px;
       padding: 5px 11px; font-size: 0.72rem; font-weight: 700;
       display: flex; align-items: center; gap: 6px;
     }
-    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: blink 1s infinite; }
-    
-
-    .hud-bottom {
+.ts-scope .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: blink 1s infinite; }
+.ts-scope .hud-bottom {
       position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 10;
       display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
       pointer-events: none;
     }
-    .log-panel {
+.ts-scope .log-panel {
       width: 100%; max-width: 600px;
       background: var(--panel); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 12px;
       padding: 8px 11px; pointer-events: auto;
       box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
     }
-    .log-header {
+.ts-scope .log-header {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 5px; font-size: 0.72rem; font-weight: 800; color: var(--accent); text-transform: uppercase;
     }
-    #log-list { max-height: 112px; overflow-y: auto; font-size: 0.75rem; display: flex; flex-direction: column; gap: 3px; }
-    .log-item { padding: 4px 8px; border-radius: 6px; background: rgba(241, 245, 249, 0.92); border-left: 3px solid var(--accent); }
-    &.dark .log-item { background: rgba(30, 41, 59, 0.88); }
-    .log-item.PASS { border-left-color: var(--pass); }
-    .log-item.WARN { border-left-color: var(--warn); }
-    .log-item.BLOCKED { border-left-color: var(--blocked); }
-    .log-item.INPATIENT { border-left-color: var(--inpatient); }
-    .log-item.TRANSFER { border-left-color: var(--transfer); }
-
-    .legend {
+.ts-scope #log-list { max-height: 112px; overflow-y: auto; font-size: 0.75rem; display: flex; flex-direction: column; gap: 3px; }
+.ts-scope .log-item { padding: 4px 8px; border-radius: 6px; background: rgba(241, 245, 249, 0.92); border-left: 3px solid var(--accent); }
+.ts-scope.dark .log-item { background: rgba(30, 41, 59, 0.88); }
+.ts-scope .log-item.PASS { border-left-color: var(--pass); }
+.ts-scope .log-item.WARN { border-left-color: var(--warn); }
+.ts-scope .log-item.BLOCKED { border-left-color: var(--blocked); }
+.ts-scope .log-item.INPATIENT { border-left-color: var(--inpatient); }
+.ts-scope .log-item.TRANSFER { border-left-color: var(--transfer); }
+.ts-scope .legend {
       background: var(--panel); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 12px;
       padding: 7px 11px; font-size: 0.72rem; color: var(--muted);
       pointer-events: auto; display: flex; gap: 9px; flex-wrap: wrap;
     }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-    @media (max-width: 780px) {
-      .hud-bottom { flex-direction: column; align-items: stretch; }
-      .log-panel { max-width: 100%; }
-      .cam-badge { top: 96px; }
+.ts-scope .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+@media (max-width: 780px) {
+      .ts-scope .hud-bottom { flex-direction: column; align-items: stretch; }
+      .ts-scope .log-panel { max-width: 100%; }
+      .ts-scope .cam-badge { top: 96px; }
     }
-
-    .trinasoft-toggle {
+.ts-scope .trinasoft-toggle {
       background: #0f172a; color: #38bdf8; border: 1px solid rgba(56,189,248,0.65);
     }
-    &.dark .trinasoft-toggle { background: #0284c7; color: #fff; }
-    .trinasoft-drawer {
+.ts-scope.dark .trinasoft-toggle { background: #0284c7; color: #fff; }
+.ts-scope .trinasoft-drawer {
       position: absolute; top: 58px; left: 10px; z-index: 12;
       width: 390px; max-width: calc(100vw - 20px); max-height: calc(100vh - 220px);
       background: var(--panel); backdrop-filter: blur(12px);
@@ -1196,37 +1189,35 @@ html body.crm:not(#_):not(#__):not(#___) .info-tip b{color:#fbbf24!important}
       box-shadow: 0 12px 32px rgba(15,23,42,0.22);
       display: none; flex-direction: column; overflow: hidden;
     }
-    .trinasoft-drawer.open { display: flex; }
-    .ts-head {
+.ts-scope .trinasoft-drawer.open { display: flex; }
+.ts-scope .ts-head {
       padding: 9px 12px; background: linear-gradient(90deg, #0369a1, #0f766e);
       color: #fff; display: flex; justify-content: space-between; align-items: center;
       font-size: 0.78rem; font-weight: 800;
     }
-    .ts-tabs { display: flex; gap: 4px; padding: 7px 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .ts-tab { padding: 4px 9px; font-size: 0.7rem; border-radius: 8px; }
-    .ts-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .ts-body { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 0.74rem; }
-    .ts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .ts-field label { display: block; font-size: 0.67rem; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
-    .ts-field input, .ts-field select {
+.ts-scope .ts-tabs { display: flex; gap: 4px; padding: 7px 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.ts-scope .ts-tab { padding: 4px 9px; font-size: 0.7rem; border-radius: 8px; }
+.ts-scope .ts-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.ts-scope .ts-body { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 0.74rem; }
+.ts-scope .ts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ts-scope .ts-field label { display: block; font-size: 0.67rem; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+.ts-scope .ts-field input, .ts-scope .ts-field select {
       width: 100%; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--border);
       background: rgba(255,255,255,0.9); color: #0f172a; font-size: 0.72rem;
     }
-    &.dark .ts-field input, &.dark .ts-field select { background: #1e293b; color: #f8fafc; }
-    .ts-card {
+.ts-scope.dark .ts-field input, .ts-scope.dark .ts-field select { background: #1e293b; color: #f8fafc; }
+.ts-scope .ts-card {
       padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
       background: rgba(241,245,249,0.75);
     }
-    &.dark .ts-card { background: rgba(30,41,59,0.75); }
-    .ts-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; color: #fff; }
-    .ts-badge.PASS { background: var(--pass); }
-    .ts-badge.WARN { background: var(--warn); }
-    .ts-badge.BLOCKED { background: var(--blocked); }
-    .ts-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-    .ts-snap-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); margin-top: 4px; }
-    .ts-xml { width: 100%; height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.67rem; padding: 7px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #e2e8f0; }
-
-  }
+.ts-scope.dark .ts-card { background: rgba(30,41,59,0.75); }
+.ts-scope .ts-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; color: #fff; }
+.ts-scope .ts-badge.PASS { background: var(--pass); }
+.ts-scope .ts-badge.WARN { background: var(--warn); }
+.ts-scope .ts-badge.BLOCKED { background: var(--blocked); }
+.ts-scope .ts-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.ts-scope .ts-snap-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); margin-top: 4px; }
+.ts-scope .ts-xml { width: 100%; height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.67rem; padding: 7px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #e2e8f0; }
 #ts-ui,#ts-labels{display:none;position:fixed;background:transparent;pointer-events:none;overflow:hidden;width:auto;height:auto}
 #ts-ui{inset:var(--tb,56px) 0 0 0;transform:translateZ(0);z-index:20}
 #ts-labels{inset:0;z-index:5}
@@ -6198,5 +6189,20 @@ window.dsXinh=(sym,d)=>{ if(!x||!d.telegram_sent) return; const t=String(d.trend
   x({sym:sym+'/USDT',p0:+d.price,ver:'code v1',dir:t==='XU_HUONG_TANG'?1:t==='XU_HUONG_GIAM'?-1:0}); };
 })();
 </script>
+<style id="bin-laptop">
+/* Laptop/desktop: Bin bên trái, menu góc phải trên, hành trình góc phải dưới, chừa trống giữa cảnh 3D */
+@media (min-width:821px){
+ /* Audit Log: cột phải, ngay dưới thanh đầu trang */
+ html body #audit-panel{top:64px!important;right:12px!important;bottom:auto!important;left:auto!important;width:470px!important;margin:0!important}
+ #audit-panel .audit-title{white-space:nowrap}
+ #audit-panel #exp-days{flex:0 0 62px!important;min-width:62px!important}
+ html body #audit-panel:not(.collapsed){height:calc(100vh - 72px - var(--han-h,34px))!important}
+ #ts-ui .top-nav{top:8px!important;right:12px!important;left:auto!important;bottom:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:6px!important;width:auto!important}
+ #ts-ui #ts-drawer.trinasoft-drawer{top:8px!important;left:12px!important;bottom:calc(var(--han-h,34px) + 8px)!important;max-height:none!important;width:380px!important;margin:0!important}
+ #ts-ui .ts-body{flex:1 1 auto!important;min-height:0!important}
+ #ts-ui #ai-chat{max-height:38vh!important;flex-shrink:0}
+ #ts-ui .hud-bottom{left:auto!important;right:12px!important;bottom:8px!important;top:auto!important;transform:none!important;width:min(420px,32vw)!important;max-height:30vh!important;overflow:auto!important}
+}
+</style>
 </body>
 </html>
