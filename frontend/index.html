@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-4yKF/GdYFgf7ah5+y/lZ8vzgbpWQflA3obeZwybogQ0=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-8w+G7gE7gLlENvzxUNg3s89Fi4n3znOKUU4wSlb0ZDE=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-py4mIr8UK2i/cuk7cWaMcRM2RJpawcE//99Znsz3JNU=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-8w+G7gE7gLlENvzxUNg3s89Fi4n3znOKUU4wSlb0ZDE=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -4406,7 +4406,7 @@ function zone(z) {
 }
 for (const p of ['z', 'd-z']) { q(p + '-han').onclick = () => zone('han'); q(p + '-xinh').onclick = () => zone('xinh'); }
 q('z-ts').onclick = () => zone('ts');
-['btn-over-top', 'd-over', 'st-over'].forEach((i) => q(i).addEventListener('click', () => { window.__zone = ''; if (soundEngine.zoneGain) soundEngine.zoneGain.gain.value = 1; document.body.classList.remove('zts'); applyView(); panel.classList.remove('on'); document.body.classList.remove('zx', 'zg'); }));
+['btn-over-top', 'd-over', 'st-over'].forEach((i) => q(i).addEventListener('click', () => { window.__zone = ''; if (soundEngine.zoneGain) soundEngine.zoneGain.gain.value = 1; document.body.classList.remove('zts'); applyView(); panel.classList.remove('on'); document.body.classList.remove('zx', 'zg', 'vopen'); if (window.__setVillaOpen) window.__setVillaOpen(false); if (window.__setFamOpen) window.__setFamOpen(false); }));
 CAM_PRESETS.overview = { pos: [-30, 85, 115], target: [-28, 0, 0] };
 controls.maxDistance = 190; scene.fog.near = 170; scene.fog.far = 420; camera.far = 600; camera.updateProjectionMatrix();
 dirLight.shadow.camera.right = 48; dirLight.shadow.camera.updateProjectionMatrix();
@@ -4433,6 +4433,15 @@ goOverview(true); setTimeout(() => goOverview(true), 200);
 body.zg .node-label.gia{opacity:1!important;pointer-events:auto!important}.node-label.xl.gia{padding:3px 6px!important;min-width:0}.gfx{display:inline-block;font-size:17px;line-height:1.2}.gfx0{animation:gf0 2.4s ease-in-out infinite}.gfx1{animation:gf1 2s ease-in-out infinite;transform-origin:50% 10%}.gfx2{animation:gf2 1.4s ease-in-out infinite}.gfx3{animation:gf3 1.8s ease-in-out infinite}
 @keyframes gf0{50%{transform:rotateY(180deg)}}@keyframes gf1{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}@keyframes gf2{50%{transform:translateY(-7px)}}@keyframes gf3{50%{transform:scale(1.3)}}
 #panel-gia b{display:block;margin:2px 0;font-size:15px}#panel-gia button.gx{float:right;margin:0}
+#villa-bar{display:none;position:fixed;z-index:32;left:8px;right:70px;bottom:calc(var(--han-h,34px) + 10px);padding:5px 7px;border-radius:16px;background:rgba(15,31,26,0.94);backdrop-filter:blur(8px);border:1.5px solid #d4a017;box-shadow:0 8px 24px rgba(0,0,0,0.45);white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#villa-bar::-webkit-scrollbar{display:none}
+body.vopen.zg #villa-bar,body.f3open.zg #villa-bar{display:flex;gap:4px;align-items:center;justify-content:flex-start}
+#villa-bar button{flex:0 0 auto;padding:6px 9px;border-radius:12px;border:1px solid rgba(212,160,23,0.55);background:#14532d;color:#fefce8;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s}
+#villa-bar button:hover{background:#166534;transform:translateY(-1px)}
+#villa-bar button.vact{background:#b45309;border-color:#fde047}
+#villa-bar button.vcls{background:#7f1d1d;border-color:#fca5a5}
+#villa-bar button.vsw{background:#1e3a5f;border-color:#7dd3fc}
+body.vopen.zg #panel-gia,body.f3open.zg #panel-gia{bottom:calc(var(--han-h,34px) + 62px);max-height:32vh}
 #gia-zoom{display:none;position:fixed;right:8px;top:42%;z-index:30;flex-direction:column;gap:8px}
 #gia-zoom button{width:46px;height:46px;border-radius:14px;border:1.5px solid #fde68a;background:#047857;color:#fff;font-size:22px;touch-action:manipulation}
 body.zg #gia-zoom{display:flex}body.zg.gopen #gia-zoom,body.ui-hidden #gia-zoom{display:none}
@@ -4471,10 +4480,15 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
     [0, 1, 2].forEach((k) => { const f = box(1.3 - k * 0.25, 0.1, 0.25, 0xf97316, x - d * (0.6 + k * 0.15), 3.2 + k * 0.35, 78); f.rotation.z = -d * (0.4 + k * 0.25); });
   });
   const n0 = G.children.length;
-  // nhà chính
-  box(11, 3.4, 9, 0xfaf3e0, 10, 1.7, 45); box(9, 2.6, 7, 0xfaf3e0, 10, 4.7, 45);
-  box(12, 0.3, 10, 0x9a3412, 10, 3.5, 45);
-  [-3.5, 0, 3.5].forEach((d) => { box(1.6, 1.5, 0.1, 0x7dd3fc, 10 + d, 1.9, 49.55); box(1.4, 1.2, 0.1, 0x7dd3fc, 10 + d * 0.8, 4.8, 48.55); cyl(0.2, 3.4, 0xffffff, 10 + d * 1.4, 1.7, 50.2); });
+  // nhà chính (kiến trúc mở được: cửa đôi bản lề + mặt tiền ẩn mượt + nội thất sang trọng 2 tầng & cầu thang liên thông sân thượng)
+  box(11, 3.4, 9, 0xfaf3e0, 10, 1.7, 45).userData.villaShell = true;
+  box(9, 2.6, 7, 0xfaf3e0, 10, 4.7, 45).userData.villaShell = true;
+  box(12, 0.3, 10, 0x9a3412, 10, 3.5, 45).userData.villaShell = true;
+  [-3.5, 0, 3.5].forEach((d) => {
+    const w1 = box(1.6, 1.5, 0.1, 0x7dd3fc, 10 + d, 1.9, 49.55); w1.userData.villaFront = true;
+    const w2 = box(1.4, 1.2, 0.1, 0x7dd3fc, 10 + d * 0.8, 4.8, 48.55); w2.userData.villaFront = true;
+    if (d !== 0) cyl(0.2, 3.4, 0xffffff, 10 + d * 1.4, 1.7, 50.2); // chừa lối cửa chính rộng thoáng, bỏ cột chắn giữa cửa
+  });
   const home = new THREE.Group(); home.position.set(10, 0, 45);
   G.children.slice(n0).forEach((m) => { m.position.x -= 10; m.position.z -= 45; home.add(m); }); home.scale.setScalar(1.25); G.add(home);
   // lối đi, hồ cá, cầu, chòi nghỉ
@@ -4560,9 +4574,9 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
   });
   const steam = [0, 1, 2].map(() => ball(0.08, 0xffffff, 27, 1.7, 68));
   moves.push((t) => steam.forEach((m, i) => { const k = (t / 1600 + i / 3) % 1; m.position.y = 1.6 + k * 1.1; m.scale.setScalar(1 - k); }));
-  // chủ nhà đón khách, bảo vệ cổng
+  // chủ nhà đón khách, bảo vệ cổng (chủ nhà có thể đi vào phòng làm việc và mở sổ tài sản)
   const host = person(0xbe123c, 10, 53, 0, true);
-  moves.push((t) => { host.rightArm.rotation.z = 2.4 + Math.sin(t / 250) * 0.3; });
+  window.__villaHost = host;
   person(0x1e293b, 14.5, 76, 0, false);
   // tiểu cảnh: đài phun nước trước nhà và thác núi đá
   cyl(2.4, 0.4, 0xa8a29e, 10, 0.25, 62); cyl(2.1, 0.45, 0x38bdf8, 10, 0.26, 62);
@@ -4614,8 +4628,24 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
     moves.push((t) => { const a = (1 - Math.cos(t / 350)) * 1.3; av.leftArm.rotation.z = -a; av.rightArm.rotation.z = a; av.leftLeg.rotation.z = -a * 0.15; av.rightLeg.rotation.z = a * 0.15; });
   });
 
-  // ---- tầng cà phê trên nóc nhà chính ----
-  box(12, 0.25, 9.4, 0xa16207, 10, 7.6, 45);
+  // ---- tầng cà phê trên nóc nhà chính (chừa ô giếng trời cầu thang góc phải sau) ----
+  // Toàn bộ mặt sàn gốc: x=[4..16], z=[40.3..49.7]. Ô cầu thang mở: x=[12.7..15.1], z=[41.6..45.2]
+  box(8.7, 0.25, 9.4, 0xa16207, 8.35, 7.6, 45);    // mảng trái & giữa
+  box(0.9, 0.25, 9.4, 0xa16207, 15.55, 7.6, 45);   // dải biên phải
+  box(2.4, 0.25, 1.3, 0xa16207, 13.9, 7.6, 40.95); // dải sau ô thang
+  box(2.4, 0.25, 4.5, 0xa16207, 13.9, 7.6, 47.45); // dải trước ô thang
+  // lan can kính & tay vịn vàng bảo vệ quanh ô cầu thang sân thượng
+  {
+    const gRailMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.15, side: THREE.DoubleSide });
+    const gBarMat = new THREE.MeshStandardMaterial({ color: 0xd4a017, roughness: 0.32, metalness: 0.6 });
+    const addSRail = (w, d, x, z) => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.72, d), gRailMat); p.position.set(x, 8.08, z); G.add(p);
+      const t = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.07, d + 0.04), gBarMat); t.position.set(x, 8.46, z); G.add(t);
+    };
+    addSRail(0.06, 3.6, 12.7, 43.4); // cạnh trái
+    addSRail(0.06, 3.6, 15.1, 43.4); // cạnh phải
+    addSRail(2.46, 0.06, 13.9, 45.2); // cạnh trước (giữ mở phía sau z=41.6 để bước ra quầy bar)
+  }
   box(12, 0.12, 0.12, 0xfbbf24, 10, 8.5, 49.6); [4.1, 15.9].forEach((x) => box(0.12, 0.12, 9.2, 0xfbbf24, x, 8.5, 45));
   for (let x = 4.1; x <= 16; x += 1.48) box(0.1, 0.8, 0.1, 0x7c2d12, x, 8.1, 49.6);
   [4.3, 15.7].forEach((x) => [40.6, 49.4].forEach((z) => box(0.18, 3.2, 0.18, 0x7c2d12, x, 9.3, z)));
@@ -4799,28 +4829,49 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
     homeBox(12.25, 0.14, 10.25, goldTrimMat, 0, 3.68, 0);
     homeBox(9.9, 0.28, 7.9, trimMat, 0, 6.02, 0);
     homeBox(10.1, 0.1, 8.1, goldTrimMat, 0, 6.18, 0);
-    // ban công & lan can mặt trước tầng 2
-    homeBox(8.6, 0.12, 1.35, mat(0xe7dcc3), 0, 3.66, 4.15);
-    homeBox(8.6, 0.08, 0.08, goldTrimMat, 0, 4.42, 4.78);
-    for (let x = -4.2; x <= 4.21; x += 1.05) homeBox(0.08, 0.72, 0.08, trimMat, x, 4.05, 4.78);
+    // ban công & lan can mặt trước tầng 2 (ẩn mượt khi mở biệt thự để nhìn thẳng vào nội thất)
+    const tagFront = (o) => { o.userData.villaFront = true; return o; };
+    tagFront(homeBox(8.6, 0.12, 1.35, mat(0xe7dcc3), 0, 3.66, 4.15));
+    tagFront(homeBox(8.6, 0.08, 0.08, goldTrimMat, 0, 4.42, 4.78));
+    for (let x = -4.2; x <= 4.21; x += 1.05) tagFront(homeBox(0.08, 0.72, 0.08, trimMat, x, 4.05, 4.78));
     // bồn hoa cửa sổ tầng 1 & tầng 2
     [-3.5, 0, 3.5].forEach((d) => {
       if (d !== 0) {
-        homeBox(1.8, 0.26, 0.42, woodDarkMat, d, 1.05, 4.72);
+        tagFront(homeBox(1.8, 0.26, 0.42, woodDarkMat, d, 1.05, 4.72));
         [-0.55, 0, 0.55].forEach((dx, k) => {
           const fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), k === 1 ? lotusPinkMat : leafBrightMat);
-          fl.position.set(d + dx, 1.28, 4.72); home.add(fl);
+          fl.position.set(d + dx, 1.28, 4.72); tagFront(fl); home.add(fl);
         });
       }
-      homeBox(1.55, 0.22, 0.36, woodDarkMat, d * 0.8, 4.12, 3.68);
+      tagFront(homeBox(1.55, 0.22, 0.36, woodDarkMat, d * 0.8, 4.12, 3.68));
       [-0.45, 0, 0.45].forEach((dx, k) => {
         const fl = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), k === 1 ? lotusCoreMat : lotusPinkMat);
-        fl.position.set(d * 0.8 + dx, 4.3, 3.68); home.add(fl);
+        fl.position.set(d * 0.8 + dx, 4.3, 3.68); tagFront(fl); home.add(fl);
       });
     });
-    // cửa chính gỗ + tay nắm vàng + bậc tam cấp + thảm đỏ đón khách
-    homeBox(1.85, 2.35, 0.14, woodDarkMat, 0, 1.18, 4.54);
-    homeBox(0.12, 0.35, 0.06, goldTrimMat, 0.38, 1.25, 4.63);
+    // khung cửa chính gỗ gụ + viền vàng + ô kính vòm trên + cửa đôi mở bản lề
+    const doorFrame = new THREE.Group(); home.add(doorFrame);
+    const dfBox = (w, h, d, m, x, y, z) => { const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); ms.position.set(x, y, z); ms.castShadow = true; doorFrame.add(ms); return ms; };
+    dfBox(0.16, 2.55, 0.22, goldTrimMat, -1.0, 1.28, 4.55);
+    dfBox(0.16, 2.55, 0.22, goldTrimMat, 1.0, 1.28, 4.55);
+    dfBox(2.2, 0.18, 0.24, goldTrimMat, 0, 2.58, 4.55);
+    dfBox(1.9, 0.32, 0.08, new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.72, toneMapped: false }), 0, 2.38, 4.54);
+    const mkLeaf = (side) => {
+      const piv = new THREE.Group();
+      piv.position.set(side * 0.92, 0.02, 4.54);
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.91, 2.26, 0.11), woodDarkMat);
+      leaf.position.set(-side * 0.455, 1.13, 0); leaf.castShadow = true; piv.add(leaf);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.62, 0.13), goldTrimMat);
+      trim.position.set(-side * 0.455, 1.13, 0); piv.add(trim);
+      const inset = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.54, 0.14), mat(0x4a2c17, { roughness: 0.72 }));
+      inset.position.set(-side * 0.455, 1.13, 0); piv.add(inset);
+      const knob = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.08), goldTrimMat);
+      knob.position.set(-side * 0.8, 1.14, 0.09); piv.add(knob);
+      home.add(piv);
+      return piv;
+    };
+    window.__villaDoorL = mkLeaf(-1);
+    window.__villaDoorR = mkLeaf(1);
     homeBox(3.4, 0.18, 0.9, mat(0xd6d3d1), 0, 0.09, 5.15);
     homeBox(2.9, 0.16, 0.55, mat(0xe7e5e4), 0, 0.26, 4.98);
     homeBox(1.8, 0.04, 1.1, mat(0xb91c1c, { roughness: 0.9 }), 0, 0.04, 5.45);
@@ -4830,6 +4881,944 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
       pot.position.set(dx, 0.28, 5.2); home.add(pot);
       const bush = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), leafDeepMat);
       bush.position.set(dx, 0.82, 5.2); bush.scale.y = 1.1; home.add(bush);
+    });
+  }
+
+  // 1b) 🏛️ Nội thất Hoàng Gia Biệt Thự Như Phụng (2 tầng + cầu thang liên thông lên sân thượng cà phê)
+  {
+    const mkMarbleTex = () => {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f8f5ee'; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = 'rgba(212,160,23,0.18)'; ctx.lineWidth = 2;
+      for (let i = 0; i <= 256; i += 64) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(180,165,140,0.35)'; ctx.lineWidth = 1.4;
+      for (let k = 0; k < 14; k++) {
+        ctx.beginPath(); let x = (k * 47) % 256, y = (k * 29) % 256; ctx.moveTo(x, y);
+        for (let s = 0; s < 5; s++) { x += 18 + (s % 2) * 14; y += (s % 3 === 0 ? -12 : 16); ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2); return tex;
+    };
+    const mkWoodTex = () => {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#8b5e3c'; ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 16) {
+        ctx.fillStyle = y % 32 ? 'rgba(65,38,18,0.18)' : 'rgba(255,220,175,0.08)';
+        ctx.fillRect(0, y, 256, 15);
+        ctx.fillStyle = 'rgba(40,22,10,0.28)'; ctx.fillRect(0, y + 15, 256, 1);
+      }
+      const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2); return tex;
+    };
+
+    const interior = new THREE.Group();
+    interior.visible = false;
+    home.add(interior);
+    window.__villaInterior = interior;
+
+    const marbleFloorMat = new THREE.MeshStandardMaterial({ map: mkMarbleTex(), roughness: 0.18, metalness: 0.12 });
+    const oakFloorMat = new THREE.MeshStandardMaterial({ map: mkWoodTex(), roughness: 0.36, metalness: 0.05 });
+    const wallCreamMat = mat(0xf6efe2, { roughness: 0.72 });
+    const wallPanelMat = mat(0xede3cf, { roughness: 0.68 });
+    const velvetCreamMat = mat(0xf5f0e6, { roughness: 0.88 });
+    const velvetEmeraldMat = mat(0x0f5132, { roughness: 0.82 });
+    const velvetRubyMat = mat(0x7f1d1d, { roughness: 0.82 });
+    const walnutMat = mat(0x4a2c17, { roughness: 0.45, metalness: 0.08 });
+    const pianoMat = mat(0x111827, { roughness: 0.15, metalness: 0.45 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.32, roughness: 0.1, metalness: 0.15, side: THREE.DoubleSide });
+    const warmGlowMat = new THREE.MeshBasicMaterial({ color: 0xffe8a3, toneMapped: false });
+
+    const ibox = (w, h, d, m, x, y, z, parent = interior) => {
+      const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      ms.position.set(x, y, z); ms.receiveShadow = true; parent.add(ms); return ms;
+    };
+    const icyl = (rTop, rBot, h, m, x, y, z, seg = 14, parent = interior) => {
+      const ms = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), m);
+      ms.position.set(x, y, z); parent.add(ms); return ms;
+    };
+
+    // --- Khung sàn & tường hậu/hông cố định (Tầng 1) ---
+    ibox(10.8, 0.1, 8.8, marbleFloorMat, 0, 0.08, 0);
+    // Thảm hoàng gia xanh ngọc lục bảo viền vàng
+    ibox(5.1, 0.03, 4.1, goldTrimMat, -2.1, 0.145, 0.35);
+    ibox(4.75, 0.035, 3.75, velvetEmeraldMat, -2.1, 0.15, 0.35);
+    // Tường sau & hai tường hông T1 kèm phào chỉ vàng tân cổ điển
+    ibox(10.8, 3.35, 0.16, wallCreamMat, 0, 1.72, -4.38);
+    ibox(0.16, 3.35, 8.8, wallCreamMat, -5.36, 1.72, 0);
+    ibox(0.16, 3.35, 8.8, wallCreamMat, 5.36, 1.72, 0);
+    [-3.6, -1.2, 1.2, 3.6].forEach((px) => {
+      ibox(1.8, 2.2, 0.04, wallPanelMat, px, 1.7, -4.27);
+      ibox(1.86, 0.06, 0.06, goldTrimMat, px, 2.82, -4.26);
+      ibox(1.86, 0.06, 0.06, goldTrimMat, px, 0.58, -4.26);
+    });
+    // Chân tường gỗ gụ
+    ibox(10.7, 0.22, 0.08, walnutMat, 0, 0.22, -4.26);
+    ibox(0.08, 0.22, 8.7, walnutMat, -5.26, 0.22, 0);
+    ibox(0.08, 0.22, 8.7, walnutMat, 5.26, 0.22, 0);
+
+    // --- Tầng 1: Phòng khách Hoàng Gia (bên trái) ---
+    // Sofa chữ L nhung kem + gối vàng & xanh ngọc
+    ibox(3.4, 0.38, 0.95, velvetCreamMat, -2.7, 0.38, -1.25);
+    ibox(3.4, 0.72, 0.22, velvetCreamMat, -2.7, 0.68, -1.65);
+    ibox(0.95, 0.38, 2.3, velvetCreamMat, -3.95, 0.38, -0.1);
+    ibox(0.22, 0.72, 2.3, velvetCreamMat, -4.35, 0.68, -0.1);
+    ibox(0.2, 0.55, 0.95, walnutMat, -1.05, 0.48, -1.25);
+    ibox(0.95, 0.55, 0.2, walnutMat, -3.95, 0.48, 1.05);
+    [-3.4, -2.55, -1.7].forEach((px, i) => ibox(0.42, 0.38, 0.16, i % 2 ? goldTrimMat : velvetEmeraldMat, px, 0.72, -1.32).rotation.x = -0.2);
+    // Bàn trà cẩm thạch chân mạ vàng + bộ bình trà vàng
+    ibox(1.85, 0.08, 1.05, marbleFloorMat, -2.25, 0.52, 0.35);
+    [[-3.05, -0.08], [-1.45, -0.08], [-3.05, 0.78], [-1.45, 0.78]].forEach(([lx, lz]) => icyl(0.04, 0.04, 0.44, goldTrimMat, lx, 0.3, lz, 8));
+    icyl(0.11, 0.14, 0.26, goldTrimMat, -2.25, 0.68, 0.35, 10);
+    icyl(0.07, 0.07, 0.08, mat(0xffffff), -1.85, 0.6, 0.28, 8);
+    icyl(0.07, 0.07, 0.08, mat(0xffffff), -1.85, 0.6, 0.46, 8);
+    // Ghế bành điểm nhấn
+    ibox(0.85, 0.36, 0.8, velvetEmeraldMat, -0.45, 0.36, 0.95);
+    ibox(0.85, 0.65, 0.18, velvetEmeraldMat, -0.45, 0.68, 1.28);
+    // Đèn cây đứng mạ vàng
+    icyl(0.22, 0.24, 0.05, goldTrimMat, -4.65, 0.15, -1.9, 12);
+    icyl(0.03, 0.03, 1.75, goldTrimMat, -4.65, 1.02, -1.9, 8);
+    icyl(0.22, 0.32, 0.34, warmGlowMat, -4.65, 1.85, -1.9, 12);
+
+    // Lò sưởi đá cẩm thạch + bức tranh khung vàng trên tường hậu trái
+    ibox(2.05, 1.32, 0.34, marbleFloorMat, -2.4, 0.8, -4.12);
+    ibox(1.2, 0.72, 0.28, mat(0x1f2937), -2.4, 0.58, -4.08);
+    ibox(0.95, 0.14, 0.12, new THREE.MeshBasicMaterial({ color: 0xf97316, toneMapped: false }), -2.4, 0.34, -4.05);
+    ibox(1.78, 1.15, 0.08, goldTrimMat, -2.4, 2.25, -4.22);
+    ibox(1.58, 0.96, 0.09, mat(0x1e3a5f, { roughness: 0.4 }), -2.4, 2.25, -4.21);
+    ibox(0.65, 0.55, 0.1, goldTrimMat, -2.4, 2.25, -4.205).rotation.z = 0.78;
+    // Bàn console + lọ hoa phong lan vàng giữa sảnh
+    ibox(1.9, 0.82, 0.55, walnutMat, 0.3, 0.54, -3.95);
+    ibox(2.0, 0.07, 0.62, marbleFloorMat, 0.3, 0.96, -3.95);
+    icyl(0.12, 0.18, 0.38, goldTrimMat, 0.3, 1.18, -3.95, 10);
+    [[-0.1, 1.48], [0, 1.56], [0.1, 1.48]].forEach(([dx, dy]) => {
+      const sp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), lotusPinkMat);
+      sp.position.set(0.3 + dx, dy, -3.95); interior.add(sp);
+    });
+
+    // --- Tầng 1: Bàn làm việc Giám Đốc & Sổ Tài Sản mở của cô chủ (chính diện dưới đèn chùm) ---
+    const hDesk = new THREE.Group(); hDesk.position.set(0.68, 0.13, -1.1); interior.add(hDesk);
+    ibox(1.65, 0.08, 0.78, marbleFloorMat, 0, 0.76, 0, hDesk);
+    ibox(1.58, 0.1, 0.72, walnutMat, 0, 0.68, 0, hDesk);
+    ibox(0.36, 0.68, 0.66, walnutMat, -0.58, 0.34, 0, hDesk);
+    ibox(0.36, 0.68, 0.66, walnutMat, 0.58, 0.34, 0, hDesk);
+    ibox(0.18, 0.04, 0.05, goldTrimMat, -0.58, 0.52, 0.34, hDesk);
+    ibox(0.18, 0.04, 0.05, goldTrimMat, 0.58, 0.52, 0.34, hDesk);
+    // Ghế nhung xanh ngọc lục bảo viền vàng phía sau bàn (quay mặt về cửa chính +z)
+    ibox(0.62, 0.1, 0.56, velvetEmeraldMat, 0, 0.44, -0.62, hDesk);
+    ibox(0.62, 0.66, 0.1, velvetEmeraldMat, 0, 0.78, -0.86, hDesk);
+    ibox(0.66, 0.06, 0.12, goldTrimMat, 0, 1.12, -0.86, hDesk);
+    icyl(0.035, 0.045, 0.42, goldTrimMat, 0, 0.21, -0.62, 8, hDesk);
+    // Đèn bàn ngân hàng mạ vàng ấm
+    icyl(0.1, 0.13, 0.04, goldTrimMat, -0.58, 0.82, -0.18, 10, hDesk);
+    icyl(0.02, 0.02, 0.34, goldTrimMat, -0.58, 0.99, -0.18, 8, hDesk);
+    ibox(0.26, 0.1, 0.14, new THREE.MeshBasicMaterial({ color: 0xffe484, toneMapped: false }), -0.52, 1.16, -0.12, hDesk).rotation.z = -0.22;
+    // Sổ Tài Sản bìa da vàng (mở hai trang kem khi cô chủ ngồi vào bàn làm việc)
+    const ledger = new THREE.Group(); ledger.position.set(0.05, 0.815, 0.06); hDesk.add(ledger);
+    const lSpine = ibox(0.05, 0.025, 0.36, goldTrimMat, 0, 0, 0, ledger);
+    const mkPage = (side) => {
+      const piv = new THREE.Group(); piv.position.set(side * 0.02, 0.01, 0);
+      const cover = ibox(0.26, 0.018, 0.36, mat(0x7f1d1d, { roughness: 0.55 }), side * 0.13, 0, 0, piv);
+      const page = ibox(0.23, 0.012, 0.32, mat(0xfef9c3, { roughness: 0.85 }), side * 0.12, 0.014, 0, piv);
+      // vài dòng chữ sổ tài sản giả lập tinh tế
+      [-0.08, -0.02, 0.04, 0.1].forEach((lz) => ibox(0.16, 0.005, 0.018, mat(0x78716c), side * 0.12, 0.021, lz, piv));
+      ledger.add(piv);
+      return piv;
+    };
+    window.__ledgerL = mkPage(-1);
+    window.__ledgerR = mkPage(1);
+    window.__ledgerGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0, toneMapped: false });
+    const lBeam = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.38), window.__ledgerGlow);
+    lBeam.rotation.x = -Math.PI / 2; lBeam.position.set(0.05, 0.84, 0.06); hDesk.add(lBeam);
+
+    // --- Tầng 1: Góc Đại Dương Cầm (Grand Piano) phía trước bên phải ---
+    const piano = new THREE.Group(); piano.position.set(2.95, 0.13, 2.15); piano.rotation.y = -0.35; interior.add(piano);
+    ibox(1.65, 0.22, 1.25, pianoMat, 0, 0.88, 0, piano);
+    ibox(1.6, 0.05, 1.18, pianoMat, -0.05, 1.22, -0.22, piano).rotation.z = 0.38;
+    ibox(1.45, 0.06, 0.26, mat(0xfefce8), 0, 0.86, 0.62, piano); // phím đàn trắng ngà
+    [[-0.68, 0.45], [0.68, 0.45], [-0.55, -0.45], [0.55, -0.45]].forEach(([lx, lz]) => icyl(0.05, 0.04, 0.8, goldTrimMat, lx, 0.4, lz, 8, piano));
+    ibox(0.75, 0.1, 0.38, velvetRubyMat, 0, 0.48, 1.12, piano);
+    [[-0.3, 0.98], [0.3, 0.98], [-0.3, 1.26], [0.3, 1.26]].forEach(([lx, lz]) => icyl(0.025, 0.025, 0.46, pianoMat, lx, 0.23, lz, 6, piano));
+
+    // --- Đèn chùm pha lê 3 tầng giữa đại sảnh ---
+    const chand = new THREE.Group(); chand.position.set(0, 3.3, 0.45); interior.add(chand);
+    icyl(0.03, 0.03, 0.65, goldTrimMat, 0, -0.32, 0, 8, chand);
+    [0.92, 0.64, 0.36].forEach((r, idx) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.04, 8, 28), goldTrimMat);
+      ring.rotation.x = Math.PI / 2; ring.position.y = -0.68 - idx * 0.26; chand.add(ring);
+      const cnt = 12 - idx * 3;
+      for (let i = 0; i < cnt; i++) {
+        const a = (i / cnt) * Math.PI * 2;
+        const drop = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), warmGlowMat);
+        drop.position.set(Math.cos(a) * r, -0.78 - idx * 0.26, Math.sin(a) * r);
+        chand.add(drop);
+      }
+    });
+    const villaLight1 = new THREE.PointLight(0xffe1a8, 0, 22);
+    villaLight1.position.set(0, 2.35, 0.5); interior.add(villaLight1);
+    const villaLight2 = new THREE.PointLight(0xffdca0, 0, 18);
+    villaLight2.position.set(-1.6, 5.2, 0.2); interior.add(villaLight2);
+    window.__villaLights = [villaLight1, villaLight2];
+
+    // --- Tầng 2: Sàn gỗ xương cá có chừa giếng thang T1->T2 hài hòa ---
+    // Khu sàn T2: x=[-4.5..4.5], z=[-3.5..3.5], y=3.65. Chừa ô thang bên phải sau: x=[2.0..4.2], z=[-3.45..0.5]
+    ibox(6.5, 0.14, 7.0, oakFloorMat, -1.25, 3.62, 0);    // mảng chính trái & giữa
+    ibox(2.5, 0.14, 3.0, oakFloorMat, 3.25, 3.62, 2.0);   // mảng phải phía trước
+    // Tường sau & hai tường hông T2
+    ibox(9.0, 2.52, 0.16, wallCreamMat, 0, 4.9, -3.45);
+    ibox(0.16, 2.52, 7.0, wallCreamMat, -4.45, 4.9, 0);
+    ibox(0.16, 2.52, 7.0, wallCreamMat, 4.45, 4.9, 0);
+    ibox(8.8, 0.18, 0.08, walnutMat, 0, 3.76, -3.35);
+
+    // --- Cầu thang Hoàng Gia L-Shape: Tầng 1 (y=0.12) -> Chiếu nghỉ -> Tầng 2 (y=3.62) ---
+    const addStep = (w, d, x, y, z, parent = interior) => {
+      ibox(w, 0.1, d, marbleFloorMat, x, y, z, parent);
+      ibox(w + 0.02, 0.03, 0.04, goldTrimMat, x, y + 0.04, z + d / 2 - 0.01, parent);
+      ibox(w - 0.06, 0.22, d - 0.08, walnutMat, x, y - 0.12, z, parent);
+    };
+    // Vế 1: leo từ z=+1.05 về z=-2.15 theo x=3.15 (8 bậc)
+    for (let i = 0; i < 8; i++) {
+      const sy = 0.24 + i * 0.23, sz = 0.95 - i * 0.42;
+      addStep(1.55, 0.42, 3.15, sy, sz);
+      // trụ lan can vàng vế trái
+      icyl(0.025, 0.025, 0.85, goldTrimMat, 2.43, sy + 0.45, sz, 6);
+    }
+    // Tay vịn gỗ & đồng vế 1
+    const rail1 = ibox(0.07, 0.07, 3.7, walnutMat, 2.43, 1.98, -0.52); rail1.rotation.x = 0.5;
+    const rail1g = ibox(0.08, 0.025, 3.7, goldTrimMat, 2.43, 2.02, -0.52); rail1g.rotation.x = 0.5;
+    // Chiếu nghỉ sang trọng góc phải sau
+    ibox(1.9, 0.14, 1.75, marbleFloorMat, 3.15, 2.04, -3.15);
+    ibox(1.96, 0.06, 1.81, goldTrimMat, 3.15, 2.0, -3.15);
+    icyl(0.24, 0.18, 0.42, goldTrimMat, 3.78, 2.32, -3.65, 10);
+    const lPlant = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), leafBrightMat);
+    lPlant.position.set(3.78, 2.75, -3.65); lPlant.scale.y = 1.25; interior.add(lPlant);
+    // Vế 2: rẽ trái từ chiếu nghỉ x=2.05 lên sàn T2 x=-0.15 (7 bậc)
+    for (let i = 0; i < 7; i++) {
+      const sy = 2.26 + i * 0.22, sx = 2.02 - i * 0.34;
+      ibox(0.36, 0.1, 1.48, marbleFloorMat, sx, sy, -3.12);
+      ibox(0.32, 0.22, 1.42, walnutMat, sx, sy - 0.12, -3.12);
+      icyl(0.025, 0.025, 0.85, goldTrimMat, sx, sy + 0.45, -2.42, 6);
+    }
+    const rail2 = ibox(2.55, 0.07, 0.07, walnutMat, 1.0, 3.45, -2.42); rail2.rotation.z = -0.58;
+    // Lan can kính & tay vịn vàng quanh giếng thang trên sàn T2
+    ibox(0.05, 0.72, 3.9, glassMat, 2.0, 4.05, -1.45);
+    ibox(0.08, 0.06, 3.94, goldTrimMat, 2.0, 4.44, -1.45);
+
+    // --- Tầng 2: Phòng Ngủ Master Suite & Thư Phòng ---
+    // Thảm kem mềm dưới giường
+    ibox(3.9, 0.03, 3.3, velvetCreamMat, -2.05, 3.705, -0.35);
+    // Giường King: đầu giường bọc nhung đỏ rượu vang + nệm trắng + chăn xanh ngọc
+    ibox(2.45, 1.22, 0.18, velvetRubyMat, -2.1, 4.32, -2.95);
+    ibox(2.55, 0.08, 0.22, goldTrimMat, -2.1, 4.95, -2.95);
+    ibox(2.35, 0.38, 2.55, walnutMat, -2.1, 3.9, -1.55);
+    ibox(2.2, 0.26, 2.4, mat(0xffffff, { roughness: 0.85 }), -2.1, 4.2, -1.55);
+    ibox(2.22, 0.28, 0.85, velvetEmeraldMat, -2.1, 4.22, -0.78);
+    [-2.58, -1.62].forEach((px) => ibox(0.75, 0.18, 0.42, mat(0xfefce8), px, 4.38, -2.48));
+    // Táp đầu giường & đèn ngủ vàng ấm hai bên
+    [-3.65, -0.55].forEach((nx) => {
+      ibox(0.55, 0.55, 0.5, walnutMat, nx, 3.98, -2.62);
+      ibox(0.58, 0.05, 0.54, marbleFloorMat, nx, 4.27, -2.62);
+      icyl(0.06, 0.1, 0.24, goldTrimMat, nx, 4.41, -2.62, 10);
+      icyl(0.14, 0.2, 0.22, warmGlowMat, nx, 4.62, -2.62, 12);
+    });
+    // Tủ áo gỗ óc chó viền vàng sát tường trái
+    ibox(0.55, 2.15, 2.2, walnutMat, -4.1, 4.78, 1.35);
+    ibox(0.05, 2.1, 2.15, goldTrimMat, -3.81, 4.78, 1.35);
+    // Bàn đọc sách / ghế lounge cạnh ban công trước
+    ibox(0.88, 0.36, 0.82, velvetEmeraldMat, -0.65, 3.88, 1.85);
+    ibox(0.88, 0.65, 0.16, velvetEmeraldMat, -0.65, 4.22, 2.18);
+    icyl(0.36, 0.36, 0.06, marbleFloorMat, 0.42, 4.22, 1.85, 14);
+    icyl(0.03, 0.03, 0.52, goldTrimMat, 0.42, 3.95, 1.85, 8);
+    // Tranh tường Master Suite
+    ibox(1.6, 0.95, 0.06, goldTrimMat, -2.1, 5.48, -3.34);
+    ibox(1.44, 0.8, 0.07, mat(0x2d4a3e), -2.1, 5.48, -3.33);
+
+    // --- Cầu thang liên thông: Tầng 2 (y=3.68) -> Sân Thượng Cà Phê (y=6.18, world y=7.73) ---
+    // Nằm gọn ở hành lang phải T2: x=3.12 (world x=13.9), z=+0.7 -> -2.7 (world z=45.9 -> 41.6)
+    for (let i = 0; i < 10; i++) {
+      const sy = 3.86 + i * 0.235, sz = 0.72 - i * 0.35;
+      addStep(1.42, 0.36, 3.12, sy, sz);
+      icyl(0.022, 0.022, 0.82, goldTrimMat, 2.46, sy + 0.44, sz, 6);
+      icyl(0.022, 0.022, 0.82, goldTrimMat, 3.78, sy + 0.44, sz, 6);
+    }
+    const rUpL = ibox(0.06, 0.06, 4.1, walnutMat, 2.46, 5.38, -0.82); rUpL.rotation.x = 0.58;
+    const rUpR = ibox(0.06, 0.06, 4.1, walnutMat, 3.78, 5.38, -0.82); rUpR.rotation.x = 0.58;
+    // Bậc cuối chạm phẳng sàn cà phê sân thượng
+    ibox(1.5, 0.1, 0.55, marbleFloorMat, 3.12, 6.18, -2.72);
+  }
+
+  // 1c) 🏢 Tòa nhà thứ hai trong khu Biệt Thự: BIỆT THỰ 3 THẾ HỆ HIỆN ĐẠI (3 tầng + sân thượng + thang máy kính toàn cảnh)
+  // Tầng 1: Người lớn tuổi (Ông Bà) | Tầng 2: Trung niên (Bố Mẹ) | Tầng 3: Trẻ (Con Cháu) | Sân thượng: Sky Garden, BBQ & Hồ bơi vô cực mini
+  {
+    const fam = new THREE.Group();
+    fam.position.set(28.5, 0, 48.0); // Bãi cỏ rộng thoáng giữa Biệt Thự Như Phụng & sân tennis
+    G.add(fam);
+    window.__famVilla = fam;
+
+    const fBox = (w, h, d, m, x, y, z, p = fam) => {
+      const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      ms.position.set(x, y, z); ms.castShadow = ms.receiveShadow = true; p.add(ms); return ms;
+    };
+    const fCyl = (rt, rb, h, m, x, y, z, seg = 12, p = fam) => {
+      const ms = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+      ms.position.set(x, y, z); p.add(ms); return ms;
+    };
+
+    // Bảng vật liệu kiến trúc đương đại cao cấp (offline, nhẹ WebGL di động)
+    const fWhite = mat(0xfbfaf6, { roughness: 0.48, metalness: 0.04 });
+    const fStone = mat(0xe6e1d8, { roughness: 0.62 });
+    const fWoodMat = mat(0x9a643c, { roughness: 0.5 });
+    const fDarkWood = mat(0x4a2c17, { roughness: 0.46 });
+    const fTeak = mat(0xb07543, { roughness: 0.52 });
+    const fBirch = mat(0xe8cfb4, { roughness: 0.52 });
+    const fCream = mat(0xf6f1e7, { roughness: 0.68 });
+    const fCharcoal = mat(0x1f2937, { roughness: 0.42, metalness: 0.45 });
+    const fSlate = mat(0x334155, { roughness: 0.45, metalness: 0.35 });
+    const fNavy = mat(0x1e3a5f, { roughness: 0.72 });
+    const fSage = mat(0x6b8f71, { roughness: 0.76 });
+    const fMint = mat(0x88f2e0, { roughness: 0.58 });
+    const fCoral = mat(0xfda4af, { roughness: 0.62 });
+    const fGold = mat(0xd8b04c, { roughness: 0.26, metalness: 0.68 });
+    const fMarble = mat(0xf3f0ea, { roughness: 0.2, metalness: 0.08 });
+    const fTile = mat(0xe7e5e4, { roughness: 0.3 });
+    const fGlass = new THREE.MeshStandardMaterial({ color: 0xbce3f8, transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.25, side: THREE.DoubleSide });
+    const fPoolMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.38, transparent: true, opacity: 0.82, roughness: 0.08, metalness: 0.2 });
+    const fGlow = new THREE.MeshBasicMaterial({ color: 0xffe8a3, toneMapped: false });
+    const fLedWarm = new THREE.MeshBasicMaterial({ color: 0xffd98a, toneMapped: false });
+    const fCyanGlow = new THREE.MeshBasicMaterial({ color: 0x67e8f9, toneMapped: false });
+    const fLeafDeep = mat(0x2f855a, { roughness: 0.82 });
+
+    // Texture bảng hiệu mái kiến trúc hiện đại (offline CanvasTexture)
+    const makeVillaSignTex = () => {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+      const g = c.getContext('2d');
+      g.fillStyle = '#1d332a'; g.fillRect(0, 0, 512, 96);
+      g.strokeStyle = '#d8b04c'; g.lineWidth = 5; g.strokeRect(4, 4, 504, 88);
+      g.strokeStyle = '#f5d98e'; g.lineWidth = 1.5; g.strokeRect(10, 10, 492, 76);
+      g.fillStyle = '#ffe8a3'; g.font = 'bold 34px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('BIỆT THỰ 3 THẾ HỆ', 256, 48);
+      const tx = new THREE.CanvasTexture(c); tx.needsUpdate = true; return tx;
+    };
+
+    // --- Vỏ mặt tiền kính hiện đại đóng/mở mượt ---
+    const fFront = new THREE.Group(); fam.add(fFront);
+    window.__famFront = fFront;
+    const fFrontMats = [];
+    const mkFront = (w, h, d, col, x, y, z, op = 1, met = 0.08, rough = 0.45) => {
+      const m = new THREE.MeshStandardMaterial({ color: col, roughness: rough, metalness: met, transparent: true, opacity: op });
+      fFrontMats.push({ m, op });
+      const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      ms.position.set(x, y, z); fFront.add(ms); return ms;
+    };
+    const mkFrontGlow = (w, h, d, col, x, y, z, op = 0.95) => {
+      const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, toneMapped: false });
+      fFrontMats.push({ m, op });
+      const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      ms.position.set(x, y, z); fFront.add(ms); return ms;
+    };
+
+    // Mảng tường nhấn bên trái & phải tạo hình khối bất đối xứng sang trọng
+    mkFront(1.7, 3.05, 0.2, 0xfaf7f2, -4.95, 1.72, 4.05, 0.96);
+    mkFront(1.5, 3.05, 0.2, 0xf5efe6, -5.05, 4.92, 4.05, 0.96);
+    mkFront(1.7, 3.05, 0.2, 0xeff6ff, -4.95, 8.12, 4.05, 0.96);
+    // Vách kính toàn cảnh (Curtain Wall) tràn viền cho cả 3 tầng
+    [1.72, 4.92, 8.12].forEach((fy, fl) => {
+      mkFront(9.2, 2.85, 0.06, fl === 2 ? 0xbae6fd : 0x93c5fd, 0.25, fy, 4.08, 0.34, 0.28, 0.08);
+      // Khung đố nhôm vàng champagne thanh mảnh
+      [-4.1, -1.65, 1.1, 3.55, 4.95].forEach((mx) => mkFront(0.08, 2.95, 0.12, 0xd8b04c, mx, fy, 4.1, 0.95, 0.65, 0.25));
+      // Dải LED hắt sáng cửa kính mặt tiền
+      mkFrontGlow(9.2, 0.045, 0.06, 0xffe599, 0.25, fy + 1.44, 4.14, 0.9);
+    });
+    // Cửa chính pivot đôi kính + gỗ óc chó khung vàng sang trọng
+    mkFront(1.9, 2.45, 0.12, 0x4a2c17, -0.25, 1.4, 4.12, 0.94, 0.15, 0.4);
+    mkFront(0.76, 2.18, 0.14, 0xdbeafe, -0.68, 1.4, 4.14, 0.55, 0.3, 0.08);
+    mkFront(0.76, 2.18, 0.14, 0xdbeafe, 0.18, 1.4, 4.14, 0.55, 0.3, 0.08);
+    mkFront(0.06, 0.72, 0.06, 0xd8b04c, -0.34, 1.35, 4.24, 1, 0.75, 0.2);
+    mkFront(0.06, 0.72, 0.06, 0xd8b04c, -0.16, 1.35, 4.24, 1, 0.75, 0.2);
+    // Mái sảnh đón (Canopy) đua rộng hiện đại + đèn âm trần ấm
+    mkFront(3.8, 0.18, 1.85, 0x263140, -0.25, 3.2, 4.95, 0.98, 0.35, 0.4);
+    mkFront(3.86, 0.06, 1.9, 0xd8b04c, -0.25, 3.1, 4.95, 1, 0.7, 0.25);
+    [-1.25, -0.25, 0.75].forEach((dx) => mkFrontGlow(0.28, 0.04, 0.28, 0xffe8a3, dx, 3.09, 5.15, 1));
+    // Hệ lam gỗ dọc kiến trúc bên hông mặt tiền
+    [-5.55, -5.25, -4.95, -4.65].forEach((lx) => mkFront(0.09, 9.65, 0.24, 0x9a643c, lx, 4.95, 4.28, 0.98));
+    // Lan can kính ban công mặt tiền T2 & T3 + bồn cây rủ xanh mát
+    [3.35, 6.55].forEach((by, i) => {
+      mkFront(11.6, 0.78, 0.05, 0xdbeafe, 0, by + 0.48, 4.66, 0.42, 0.25, 0.08);
+      mkFront(11.72, 0.06, 0.08, 0xd8b04c, 0, by + 0.89, 4.66, 1, 0.72, 0.25);
+      // Bồn hoa rủ nhẹ trên ban công
+      [-3.7, -1.0, 1.7].forEach((px) => {
+        mkFront(1.75, 0.28, 0.38, 0x8a5a36, px, by + 0.22, 4.42, 0.98);
+        mkFront(0.55, 0.36, 0.34, i === 0 ? 0x22c55e : 0x34d399, px - 0.45, by + 0.48, 4.46, 0.96);
+        mkFront(0.52, 0.42, 0.34, i === 0 ? 0xf472b6 : 0xfde047, px, by + 0.5, 4.46, 0.96);
+        mkFront(0.55, 0.34, 0.34, 0x2f855a, px + 0.45, by + 0.46, 4.46, 0.96);
+      });
+    });
+    window.__famFrontMats = fFrontMats;
+
+    // --- Nền móng đá cao cấp, hồ nước tiểu cảnh & ram dốc không bậc cấp cho người lớn tuổi ---
+    fBox(12.6, 0.2, 9.2, fStone, 0, 0.1, 0.15);
+    fBox(12.8, 0.06, 9.4, fGold, 0, 0.03, 0.15);
+    // Ram dốc êm ái vào cửa chính
+    const ramp = fBox(2.2, 0.14, 2.25, fMarble, -0.25, 0.1, 5.2); ramp.rotation.x = 0.07;
+    [-1.3, 0.8].forEach((rx) => fBox(0.06, 0.72, 2.15, fGold, rx, 0.46, 5.2));
+    // Đôi hồ nước tiểu cảnh & bụi cây xanh hai bên sảnh đón resort
+    [-3.6, 2.95].forEach((px) => {
+      fBox(3.1, 0.26, 1.35, fWhite, px, 0.13, 5.1);
+      fBox(2.85, 0.08, 1.1, fPoolMat, px, 0.25, 5.1);
+      fCyl(0.24, 0.18, 0.34, fCharcoal, px + (px < 0 ? -1.05 : 1.05), 0.35, 5.1, 10);
+      const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 8), fLeafDeep);
+      shrub.position.set(px + (px < 0 ? -1.05 : 1.05), 0.72, 5.1); fam.add(shrub);
+    });
+
+    // --- Khung sàn giật cấp hiện đại, trần gỗ teak & LED hắt viền liên tục ---
+    // Tường sau & hai vách hông suốt 3 tầng kèm đèn tường (sconces) hiện đại
+    fBox(11.6, 9.65, 0.2, fCream, 0, 4.95, -4.05);
+    fBox(0.2, 9.65, 8.2, fWhite, -5.75, 4.95, 0);
+    fBox(0.2, 9.65, 8.2, fWhite, 5.75, 4.95, 0);
+    // Hệ trụ cột góc vuông & phào chỉ biệt thự (mặt tiền & hậu) tạo dáng vẻ bề thế, sang trọng
+    [[-5.78, 4.08], [5.78, 4.08], [-5.78, -4.08], [5.78, -4.08]].forEach(([px, pz]) => {
+      fBox(0.56, 9.7, 0.56, fWhite, px, 4.95, pz);
+      fBox(0.68, 0.34, 0.68, fGold, px, 0.34, pz);  // chân cột dát vàng
+      fBox(0.68, 0.28, 0.68, fGold, px, 9.68, pz);  // đầu cột cổ điển
+      fBox(0.64, 0.14, 0.64, fGold, px, 3.35, pz);  // chỉ phân tầng T1-T2
+      fBox(0.64, 0.14, 0.64, fGold, px, 6.55, pz);  // chỉ phân tầng T2-T3
+    });
+    // Đôi trụ cột sảnh đón biệt thự nâng mái portico trước ram dốc
+    [-1.65, 1.15].forEach((px) => {
+      fBox(0.32, 3.0, 0.32, fWhite, px, 1.68, 5.45);
+      fBox(0.42, 0.2, 0.42, fGold, px, 0.3, 5.45);
+      fBox(0.42, 0.18, 0.42, fGold, px, 3.04, 5.45);
+    });
+    // Hệ phào gỗ ốp nhẹ 2 hông biệt thự
+    [-2.0, -1.0, 0, 1.0, 2.0].forEach((lz) => {
+      fBox(0.12, 9.3, 0.12, fTeak, -5.9, 4.95, lz);
+      if (lz > -0.6) fBox(0.12, 9.3, 0.12, fTeak, 5.9, 4.95, lz);
+    });
+    // Đèn vách hắt sáng ấm 2 bên hông
+    [2.3, 5.5, 8.7].forEach((wy) => {
+      [-3.1, 3.1].forEach((wz) => {
+        fBox(0.12, 0.36, 0.14, fCharcoal, -5.88, wy, wz);
+        fBox(0.08, 0.14, 0.1, fLedWarm, -5.91, wy + 0.2, wz);
+        fBox(0.08, 0.14, 0.1, fLedWarm, -5.91, wy - 0.2, wz);
+      });
+    });
+
+    // 4 mặt sàn (chừa ô giếng thang máy + cầu thang bên phải sau: x=[2.9..5.6], z=[-3.9..-0.5])
+    [0.18, 3.35, 6.55, 9.75].forEach((sy, fl) => {
+      if (fl === 0) {
+        fBox(11.6, 0.16, 8.2, fMarble, 0, sy, 0);
+      } else {
+        const fmat = fl === 1 ? fDarkWood : fl === 2 ? fBirch : mat(0x9a6b3e, { roughness: 0.72 });
+        fBox(8.6, 0.18, 8.2, fmat, -1.45, sy, 0);    // mảng trái & giữa
+        fBox(3.0, 0.18, 4.5, fmat, 4.25, sy, 1.85);  // mảng phải phía trước
+        // Sàn ban công đua hiện đại màu trắng tinh + trần dưới ốp gỗ teak + viền LED vàng ấm
+        fBox(12.2, 0.14, 0.78, fWhite, 0, sy - 0.01, 4.35);
+        fBox(12.16, 0.05, 0.74, fTeak, 0, sy - 0.09, 4.35);
+        fBox(12.26, 0.055, 0.07, fLedWarm, 0, sy - 0.04, 4.74);
+        fBox(12.24, 0.06, 0.1, fGold, 0, sy + 0.06, 4.73);
+        // Viền LED chạy dọc hai bên hông sàn
+        fBox(0.07, 0.05, 8.6, fLedWarm, -5.94, sy - 0.03, 0.25);
+        fBox(0.07, 0.05, 8.6, fLedWarm, 5.94, sy - 0.03, 0.25);
+      }
+    });
+
+    // Bảng hiệu kiến trúc phát sáng trên mặt mái sân thượng
+    const signMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.68, 0.16),
+      [fCharcoal, fCharcoal, fCharcoal, fCharcoal, new THREE.MeshBasicMaterial({ map: makeVillaSignTex(), toneMapped: false }), fCharcoal]
+    );
+    signMesh.position.set(-2.1, 11.15, 4.48);
+    fam.add(signMesh);
+
+    // --- LÕI GIAO THÔNG ĐỨNG NỔI BẬT: THANG MÁY KÍNH TOÀN CẢNH + ĐỐI TRỌNG + ĐÈN BÁO TẦNG ---
+    const liftShaft = new THREE.Group(); liftShaft.position.set(4.95, 0.2, -2.55); fam.add(liftShaft);
+    // 4 cột khung titan-vàng champagne mạnh mẽ cao vượt mái tạo điểm nhấn kiến trúc
+    [[-0.78, -0.78], [0.78, -0.78], [-0.78, 0.78], [0.78, 0.78]].forEach(([cx, cz]) => {
+      fBox(0.11, 11.6, 0.11, fCharcoal, cx, 5.8, cz, liftShaft);
+      fBox(0.04, 11.6, 0.04, fGold, cx * 0.9, 5.8, cz * 1.06, liftShaft);
+    });
+    // Đỉnh giếng thang máy mái chóp biệt thự đồng bộ viền vàng + LED halo
+    fBox(1.76, 0.22, 1.76, fCharcoal, 0, 11.65, 0, liftShaft);
+    fBox(1.84, 0.06, 1.84, fGold, 0, 11.76, 0, liftShaft);
+    fBox(1.74, 0.05, 1.74, fLedWarm, 0, 11.51, 0, liftShaft);
+    const liftRoof = new THREE.Mesh(new THREE.ConeGeometry(1.38, 0.68, 4), mat(0x283548, { roughness: 0.42, metalness: 0.25 }));
+    liftRoof.position.set(0, 12.12, 0); liftRoof.rotation.y = Math.PI / 4; liftShaft.add(liftRoof);
+    fCyl(0.05, 0.08, 0.22, fGold, 0, 12.52, 0, 8, liftShaft);
+    // 3 mặt kính panoramic trong suốt
+    fBox(1.52, 11.4, 0.04, fGlass, 0, 5.75, 0.76, liftShaft);
+    fBox(0.04, 11.4, 1.52, fGlass, -0.76, 5.75, 0, liftShaft);
+    fBox(0.04, 11.4, 1.52, fGlass, 0.76, 5.75, 0, liftShaft);
+    // Ray dẫn hướng thép đôi & cáp kéo dọc giếng thang
+    [-0.58, 0.58].forEach((rx) => fBox(0.045, 11.4, 0.045, fGold, rx, 5.75, -0.68, liftShaft));
+    const liftCable = fBox(0.025, 11.2, 0.025, mat(0xcbd5e1, { metalness: 0.85, roughness: 0.2 }), 0, 5.9, -0.68, liftShaft);
+    // Khối đối trọng trượt ngược chiều cabin
+    const liftCounter = fBox(0.46, 0.72, 0.14, fSlate, 0, 8.6, -0.66, liftShaft);
+    // Vòng/dải đèn báo tầng tại 4 điểm dừng (T1, T2, T3, Sân thượng)
+    const floorIndicators = [0.22, 3.38, 6.58, 9.78].map((ly) => {
+      const m = new THREE.MeshBasicMaterial({ color: 0x334155, toneMapped: false });
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.08, 0.08), m);
+      bar.position.set(0, ly + 2.02, 0.78); liftShaft.add(bar);
+      return m;
+    });
+    // Cabin thang máy sang trọng: sàn đá marble, khung vàng, trần LED halo, tay vịn & vách kính
+    const liftCab = new THREE.Group(); liftCab.position.set(0, 1.15, 0); liftShaft.add(liftCab);
+    fBox(1.34, 0.12, 1.34, fMarble, 0, -0.96, 0, liftCab);
+    fBox(1.38, 0.06, 1.38, fGold, 0, -0.92, 0, liftCab);
+    fBox(1.34, 0.12, 1.34, fCharcoal, 0, 0.96, 0, liftCab);
+    fBox(1.16, 0.05, 1.16, fGlow, 0, 0.9, 0, liftCab);
+    // Đèn chỉ báo tầng mini màu cyan trên cửa cabin
+    fBox(0.42, 0.07, 0.06, fCyanGlow, 0, 0.96, 0.69, liftCab);
+    // Tay vịn inox vàng bên trong & 4 trụ góc cabin
+    fBox(1.05, 0.04, 0.05, fGold, 0, -0.1, -0.56, liftCab);
+    [[-0.63, -0.63], [0.63, -0.63], [-0.63, 0.63], [0.63, 0.63]].forEach(([cx, cz]) => fBox(0.05, 1.9, 0.05, fGold, cx, 0, cz, liftCab));
+    fBox(1.26, 1.84, 0.04, fGlass, 0, 0, 0.64, liftCab);
+    fBox(0.04, 1.84, 1.26, fGlass, -0.64, 0, 0, liftCab);
+    fBox(0.04, 1.84, 1.26, fGlass, 0.64, 0, 0, liftCab);
+    fBox(1.26, 1.84, 0.04, mat(0x2d3748, { roughness: 0.3, metalness: 0.4 }), 0, 0, -0.64, liftCab);
+    window.__famLiftCab = liftCab;
+
+    // Cầu thang bộ liên thông T1->T2->T3->Sân thượng (ngay cạnh thang máy x=3.55)
+    for (let fl = 0; fl < 3; fl++) {
+      const y0 = 0.28 + fl * 3.2;
+      for (let s = 0; s < 8; s++) {
+        const sy = y0 + s * 0.39, sz = 0.3 - s * 0.44;
+        fBox(1.18, 0.1, 0.44, fl === 2 ? fBirch : fWoodMat, 3.55, sy, sz);
+        fCyl(0.02, 0.02, 0.72, fGold, 2.99, sy + 0.38, sz, 6);
+      }
+      const rail = fBox(0.06, 0.06, 3.9, fDarkWood, 2.99, y0 + 1.9, -1.2); rail.rotation.x = 0.72;
+    }
+
+    // ==================== TẦNG 1: NGƯỜI LỚN TUỔI (ÔNG BÀ) ====================
+    fBox(0.12, 3.0, 5.2, fCream, -1.65, 1.75, -1.4);
+    fBox(2.2, 3.0, 0.12, fTile, 1.7, 1.75, -1.8);
+    // Đèn chùm thả ấm trên bàn ăn T1
+    fCyl(0.02, 0.02, 0.65, fGold, 1.65, 2.85, 1.25, 6);
+    fCyl(0.32, 0.42, 0.12, fGlow, 1.65, 2.52, 1.25, 12);
+    // Phòng ngủ Ông Bà (Trái: giường thấp dễ lên xuống, đèn ngủ ấm, tay vịn an toàn, tủ thấp)
+    fBox(2.1, 0.28, 2.35, fWoodMat, -3.75, 0.4, -1.7);
+    fBox(1.98, 0.22, 2.2, mat(0xfefce8), -3.75, 0.64, -1.7);
+    fBox(2.0, 0.24, 0.9, fSage, -3.75, 0.66, -1.0);
+    fBox(2.1, 0.75, 0.14, fWoodMat, -3.75, 0.75, -2.9);
+    [-4.15, -3.35].forEach((px) => fBox(0.65, 0.14, 0.36, mat(0xffffff), px, 0.8, -2.5));
+    fBox(0.55, 0.48, 0.5, fWoodMat, -2.35, 0.5, -2.55);
+    fCyl(0.12, 0.18, 0.22, fGlow, -2.35, 0.86, -2.55, 10);
+    fBox(0.5, 1.35, 1.85, fWoodMat, -5.25, 0.95, 1.25);
+    fBox(3.5, 0.05, 0.06, fGold, -3.75, 0.95, -3.9);
+    // Phòng khách uống trà Ông Bà (Giữa: sofa gỗ đệm kem + bàn trà + TV + thảm dệt)
+    fBox(2.7, 0.03, 1.9, mat(0xe6dcc8), -0.1, 0.27, 0.85);
+    fBox(2.4, 0.36, 0.82, fWoodMat, -0.1, 0.44, 0.15);
+    fBox(2.3, 0.16, 0.72, mat(0xfef3c7), -0.1, 0.68, 0.15);
+    fBox(2.4, 0.6, 0.14, fWoodMat, -0.1, 0.78, -0.2);
+    fBox(1.4, 0.08, 0.75, fWoodMat, -0.1, 0.52, 1.35);
+    fCyl(0.1, 0.12, 0.18, mat(0x9a3412), -0.1, 0.64, 1.35, 8);
+    fBox(1.5, 0.82, 0.08, fCharcoal, -0.1, 1.45, -3.9);
+    // Phòng ăn & Bếp gia đình T1
+    fCyl(0.78, 0.78, 0.08, fMarble, 1.65, 0.78, 1.25, 14);
+    fCyl(0.1, 0.16, 0.62, fGold, 1.65, 0.45, 1.25, 8);
+    [[0.75, 1.25], [2.55, 1.25], [1.65, 0.35], [1.65, 2.15]].forEach(([cx, cz]) => fBox(0.38, 0.42, 0.38, fSage, cx, 0.44, cz));
+    fBox(2.0, 0.82, 0.65, fCream, 1.5, 0.62, -3.55);
+    fBox(0.68, 1.75, 0.68, mat(0xe2e8f0), 2.85, 1.1, -3.55);
+    fBox(1.1, 1.65, 0.06, fGlass, 0.95, 1.1, -2.5);
+    fBox(0.75, 0.05, 0.05, fGold, 1.75, 1.1, -2.0);
+
+    // ==================== TẦNG 2: NGƯỜI TRUNG NIÊN (BỐ MẸ) ====================
+    fBox(0.12, 3.0, 4.8, fCream, -1.65, 4.92, -1.6);
+    fCyl(0.45, 0.45, 0.08, fGlow, 1.45, 6.22, 1.2, 14); // đèn trần vòng hiện đại T2
+    // Phòng ngủ Master (Trái)
+    fBox(2.25, 0.35, 2.4, fSlate, -3.7, 3.62, -1.65);
+    fBox(2.12, 0.24, 2.28, mat(0xffffff), -3.7, 3.88, -1.65);
+    fBox(2.15, 0.26, 0.82, fNavy, -3.7, 3.9, -0.92);
+    fBox(2.3, 1.05, 0.16, fNavy, -3.7, 4.18, -2.88);
+    fBox(0.55, 2.0, 1.85, fDarkWood, -5.25, 4.45, 1.35);
+    [-4.9, -2.5].forEach((nx) => { fBox(0.45, 0.45, 0.45, fDarkWood, nx, 3.68, -2.55); fCyl(0.1, 0.15, 0.2, fGlow, nx, 4.02, -2.55, 10); });
+    // Phòng làm việc / Thư phòng (Giữa)
+    fBox(1.75, 0.08, 0.78, fDarkWood, -0.15, 4.15, -2.25);
+    fBox(0.1, 0.72, 0.7, fDarkWood, -0.95, 3.8, -2.25);
+    fBox(0.1, 0.72, 0.7, fDarkWood, 0.65, 3.8, -2.25);
+    fBox(0.42, 0.26, 0.04, mat(0x0f172a), -0.15, 4.35, -2.35);
+    fBox(0.5, 0.46, 0.5, fSlate, -0.15, 3.72, -1.45);
+    fBox(1.9, 1.95, 0.35, fDarkWood, -0.15, 4.45, -3.78);
+    [-0.7, -0.25, 0.2, 0.6].forEach((kx, i) => fBox(0.28, 0.32, 0.24, [fNavy, fGold, fSage, mat(0x9a3412)][i], kx, 4.65, -3.72));
+    // Phòng sinh hoạt chung T2
+    fBox(2.0, 0.36, 0.85, mat(0x64748b), 1.45, 3.64, 1.15);
+    fBox(2.0, 0.65, 0.16, mat(0x64748b), 1.45, 3.92, 0.78);
+    fBox(1.1, 0.08, 0.62, fGold, 1.45, 3.72, 2.15);
+
+    // ==================== TẦNG 3: NGƯỜI TRẺ (CON CHÁU) ====================
+    fBox(0.12, 3.0, 4.6, mat(0xf0fdfa), -1.65, 8.12, -1.65);
+    // Đèn ray trần hiện đại & dải LED neon nhẹ phòng trẻ
+    fBox(2.2, 0.07, 0.07, fCyanGlow, 1.45, 9.48, 1.1);
+    fBox(1.85, 0.32, 2.25, fBirch, -3.85, 6.8, -1.65);
+    fBox(1.75, 0.22, 2.15, mat(0xffffff), -3.85, 7.04, -1.65);
+    fBox(1.78, 0.24, 0.88, fCoral, -3.85, 7.06, -0.95);
+    fBox(1.95, 0.08, 0.08, fCyanGlow, -3.85, 7.9, -3.88);
+    fBox(1.4, 0.42, 0.38, fMint, -3.85, 6.85, 1.65);
+    // Góc học tập & Gaming/Studio (2 màn hình phát sáng)
+    fBox(1.9, 0.08, 0.78, fBirch, -0.1, 7.36, -2.35);
+    fBox(0.68, 0.42, 0.05, fCyanGlow, -0.45, 7.68, -2.5);
+    fBox(0.68, 0.42, 0.05, fCyanGlow, 0.28, 7.68, -2.5);
+    fBox(0.5, 0.46, 0.5, fCoral, -0.1, 6.9, -1.45);
+    // Phòng Chill / Giải trí & Cây xanh
+    fBox(1.8, 0.38, 0.9, fMint, 1.45, 6.84, 1.2);
+    fCyl(0.26, 0.2, 0.42, fGold, 2.45, 6.85, 2.35, 10);
+    const mon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), leafBrightMat);
+    mon.position.set(2.45, 7.35, 2.35); fam.add(mon);
+
+    // ==================== SÂN THƯỢNG: SKY GARDEN, BBQ & HỒ BƠI VÔ CỰC MINI ====================
+    // Lan can kính cường lực không khung + tay vịn vàng champagne
+    [[0, 4.02, 11.6, 0.06], [0, -4.02, 11.6, 0.06], [-5.72, 0, 0.06, 8.1], [5.72, 0, 0.06, 8.1]].forEach(([rx, rz, rw, rd]) => {
+      fBox(rw, 0.88, rd, fGlass, rx, 10.26, rz);
+      fBox(rw + 0.06, 0.07, rd + 0.06, fGold, rx, 10.71, rz);
+    });
+    // Hồ bơi vô cực mini góc phải sân thượng với viền đá marble & mặt nước xanh ngọc phát sáng
+    fBox(3.4, 0.42, 2.15, fWhite, 3.65, 10.03, 2.55);
+    fBox(3.05, 0.14, 1.8, fPoolMat, 3.65, 10.24, 2.55);
+    fBox(3.46, 0.05, 0.05, fCyanGlow, 3.65, 10.28, 3.64);
+    // Bếp BBQ ngoài trời + bàn tiệc gỗ dài gia đình
+    fBox(2.8, 0.95, 0.82, mat(0x57534e), -3.5, 10.3, -2.95);
+    fBox(0.9, 0.14, 0.52, fCharcoal, -3.5, 10.82, -2.95);
+    fBox(3.4, 0.1, 1.25, fTeak, -2.1, 10.52, 0.55);
+    [-1.4, 1.4].forEach((bx) => fBox(0.14, 0.68, 1.0, fCharcoal, -2.1 + bx, 10.18, 0.55));
+    [-0.95, 0.95].forEach((bz) => fBox(3.2, 0.08, 0.36, fTeak, -2.1, 10.18, 0.55 + bz));
+    // Mái chóp Nhật/Thái giật cấp kiểu Biệt Thự che khu tiệc BBQ & góc trà sân thượng (vẫn mở thoáng mặt trước)
+    const fRoofMat = mat(0x283548, { roughness: 0.42, metalness: 0.25 });
+    [[-3.85, -3.55], [1.95, -3.55], [-3.85, 1.65], [1.95, 1.65]].forEach(([px, pz]) => {
+      fBox(0.24, 2.85, 0.24, fWhite, px, 11.25, pz);
+      fBox(0.32, 0.16, 0.32, fGold, px, 9.95, pz);
+      fBox(0.32, 0.16, 0.32, fGold, px, 12.62, pz);
+    });
+    // Khung dầm diềm mái biệt thự viền vàng champagne
+    fBox(6.6, 0.2, 5.95, fCharcoal, -0.95, 12.75, -0.95);
+    fBox(6.72, 0.08, 6.08, fGold, -0.95, 12.68, -0.95);
+    // Mái ngói Nhật giật cấp 2 tầng thanh thoát
+    const roofBase = new THREE.Mesh(new THREE.ConeGeometry(5.1, 1.55, 4), fRoofMat);
+    roofBase.position.set(-0.95, 13.6, -0.95); roofBase.rotation.y = Math.PI / 4; roofBase.scale.set(1.06, 1, 0.94); fam.add(roofBase);
+    const roofCap = new THREE.Mesh(new THREE.ConeGeometry(2.55, 0.85, 4), fRoofMat);
+    roofCap.position.set(-0.95, 14.55, -0.95); roofCap.rotation.y = Math.PI / 4; roofCap.scale.set(1.06, 1, 0.94); fam.add(roofCap);
+    fCyl(0.08, 0.14, 0.36, fGold, -0.95, 15.05, -0.95, 8); // chóp đỉnh mái biệt thự
+    // Đèn vàng ấm dưới trần mái sân thượng
+    [-2.4, -0.95, 0.5].forEach((lx) => [-2.0, -0.2].forEach((lz) => fCyl(0.07, 0.07, 0.1, fLedWarm, lx, 12.58, lz, 8)));
+    // Bồn cây & hoa nhiệt đới quanh sân thượng
+    [-4.8, -1.35].forEach((gx) => {
+      fBox(2.1, 0.45, 0.78, fWhite, gx, 10.05, 3.35);
+      [-0.65, 0, 0.65].forEach((dx, k) => {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), k === 1 ? lotusPinkMat : leafBrightMat);
+        b.position.set(gx + dx, 10.48, 3.35); fam.add(b);
+      });
+    });
+
+    // ==================== HỆ THỐNG CHIẾU SÁNG ĐÊM KIẾN TRÚC BIỆT THỰ 3 THẾ HỆ ====================
+    // 3 PointLight nhẹ nhàng (tối ưu WebGL di động) + dải LED hắt mái/cột + quầng sáng ấm tự bật sáng khi vào chế độ Đêm
+    const nightGroup = new THREE.Group(); fam.add(nightGroup);
+    const nLightT1 = new THREE.PointLight(0xffd27d, 0, 14, 1.8); nLightT1.position.set(0, 2.5, 5.2); nightGroup.add(nLightT1);
+    const nLightMid = new THREE.PointLight(0xffdf9a, 0, 16, 1.7); nLightMid.position.set(0, 6.2, 2.2); nightGroup.add(nLightMid);
+    const nLightRoof = new THREE.PointLight(0xffcf70, 0, 16, 1.6); nLightRoof.position.set(-0.6, 12.2, 0.2); nightGroup.add(nLightRoof);
+
+    // Dải LED hắt sáng chân & đỉnh 4 trụ cột góc biệt thự
+    const pilLedMat = new THREE.MeshBasicMaterial({ color: 0xffe49e, transparent: true, opacity: 0.25, toneMapped: false });
+    [[-5.78, 4.08], [5.78, 4.08], [-5.78, -4.08], [5.78, -4.08]].forEach(([px, pz]) => {
+      const zOff = pz > 0 ? 0.31 : -0.31;
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 9.2, 0.04), pilLedMat);
+      strip.position.set(px, 4.95, pz + zOff); nightGroup.add(strip);
+      // Đèn rọi cột (uplight) sát mặt nền
+      const up = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.18), fLedWarm);
+      up.position.set(px, 0.24, pz + zOff * 1.15); nightGroup.add(up);
+    });
+
+    // Dải LED hắt viền mái Nhật giật cấp (tôn dáng biệt thự rực rỡ về đêm)
+    const eaveLedMat = new THREE.MeshBasicMaterial({ color: 0xffd573, transparent: true, opacity: 0.3, toneMapped: false });
+    [[6.78, 0.06, 6.14, -0.95, 12.66, -0.95], [3.8, 0.06, 3.4, -0.95, 14.08, -0.95]].forEach(([w, h, d, x, y, z]) => {
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), eaveLedMat);
+      rim.position.set(x, y, z); nightGroup.add(rim);
+    });
+    // Đèn hắt vòm mái chóp giếng thang máy kính
+    const liftHalo = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.06, 1.9), eaveLedMat);
+    liftHalo.position.set(4.95, 11.98, -2.55); nightGroup.add(liftHalo);
+
+    // Đèn rọi sảnh đón & quầng sáng hình nón nhẹ (AdditiveBlending, không tốn tài nguyên bóng đổ)
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0xffe6a3, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false
+    });
+    [[-1.25, 3.05, 5.15, 0.55, 2.5], [-0.25, 3.05, 5.15, 0.65, 2.6], [0.75, 3.05, 5.15, 0.55, 2.5]].forEach(([x, y, z, r, h]) => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10, 1, true), coneMat);
+      cone.position.set(x, y - h / 2, z); nightGroup.add(cone);
+    });
+    // Quầng sáng đèn trần sân thượng BBQ dưới mái Nhật
+    [[-2.4, -2.0], [-0.95, -0.2], [0.5, -2.0]].forEach(([x, z]) => {
+      const rc = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.4, 10, 1, true), coneMat);
+      rc.position.set(x, 11.35, z); nightGroup.add(rc);
+    });
+    // Quầng sáng ấm hắt từ cửa kính nội thất T1, T2, T3 (bật rõ về đêm cho cảm giác biệt thự ấm cúng có người ở)
+    const winGlowWarmMat = new THREE.MeshBasicMaterial({
+      color: 0xffd88a, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false
+    });
+    const winGlowCoolMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false
+    });
+    [[0.25, 1.72, 3.92, 8.9, 2.65, winGlowWarmMat], [0.25, 4.92, 3.92, 8.9, 2.65, winGlowWarmMat], [-0.6, 8.12, 3.92, 5.6, 2.65, winGlowWarmMat], [3.1, 8.12, 3.92, 3.2, 2.65, winGlowCoolMat]].forEach(([x, y, z, w, h, m]) => {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+      pane.position.set(x, y, z); nightGroup.add(pane);
+    });
+    // Quầng sáng hồ bơi vô cực sân thượng & đôi hồ tiểu cảnh mặt tiền về đêm
+    const poolAuraMat = new THREE.MeshBasicMaterial({
+      color: 0x22d3ee, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
+    });
+    const roofPoolAura = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.06, 1.9), poolAuraMat);
+    roofPoolAura.position.set(3.65, 10.33, 2.55); nightGroup.add(roofPoolAura);
+    [-3.6, 2.95].forEach((px) => {
+      const pa = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.05, 1.15), poolAuraMat);
+      pa.position.set(px, 0.31, 5.1); nightGroup.add(pa);
+    });
+    // Đèn rọi cột sảnh đón & đèn nấm dọc ram dốc xe lăn
+    [-1.45, 0.95].forEach((rx) => [4.55, 5.45, 6.2].forEach((rz) => {
+      const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.42, 8), fCharcoal);
+      bol.position.set(rx, 0.32, rz); nightGroup.add(bol);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.1, 8), fLedWarm);
+      cap.position.set(rx, 0.54, rz); nightGroup.add(cap);
+    }));
+
+    // Đèn lồng & ánh sáng mặt nước cầu Vườn Cá Koi đồng bộ chế độ Đêm
+    const lanternAuraMat = new THREE.MeshBasicMaterial({
+      color: 0xffe082, transparent: true, opacity: 0.0,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
+    });
+    const lanternHalo = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), lanternAuraMat);
+    lanternHalo.position.set(19.75, 1.92, 46.8); G.add(lanternHalo);
+    const streamGlow = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.03, 4.75), poolAuraMat);
+    streamGlow.position.set(19.75, 0.13, 46.8); G.add(streamGlow);
+
+    // ==================== CHỈ LIÊN KẾT TẦNG DƯỚI (T1): HÀNH LANG VƯỜN CÁ KOI & CỔNG VÒM TRĂNG ====================
+    // Chỉ thông tầng trệt (không thông tầng trên), thiết kế độc đáo & đồng điệu kiến trúc Biệt Thự
+    const linkZ = 46.8;
+    const bridgeGroup = new THREE.Group(); G.add(bridgeGroup);
+    const bBox = (w, h, d, m, x, y, z, p = bridgeGroup) => {
+      const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      ms.position.set(x, y, z); ms.castShadow = ms.receiveShadow = true; p.add(ms); return ms;
+    };
+
+    // 1) Suối cảnh nông & hồ cá Koi nằm dưới gầm cầu (x: 18.0 -> 21.5, z: 44.3 -> 49.3)
+    bBox(3.7, 0.08, 5.2, mat(0xebe6db, { roughness: 0.55 }), 19.75, 0.03, linkZ);
+    const streamWaterMat = new THREE.MeshStandardMaterial({ color: 0x0ea5a4, emissive: 0x0d6f6e, emissiveIntensity: 0.28, transparent: true, opacity: 0.84, roughness: 0.08, metalness: 0.2 });
+    bBox(3.32, 0.08, 4.82, streamWaterMat, 19.75, 0.08, linkZ);
+    // Thành đá viền suối & chỉ vàng thanh lịch
+    [18.02, 21.48].forEach((sx) => bBox(0.18, 0.19, 5.26, fWhite, sx, 0.1, linkZ));
+    [linkZ - 2.54, linkZ + 2.54].forEach((sz) => {
+      bBox(3.64, 0.19, 0.18, fWhite, 19.75, 0.1, sz);
+      bBox(3.7, 0.04, 0.06, fGold, 19.75, 0.21, sz);
+    });
+    // Đá cuội trang trí & lá sen + hoa sen nổi hai bên gầm cầu
+    [[18.6, -1.85], [20.9, -1.75], [18.7, 1.85], [20.75, 1.75]].forEach(([px, dz], k) => {
+      fCyl(0.28, 0.28, 0.03, fLeafDeep, px, 0.135, linkZ + dz, 10, bridgeGroup);
+      if (k % 2 === 0) {
+        const lFlower = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.12, 7), lotusPinkMat);
+        lFlower.rotation.x = Math.PI; lFlower.position.set(px + 0.05, 0.18, linkZ + dz); bridgeGroup.add(lFlower);
+      }
+    });
+    [[18.35, -1.35], [21.15, 1.45], [21.2, -2.1], [18.4, 2.2]].forEach(([rx, dz]) => {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), mat(0x9ca3af, { roughness: 0.88 }));
+      rock.scale.set(1.2, 0.65, 1); rock.position.set(rx, 0.14, linkZ + dz); bridgeGroup.add(rock);
+    });
+    // 3 chú cá Koi bơi lượn dưới mặt suối
+    const koiFish = [0xf59e0b, 0xef4444, 0xfafaf9].map((col, i) => {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), mat(col, { roughness: 0.35 }));
+      body.scale.set(1.9, 0.55, 0.72); g.add(body);
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 5), mat(col, { roughness: 0.35 }));
+      tail.rotation.z = Math.PI / 2; tail.position.x = -0.22; g.add(tail);
+      g.position.set(19.75, 0.14, linkZ + (i - 1) * 1.45);
+      bridgeGroup.add(g);
+      return { g, phase: i * 2.1, zBase: (i < 2 ? -1.65 : 1.7), dir: i === 1 ? -1 : 1 };
+    });
+
+    // 2) Phiến đá bước dạo phát sáng dẫn từ sân mỗi biệt thự vào cầu gỗ cong
+    [16.85, 17.55, 21.95, 22.65].forEach((sx) => {
+      bBox(0.54, 0.1, 1.95, fMarble, sx, 0.14, linkZ);
+      bBox(0.58, 0.03, 2.02, fLedWarm, sx, 0.08, linkZ);
+    });
+
+    // 3) Mặt cầu gỗ Teak uốn vòm nhẹ (parabolic arch) bắc qua suối Koi + dải LED dẫn lối
+    const archY = (x) => {
+      const u = (x - 19.75) / 2.35;
+      return Math.abs(u) >= 1 ? 0.16 : 0.16 + 0.34 * (1 - u * u);
+    };
+    for (let i = 0; i < 14; i++) {
+      const sx = 17.7 + i * 0.315;
+      const sy = archY(sx);
+      const slope = -0.34 * (2 * (sx - 19.75)) / (2.35 * 2.35);
+      const plank = bBox(0.3, 0.09, 1.78, i % 2 === 0 ? fTeak : fWoodMat, sx, sy, linkZ);
+      plank.rotation.z = Math.atan(slope);
+      const rim = bBox(0.31, 0.04, 0.06, fGold, sx, sy + 0.03, linkZ - 0.9);
+      rim.rotation.z = Math.atan(slope);
+      const rim2 = bBox(0.31, 0.04, 0.06, fGold, sx, sy + 0.03, linkZ + 0.9);
+      rim2.rotation.z = Math.atan(slope);
+    }
+    // Tay vịn thấp uốn cong nhẹ hai bên thành cầu (vàng champagne + trụ gỗ óc chó)
+    for (let i = 0; i <= 4; i++) {
+      const px = 17.95 + i * 0.9;
+      const py = archY(px);
+      [-0.89, 0.89].forEach((dz) => {
+        bBox(0.08, 0.56, 0.08, fDarkWood, px, py + 0.28, linkZ + dz);
+        bBox(0.11, 0.07, 0.11, fGold, px, py + 0.58, linkZ + dz);
+      });
+    }
+    for (let i = 0; i < 4; i++) {
+      const x1 = 17.95 + i * 0.9, x2 = x1 + 0.9;
+      const y1 = archY(x1) + 0.58, y2 = archY(x2) + 0.58;
+      const segLen = Math.hypot(x2 - x1, y2 - y1);
+      const segAng = Math.atan2(y2 - y1, x2 - x1);
+      [-0.89, 0.89].forEach((dz) => {
+        const rail = bBox(segLen, 0.05, 0.06, fGold, (x1 + x2) / 2, (y1 + y2) / 2, linkZ + dz);
+        rail.rotation.z = segAng;
+      });
+    }
+
+    // 4) Bộ 3 cổng Vòm Trăng (Moon-Arch) thấp & thoáng + đèn lồng treo đung đưa tinh tế
+    const bridgeLanterns = [];
+    [18.85, 19.75, 20.65].forEach((ax, idx) => {
+      const rad = idx === 1 ? 1.18 : 1.04;
+      const arch = new THREE.Mesh(
+        new THREE.TorusGeometry(rad, idx === 1 ? 0.075 : 0.055, 8, 28, Math.PI),
+        idx === 1 ? fGold : fDarkWood
+      );
+      arch.position.set(ax, archY(ax) + 0.55, linkZ);
+      arch.rotation.y = Math.PI / 2;
+      bridgeGroup.add(arch);
+      // 2 trụ chân vòm bám chắc vào thành cầu
+      [-rad, rad].forEach((dz) => {
+        bBox(0.1, 0.72, 0.1, fDarkWood, ax, archY(ax) + 0.25, linkZ + dz);
+      });
+      // Đèn lồng giọt nước vàng ấm treo giữa đỉnh vòm
+      if (idx === 1) {
+        const lPivot = new THREE.Group();
+        lPivot.position.set(ax, archY(ax) + 0.55 + rad, linkZ);
+        const cord = fCyl(0.012, 0.012, 0.24, fGold, 0, -0.12, 0, 6, lPivot);
+        const bulb = fCyl(0.1, 0.13, 0.22, fLedWarm, 0, -0.32, 0, 10, lPivot);
+        fCyl(0.12, 0.12, 0.04, fDarkWood, 0, -0.21, 0, 10, lPivot);
+        fCyl(0.1, 0.06, 0.04, fGold, 0, -0.44, 0, 8, lPivot);
+        bridgeGroup.add(lPivot);
+        bridgeLanterns.push(lPivot);
+      }
+    });
+    // Thanh nan lam gỗ mảnh liên kết 3 đỉnh vòm tạo nhịp kiến trúc Á Đông sang trọng
+    [-0.78, -0.4, 0, 0.4, 0.78].forEach((dz) => {
+      const yOff = Math.sqrt(Math.max(0.02, 1.18 * 1.18 - dz * dz));
+      bBox(2.2, 0.045, 0.06, fTeak, 19.75, 0.5 + 0.55 + yOff, linkZ + dz);
+    });
+
+    // 5) Đèn trụ đá sân vườn & bồn hoa trang trí 2 đầu cầu
+    [16.95, 22.55].forEach((fx) => {
+      [-1.18, 1.18].forEach((dz) => {
+        fCyl(0.24, 0.18, 0.3, fWhite, fx, 0.25, linkZ + dz, 8, bridgeGroup);
+        const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), dz < 0 ? lotusPinkMat : fLeafDeep);
+        shrub.position.set(fx, 0.54, linkZ + dz); bridgeGroup.add(shrub);
+      });
+    });
+
+    // ==================== CÁC AGENT / THÀNH VIÊN GIA ĐÌNH HOẠT ĐỘNG ====================
+    const grandpa = person(0x475569, 28.4, 48.15, 0, false, 0.18, true);
+    const grandma = person(0x9d174d, 26.8, 49.4, Math.PI * 0.3, true, 0.22);
+    const dad = person(0x1e3a8a, 28.35, 46.55, Math.PI, false, 3.15, true);
+    const mom = person(0x7c2d12, 29.95, 49.15, 0, true, 3.15, true);
+    const youth1 = person(0x0284c7, 28.4, 46.55, Math.PI, false, 6.32, true);
+    const youth2 = person(0xdb2777, 29.95, 49.2, -0.4, true, 6.62);
+    const chef = person(0xffffff, 25.0, 45.9, Math.PI, false, 9.82);
+    const bbqGuest = person(0x16a34a, 26.4, 48.55, -Math.PI * 0.5, true, 9.82);
+    const bbqSmoke = [0, 1, 2, 3].map(() => ball(0.11, 0xf1f5f9, 25.0, 11.2, 45.05));
+    const gardenWalker = person(0x0f766e, 19.2, 46.8, Math.PI / 2, false, 0.24);
+
+    // Hoạt ảnh thang máy kính toàn cảnh dừng mượt từng tầng + đối trọng + đèn báo tầng + các agent
+    const liftStops = [1.15, 4.32, 7.52, 10.72, 7.52, 4.32];
+    const stopFloorIdx = [0, 1, 2, 3, 2, 1];
+    const segDur = 2800; // ms mỗi chặng (di chuyển mượt + dừng ngắn mỗi tầng)
+    moves.push((t) => {
+      const cyc = (t / segDur) % liftStops.length;
+      const idx = Math.floor(cyc);
+      const next = (idx + 1) % liftStops.length;
+      const frac = cyc - idx;
+      // Dừng êm 32% thời gian ở mỗi tầng, 68% di chuyển smoothstep
+      const moveF = frac < 0.32 ? 0 : Math.min(1, (frac - 0.32) / 0.68);
+      const eased = moveF * moveF * (3 - 2 * moveF);
+      const cabY = liftStops[idx] + (liftStops[next] - liftStops[idx]) * eased;
+      liftCab.position.y = cabY;
+      // Đối trọng & cáp chuyển động đồng bộ ngược chiều cabin
+      liftCounter.position.y = 11.2 - cabY;
+      liftCable.scale.y = Math.max(0.05, (11.55 - (cabY + 0.96)) / 11.2);
+      liftCable.position.y = (11.55 + (cabY + 0.96)) / 2;
+      // Đèn báo tầng sáng vàng-cyan tại tầng hiện tại
+      const activeFl = stopFloorIdx[moveF > 0.5 ? next : idx];
+      floorIndicators.forEach((fm, fi) => fm.color.setHex(fi === activeFl ? 0x67e8f9 : 0x334155));
+
+      // Tự động tăng cường ánh sáng kiến trúc Biệt Thự 3 Thế Hệ khi chuyển sang chế độ Đêm (window.crmTheme)
+      const isNight = window.crmTheme !== false;
+      const pulse = 0.94 + Math.sin(t / 1200) * 0.06;
+      const targetL = isNight ? 1 : 0.12;
+      nLightT1.intensity = (isNight ? 3.8 : 0.25) * pulse;
+      nLightMid.intensity = (isNight ? 3.2 : 0.2) * pulse;
+      nLightRoof.intensity = (isNight ? 3.4 : 0.22) * pulse;
+      pilLedMat.opacity = isNight ? 0.92 * pulse : 0.18;
+      eaveLedMat.opacity = isNight ? 0.95 * pulse : 0.22;
+      coneMat.opacity = isNight ? 0.18 * pulse : 0.0;
+      winGlowWarmMat.opacity = isNight ? 0.16 * pulse : 0.0;
+      winGlowCoolMat.opacity = isNight ? 0.14 * pulse : 0.0;
+      poolAuraMat.opacity = isNight ? 0.28 * pulse : 0.04;
+      lanternAuraMat.opacity = isNight ? 0.26 * pulse : 0.0;
+      lanternHalo.position.x = 19.75 + Math.sin(t / 1350) * 0.03;
+
+      // Hoạt ảnh cá Koi bơi dưới suối & đèn lồng đung đưa nhẹ
+      koiFish.forEach(({ g, phase, zBase, dir }) => {
+        const kt = t / 2400 + phase;
+        const kx = 19.75 + Math.sin(kt) * 1.15 * dir;
+        const kz = linkZ + zBase + Math.cos(kt * 2) * 0.26;
+        const dx = Math.cos(kt) * 1.15 * dir;
+        const dz = -Math.sin(kt * 2) * 0.52;
+        g.position.set(kx, 0.145, kz);
+        g.rotation.y = Math.atan2(-dz, dx);
+      });
+      bridgeLanterns.forEach((lp, i) => {
+        lp.rotation.z = Math.sin(t / 1350 + i) * 0.08;
+      });
+
+      // Hoạt ảnh lối đi sân vườn T1 uốn nhẹ theo nhịp cầu gỗ vòm trăng
+      const u2 = ((t + 2200) / 5600) % 2;
+      const p2 = u2 < 1 ? u2 : 2 - u2;
+      const gwx = 16.95 + 5.6 * p2;
+      const gwy = archY(gwx) + 0.06;
+      gardenWalker.root.position.set(gwx, gwy, linkZ + 0.1);
+      gardenWalker.root.rotation.y = u2 < 1 ? Math.PI / 2 : -Math.PI / 2;
+      const w2 = Math.sin(t / 160) * 0.36;
+      gardenWalker.leftLeg.rotation.x = w2; gardenWalker.rightLeg.rotation.x = -w2;
+      gardenWalker.leftArm.rotation.x = -w2 * 0.55; gardenWalker.rightArm.rotation.x = w2 * 0.55;
+
+      // Ông nhâm nhi trà (T1), Bà tản bộ nhẹ (T1)
+      grandpa.rightArm.rotation.x = -0.65 - Math.max(0, Math.sin(t / 900)) * 0.45;
+      const gu = (t / 4800) % 2, gp = gu < 1 ? gu : 2 - gu;
+      grandma.root.position.set(26.8 + gp * 1.4, 0.22, 49.55);
+      grandma.root.rotation.y = gu < 1 ? Math.PI / 2 : -Math.PI / 2;
+      grandma.leftLeg.rotation.x = Math.sin(t / 240) * 0.22; grandma.rightLeg.rotation.x = -grandma.leftLeg.rotation.x;
+
+      // Bố gõ laptop (T2), Mẹ đọc sách thư giãn (T2)
+      dad.leftArm.rotation.x = -0.82 + Math.sin(t / 210) * 0.08;
+      dad.rightArm.rotation.x = -0.82 + Math.cos(t / 190) * 0.08;
+      mom.rightArm.rotation.x = -0.55 + Math.sin(t / 1100) * 0.08;
+
+      // Bạn trẻ 1 gaming/học (T3), Bạn trẻ 2 chill (T3)
+      youth1.leftArm.rotation.x = -0.88 + Math.sin(t / 140) * 0.1;
+      youth1.rightArm.rotation.x = -0.88 + Math.cos(t / 130) * 0.1;
+      youth2.rightArm.rotation.z = 0.25 + Math.sin(t / 500) * 0.16;
+      youth2.leftArm.rotation.z = -0.25 - Math.sin(t / 500) * 0.16;
+
+      // Sân thượng BBQ: đầu bếp trở thịt + khói bếp bay nhẹ + khách vẫy vui vẻ
+      chef.rightArm.rotation.x = -0.75 + Math.sin(t / 320) * 0.25;
+      bbqGuest.leftArm.rotation.z = -0.4 + Math.sin(t / 650) * 0.2;
+      bbqSmoke.forEach((s, i) => {
+        const sk = (t / 1700 + i / 4) % 1;
+        s.position.set(25.0 + Math.sin(sk * 4 + i) * 0.16, 11.05 + sk * 1.35, 45.05);
+        s.scale.setScalar((1 - sk) * 1.15);
+      });
     });
   }
 
@@ -4852,19 +5841,21 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
     }));
   }
 
-  // 3) Cổng vòm hoa giấy bắc ngang lối đi vào nhà chính
+  // 3) Cổng vòm hoa giấy bắc ngang lối đi vào nhà chính (vòm gần sảnh tự ẩn khi mở biệt thự để tầm nhìn thông thoáng)
+  window.__frontArchGroup = new THREE.Group(); G.add(window.__frontArchGroup);
   [[10, 56.5], [10, 72.5]].forEach(([cx, cz]) => {
+    const par = cz === 56.5 ? window.__frontArchGroup : G;
     const arch = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.16, 8, 24, Math.PI), woodDarkMat);
-    arch.position.set(cx, 2.3, cz); G.add(arch);
-    [-2.55, 2.55].forEach((dx) => box(0.22, 2.35, 0.22, 0x5c3a21, cx + dx, 1.18, cz));
+    arch.position.set(cx, 2.3, cz); par.add(arch);
+    [-2.55, 2.55].forEach((dx) => { const p = box(0.22, 2.35, 0.22, 0x5c3a21, cx + dx, 1.18, cz); if (par !== G) { G.remove(p); par.add(p); } });
     for (let i = 0; i <= 10; i++) {
       const a = (i / 10) * Math.PI;
       const fx = cx + Math.cos(a) * 2.55, fy = 2.3 + Math.sin(a) * 2.55;
       const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 7, 6), leafBrightMat);
-      leaf.position.set(fx, fy, cz + (i % 2 ? 0.14 : -0.14)); G.add(leaf);
+      leaf.position.set(fx, fy, cz + (i % 2 ? 0.14 : -0.14)); par.add(leaf);
       if (i % 2 === 0) {
         const fl = new THREE.Mesh(new THREE.SphereGeometry(0.2, 7, 6), i % 4 ? lotusPinkMat : lotusCoreMat);
-        fl.position.set(fx, fy + 0.18, cz + (i % 2 ? -0.12 : 0.16)); G.add(fl);
+        fl.position.set(fx, fy + 0.18, cz + (i % 2 ? -0.12 : 0.16)); par.add(fl);
       }
     }
   });
@@ -5362,10 +6353,170 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
   car(0x2563eb, [[-8, 42.5], [-8, 37], [10, 37], [10, 23]], 5, 9);
 
   show(cur);
+  // Thanh chọn tầng & đóng cửa Biệt Thự Như Phụng (chỉ hiện khi cô chủ mở cửa)
+  const vbar = document.createElement('div'); vbar.id = 'villa-bar'; vbar.setAttribute('role', 'toolbar'); vbar.setAttribute('aria-label', 'Khám phá nội thất Biệt Thự Như Phụng');
+  const vBtns = {};
+  const setVAct = (k) => Object.keys(vBtns).forEach((id) => vBtns[id].classList.toggle('vact', id === k));
+  const addVBtn = (id, label, cls, fn) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    if (cls) b.className = cls; b.onclick = fn; vbar.appendChild(b); vBtns[id] = b;
+  };
+  let villaOpen = false, doorAng = 0, cutMix = 0;
+  const shellMeshes = [], frontMeshes = [];
+  home.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    if (o.userData.villaShell) {
+      o.material = o.material.clone(); o.material.transparent = true; shellMeshes.push(o);
+    } else if (o.userData.villaFront) {
+      o.material = o.material.clone(); o.material.transparent = true; frontMeshes.push(o);
+    }
+  });
+  const flyVilla = (view) => {
+    if (view === 't1') { fly([10.5, 4.1, 61.5], [10.0, 2.2, 44.8]); setVAct('t1'); }
+    else if (view === 't2') { fly([11.2, 8.2, 59.5], [10.0, 5.4, 44.6]); setVAct('t2'); }
+    else if (view === 'roof') { fly([16.5, 13.8, 56.5], [11.2, 8.4, 44.4]); setVAct('roof'); }
+    else { fly([13.2, 6.2, 63.0], [10.2, 4.0, 44.8]); setVAct('all'); }
+  };
+  const setVillaOpen = (open, focusView) => {
+    villaOpen = !!open;
+    document.body.classList.toggle('vopen', villaOpen);
+    if (window.__villaInterior && villaOpen) window.__villaInterior.visible = true;
+    hl.textContent = villaOpen ? '🚪' : '👩‍💼';
+    hl.setAttribute('aria-label', villaOpen ? 'Đóng cửa Biệt Thự Như Phụng' : 'Cô chủ nhà: mở cửa biệt thự sang trọng');
+    if (villaOpen) {
+      if (window.__zone !== 'gia') zone('gia');
+      flyVilla(focusView || 'all');
+    } else {
+      document.body.classList.remove('gopen');
+      setVAct('');
+      if (window.__zone === 'gia') {
+        const d = Math.max(85, Math.min(188, 41 / (Math.tan(21 * Math.PI / 180) * (innerWidth / innerHeight))));
+        fly([19.5, d * 0.78, 58 + d * 0.62], [19.5, 0, 58]);
+      }
+    }
+  };
+  window.__setVillaOpen = setVillaOpen;
+  let famOpen = false, famCut = 0;
+  const flyFam = (v) => {
+    if (v === 'f1') { fly([28.5, 4.2, 65.5], [28.5, 2.0, 48.0]); setVAct('f1'); }
+    else if (v === 'f2') { fly([28.5, 7.6, 65.5], [28.5, 5.2, 48.0]); setVAct('f2'); }
+    else if (v === 'f3') { fly([28.5, 11.0, 65.5], [28.5, 8.4, 48.0]); setVAct('f3'); }
+    else if (v === 'fr') { fly([34.5, 16.5, 62.5], [28.5, 10.6, 48.0]); setVAct('fr'); }
+    else { fly([31.2, 9.5, 71.5], [28.5, 5.8, 48.0]); setVAct('fall'); }
+  };
+  const setFamOpen = (open, focusView) => {
+    famOpen = !!open;
+    document.body.classList.toggle('f3open', famOpen);
+    if (famOpen) {
+      if (window.__zone !== 'gia') zone('gia');
+      flyFam(focusView || 'fall');
+    } else if (!villaOpen) {
+      setVAct('');
+      if (window.__zone === 'gia') {
+        const d = Math.max(85, Math.min(188, 41 / (Math.tan(21 * Math.PI / 180) * (innerWidth / innerHeight))));
+        fly([19.5, d * 0.78, 58 + d * 0.62], [19.5, 0, 58]);
+      }
+    }
+  };
+  window.__setFamOpen = setFamOpen;
+
+  // Hoạt ảnh mở mặt tiền Biệt Thự 3 Thế Hệ
+  moves.push(() => {
+    const tF = famOpen ? 1 : 0;
+    famCut += (tF - famCut) * 0.09;
+    if (window.__famFrontMats) {
+      const vis = famCut < 0.96;
+      window.__famFront.visible = vis;
+      window.__famFrontMats.forEach(({ m, op }) => { m.opacity = op * (1 - famCut); });
+    }
+  });
+
+  // Nút gọn gàng, không bị nút con mắt bên phải che khuất trên điện thoại
+  addVBtn('all', '✨ Sảnh', '', () => { if (!villaOpen) setVillaOpen(true, 'all'); else flyVilla('all'); });
+  addVBtn('t1', '🛋️ T1', '', () => { if (!villaOpen) setVillaOpen(true, 't1'); else flyVilla('t1'); });
+  addVBtn('t2', '🛏️ T2', '', () => { if (!villaOpen) setVillaOpen(true, 't2'); else flyVilla('t2'); });
+  addVBtn('roof', '☕ Nóc', '', () => { if (!villaOpen) setVillaOpen(true, 'roof'); else flyVilla('roof'); });
+  addVBtn('ledger', '📒 Sổ', '', () => document.body.classList.toggle('gopen'));
+  addVBtn('fam', '🏢 Tòa 3T', 'vsw', () => setFamOpen(!famOpen, 'fall'));
+  addVBtn('f1', '👴 T1', '', () => setFamOpen(true, 'f1'));
+  addVBtn('f2', '👔 T2', '', () => setFamOpen(true, 'f2'));
+  addVBtn('f3', '🎧 T3', '', () => setFamOpen(true, 'f3'));
+  addVBtn('fr', '🌿 BBQ', '', () => setFamOpen(true, 'fr'));
+  addVBtn('close', '🚪 Đóng', 'vcls', () => { setVillaOpen(false); setFamOpen(false); });
+  document.body.appendChild(vbar);
+
+  // Tag nổi trên nóc Biệt Thự 3 Thế Hệ để chạm mở ngay từ toàn cảnh khu biệt thự
+  const ft = tag('🏢', new THREE.Vector3(28.5, 13.8, 48.0), () => setFamOpen(!famOpen, 'fall'));
+  ft.classList.add('gia'); ft.setAttribute('aria-label', 'Biệt Thự 3 Thế Hệ: Ông Bà, Trung niên, Trẻ & Sân thượng BBQ');
+
+  // Hoạt ảnh mượt: mở đôi cánh cửa, ẩn vòm hoa cản tầm nhìn, cô chủ bước vào phòng ngồi bàn làm việc & mở Sổ Tài Sản
+  let hostProg = 0, ledgerAutoOpened = false;
+  moves.push((t) => {
+    const tDoor = villaOpen ? 1.92 : 0;
+    const tCut = villaOpen ? 1 : 0;
+    doorAng += (tDoor - doorAng) * 0.085;
+    cutMix += (tCut - cutMix) * 0.085;
+    hostProg = villaOpen ? Math.min(1, hostProg + 0.011) : Math.max(0, hostProg - 0.014);
+    if (window.__villaDoorL) window.__villaDoorL.rotation.y = -doorAng;
+    if (window.__villaDoorR) window.__villaDoorR.rotation.y = doorAng;
+    if (window.__frontArchGroup) window.__frontArchGroup.visible = cutMix < 0.35;
+    if (window.__villaLights) {
+      const p1 = villaOpen ? 50 : (window.crmTheme ? 16 : 0);
+      const p2 = villaOpen ? 36 : 0;
+      window.__villaLights[0].intensity += (p1 - window.__villaLights[0].intensity) * 0.1;
+      window.__villaLights[1].intensity += (p2 - window.__villaLights[1].intensity) * 0.1;
+    }
+    const vis = cutMix < 0.96;
+    shellMeshes.forEach((m) => { m.material.opacity = 1 - cutMix; m.visible = vis; });
+    frontMeshes.forEach((m) => { m.material.opacity = 1 - cutMix; m.visible = vis; });
+    if (window.__villaInterior) window.__villaInterior.visible = cutMix > 0.02 || doorAng > 0.05;
+
+    // Cô chủ di chuyển từ sảnh ngoài (10, 53) -> qua cửa đôi -> ngồi bàn làm việc (10.85, 42.85) & mở sổ tài sản
+    const h = window.__villaHost;
+    if (h) {
+      const wp = Math.min(1, hostProg / 0.84); // 0..0.84 đi bộ; 0.84..1 ngồi xuống mở sổ
+      const sp = Math.max(0, (hostProg - 0.84) / 0.16);
+      const ez = wp * wp * (3 - 2 * wp);
+      const hx = 10 + (10.85 - 10) * ez;
+      const hz = 53 + (42.85 - 53) * ez;
+      const hy = 0.1 + 0.16 * ez - sp * 0.42;
+      h.root.position.set(hx, hy, hz);
+      if (hostProg < 0.02) {
+        h.root.rotation.y = 0;
+        h.rightArm.rotation.z = 2.4 + Math.sin(t / 250) * 0.3;
+        h.rightArm.rotation.x = 0; h.leftArm.rotation.x = 0;
+        h.leftLeg.rotation.x = 0; h.rightLeg.rotation.x = 0;
+        ledgerAutoOpened = false;
+      } else if (wp < 1) {
+        h.root.rotation.y = villaOpen ? Math.PI : 0;
+        const swing = Math.sin(t / 135) * 0.42;
+        h.leftLeg.rotation.x = swing; h.rightLeg.rotation.x = -swing;
+        h.leftArm.rotation.x = -swing * 0.7; h.rightArm.rotation.x = swing * 0.7;
+        h.rightArm.rotation.z = 0;
+      } else {
+        // Ngồi xuống ghế làm việc quay mặt về phía khách & mở sổ tài sản
+        h.root.rotation.y = 0;
+        h.leftLeg.rotation.x = -1.35 * sp; h.rightLeg.rotation.x = -1.35 * sp;
+        h.leftArm.rotation.x = -0.85 * sp + Math.sin(t / 650) * 0.05 * sp;
+        h.rightArm.rotation.x = -0.85 * sp + Math.cos(t / 580) * 0.05 * sp;
+        h.rightArm.rotation.z = -0.15 * sp;
+        if (sp >= 0.98 && villaOpen && !ledgerAutoOpened) {
+          ledgerAutoOpened = true;
+          document.body.classList.add('gopen');
+        }
+      }
+      // Hoạt ảnh mở / gấp Sổ Tài Sản 3D trên bàn
+      const bookOpen = Math.max(0, Math.min(1, sp));
+      if (window.__ledgerL) window.__ledgerL.rotation.z = Math.PI * (1 - bookOpen) * 0.96;
+      if (window.__ledgerR) window.__ledgerR.rotation.z = -Math.PI * (1 - bookOpen) * 0.96;
+      if (window.__ledgerGlow) window.__ledgerGlow.opacity = bookOpen * (0.28 + Math.sin(t / 450) * 0.08);
+    }
+  });
+
   q('z-gia').onclick = () => { document.body.classList.remove('gopen'); zone('gia'); };
-  // chạm cô chủ nhà để mở / đóng sổ; kéo cảnh thì sổ tự ẩn
-  const hl = tag('👩‍💼', new THREE.Vector3(10, 4.4, 53), () => { if (window.__zone !== 'gia') zone('gia'); document.body.classList.toggle('gopen'); });
-  hl.classList.add('gia'); hl.setAttribute('aria-label', 'Cô chủ nhà: mở sổ Gia Sản');
+  // chạm cô chủ nhà để mở cửa biệt thự sang trọng & chiêm ngưỡng nội thất 2 tầng + cầu thang lên sân thượng
+  const hl = tag('👩‍💼', new THREE.Vector3(10, 4.4, 53), () => setVillaOpen(!villaOpen, 'all'));
+  hl.classList.add('gia'); hl.setAttribute('aria-label', 'Cô chủ nhà: mở cửa biệt thự sang trọng');
   controls.addEventListener('start', () => document.body.classList.remove('gopen'));
   // giao diện mùa xuân đặt sương mù gần, che mất biệt thự khi nhìn xa
   let fog0 = null;
