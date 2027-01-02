@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-py4mIr8UK2i/cuk7cWaMcRM2RJpawcE//99Znsz3JNU=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-8w+G7gE7gLlENvzxUNg3s89Fi4n3znOKUU4wSlb0ZDE=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-I7/it9tqH+72wzyPy+82pfcichxkPYr2C5ZgOX/N66w=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-8w+G7gE7gLlENvzxUNg3s89Fi4n3znOKUU4wSlb0ZDE=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -5474,12 +5474,106 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
     fBox(3.4, 0.42, 2.15, fWhite, 3.65, 10.03, 2.55);
     fBox(3.05, 0.14, 1.8, fPoolMat, 3.65, 10.24, 2.55);
     fBox(3.46, 0.05, 0.05, fCyanGlow, 3.65, 10.28, 3.64);
-    // Bếp BBQ ngoài trời + bàn tiệc gỗ dài gia đình
-    fBox(2.8, 0.95, 0.82, mat(0x57534e), -3.5, 10.3, -2.95);
-    fBox(0.9, 0.14, 0.52, fCharcoal, -3.5, 10.82, -2.95);
-    fBox(3.4, 0.1, 1.25, fTeak, -2.1, 10.52, 0.55);
-    [-1.4, 1.4].forEach((bx) => fBox(0.14, 0.68, 1.0, fCharcoal, -2.1 + bx, 10.18, 0.55));
-    [-0.95, 0.95].forEach((bz) => fBox(3.2, 0.08, 0.36, fTeak, -2.1, 10.18, 0.55 + bz));
+    // Bếp BBQ ngoài trời (dời gọn sang biên trái, tách hẳn khu Phòng Thờ Gia Tiên) + bàn tiệc gỗ gia đình
+    fBox(0.85, 0.95, 2.35, mat(0x57534e), -4.95, 10.3, -1.65);
+    fBox(0.54, 0.14, 0.92, fCharcoal, -4.95, 10.82, -1.65);
+    fBox(3.2, 0.1, 1.18, fTeak, -2.15, 10.52, 0.85);
+    [-1.3, 1.3].forEach((bx) => fBox(0.14, 0.68, 0.95, fCharcoal, -2.15 + bx, 10.18, 0.85));
+    [-0.9, 0.9].forEach((bz) => fBox(3.0, 0.08, 0.34, fTeak, -2.15, 10.18, 0.85 + bz));
+
+    // ==================== PHÒNG THỜ GIA TIÊN 3D (SÂN THƯỢNG — TRANG NGHIÊM, DƯỚI ĐỈNH MÁI NHẬT) ====================
+    const altarGrp = new THREE.Group();
+    altarGrp.position.set(-0.95, 9.84, -2.65);
+    fam.add(altarGrp);
+    const fRed = mat(0x7f1d1d, { roughness: 0.58 });
+    const fAltarWood = mat(0x422006, { roughness: 0.42, metalness: 0.12 });
+
+    // Bệ sàn gỗ nâng cao & viền chỉ vàng tạo không gian tôn nghiêm
+    fBox(2.9, 0.1, 2.15, fAltarWood, 0, 0.05, 0.1, altarGrp);
+    fBox(2.98, 0.04, 2.22, fGold, 0, 0.02, 0.1, altarGrp);
+    // Vách hậu sơn son trầm & hệ lam gỗ CNC hai bên ngăn tách khu BBQ/hồ bơi
+    fBox(2.75, 2.7, 0.12, fAltarWood, 0, 1.4, -0.92, altarGrp);
+    fBox(2.55, 2.42, 0.06, mat(0x5c1a1b, { roughness: 0.6 }), 0, 1.42, -0.84, altarGrp);
+    [-1.36, 1.36].forEach((sx) => {
+      fBox(0.08, 2.7, 1.65, fAltarWood, sx, 1.4, -0.1, altarGrp);
+      [-0.65, -0.35, -0.05, 0.25, 0.55].forEach((sz) => {
+        fBox(0.11, 2.52, 0.07, fGold, sx, 1.4, sz, altarGrp);
+      });
+    });
+
+    // Hoành phi sơn son thếp vàng "UỐNG NƯỚC NHỚ NGUỒN" (offline CanvasTexture)
+    const makePlaqueTex = () => {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 112;
+      const g = c.getContext('2d');
+      g.fillStyle = '#5f1111'; g.fillRect(0, 0, 512, 112);
+      g.strokeStyle = '#e6b84c'; g.lineWidth = 6; g.strokeRect(5, 5, 502, 102);
+      g.strokeStyle = '#fde68a'; g.lineWidth = 1.5; g.strokeRect(13, 13, 486, 86);
+      g.fillStyle = '#ffe89e'; g.font = 'bold 31px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('UỐNG NƯỚC NHỚ NGUỒN', 256, 56);
+      const tx = new THREE.CanvasTexture(c); tx.needsUpdate = true; return tx;
+    };
+    const plaque = new THREE.Mesh(
+      new THREE.BoxGeometry(2.05, 0.44, 0.08),
+      [fGold, fGold, fGold, fGold, new THREE.MeshBasicMaterial({ map: makePlaqueTex(), toneMapped: false }), fAltarWood]
+    );
+    plaque.position.set(0, 2.28, -0.78); altarGrp.add(plaque);
+
+    // Quầng sáng hoa sen vàng ấm phía sau bàn thờ (tỏa sáng trang nghiêm về đêm)
+    const altarHaloMat = new THREE.MeshBasicMaterial({
+      color: 0xffcf6b, transparent: true, opacity: 0.35,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false
+    });
+    const altarHalo = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24), altarHaloMat);
+    altarHalo.position.set(0, 1.52, -0.79); altarGrp.add(altarHalo);
+
+    // Bàn thờ Án Gian gỗ óc chó chạm viền vàng & kệ cơm cúng tầng thấp
+    fBox(1.88, 0.1, 0.78, fAltarWood, 0, 1.05, -0.44, altarGrp);
+    fBox(1.94, 0.04, 0.84, fGold, 0, 1.0, -0.44, altarGrp);
+    [[-0.82, -0.72], [0.82, -0.72], [-0.82, -0.16], [0.82, -0.16]].forEach(([lx, lz]) => {
+      fBox(0.11, 0.96, 0.11, fAltarWood, lx, 0.52, lz, altarGrp);
+      fBox(0.13, 0.08, 0.13, fGold, lx, 0.12, lz, altarGrp);
+    });
+    fBox(1.62, 0.24, 0.06, fGold, 0, 0.84, -0.09, altarGrp); // yếm chạm vàng trước bàn thờ
+    // Bàn phụ đặt lễ vật thấp phía trước
+    fBox(1.18, 0.07, 0.52, fAltarWood, 0, 0.58, 0.28, altarGrp);
+    [[-0.5, 0.1], [0.5, 0.1], [-0.5, 0.45], [0.5, 0.45]].forEach(([lx, lz]) => fBox(0.07, 0.48, 0.07, fAltarWood, lx, 0.34, lz, altarGrp));
+
+    // Lư hương đồng, 3 nén nhang đang cháy & đôi đèn thờ hoa sen vàng ấm
+    fCyl(0.16, 0.12, 0.22, fGold, 0, 1.2, -0.4, 12, altarGrp);
+    [-0.04, 0, 0.04].forEach((ix) => {
+      fCyl(0.008, 0.008, 0.3, mat(0x9a3412), ix, 1.42, -0.4, 5, altarGrp);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff6b35, toneMapped: false }));
+      tip.position.set(ix, 1.58, -0.4); altarGrp.add(tip);
+    });
+    // Đôi đèn thờ hoa sen hai bên
+    [-0.74, 0.74].forEach((dx) => {
+      fCyl(0.06, 0.09, 0.24, fGold, dx, 1.22, -0.48, 10, altarGrp);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), fLedWarm);
+      lamp.position.set(dx, 1.4, -0.48); altarGrp.add(lamp);
+    });
+    // Đôi lọ hoa sen/cúc sứ trắng xanh & mâm ngũ quả nhiều màu
+    [-0.48, 0.48].forEach((vx) => {
+      fCyl(0.06, 0.08, 0.24, mat(0xf8fafc, { roughness: 0.25 }), vx, 1.22, -0.58, 10, altarGrp);
+      const flw = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), vx < 0 ? lotusPinkMat : mat(0xfde047));
+      flw.position.set(vx, 1.4, -0.58); altarGrp.add(flw);
+    });
+    fCyl(0.2, 0.14, 0.07, fGold, 0, 0.65, 0.28, 12, altarGrp); // đĩa ngũ quả
+    [[0, 0.73, 0.28, 0x22c55e], [-0.09, 0.72, 0.32, 0xf97316], [0.09, 0.72, 0.31, 0xef4444], [0, 0.78, 0.24, 0xfde047]].forEach(([fx, fy, fz, fc]) => {
+      const fr = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 6), mat(fc, { roughness: 0.45 }));
+      fr.position.set(fx, fy, fz); altarGrp.add(fr);
+    });
+    // Đệm quỳ/lạy nhung đỏ viền vàng trang trọng trước bàn thờ
+    fBox(0.86, 0.06, 0.56, fRed, 0, 0.13, 0.85, altarGrp);
+    fBox(0.9, 0.03, 0.6, fGold, 0, 0.11, 0.85, altarGrp);
+
+    // Khói hương bay nhẹ thanh tịnh
+    const incenseSmoke = [0, 1, 2].map(() => {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.05, 8, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.42, depthWrite: false })
+      );
+      m.position.set(0, 1.65, -0.4); altarGrp.add(m); return m;
+    });
     // Mái chóp Nhật/Thái giật cấp kiểu Biệt Thự che khu tiệc BBQ & góc trà sân thượng (vẫn mở thoáng mặt trước)
     const fRoofMat = mat(0x283548, { roughness: 0.42, metalness: 0.25 });
     [[-3.85, -3.55], [1.95, -3.55], [-3.85, 1.65], [1.95, 1.65]].forEach(([px, pz]) => {
@@ -5725,9 +5819,9 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
     const mom = person(0x7c2d12, 29.95, 49.15, 0, true, 3.15, true);
     const youth1 = person(0x0284c7, 28.4, 46.55, Math.PI, false, 6.32, true);
     const youth2 = person(0xdb2777, 29.95, 49.2, -0.4, true, 6.62);
-    const chef = person(0xffffff, 25.0, 45.9, Math.PI, false, 9.82);
-    const bbqGuest = person(0x16a34a, 26.4, 48.55, -Math.PI * 0.5, true, 9.82);
-    const bbqSmoke = [0, 1, 2, 3].map(() => ball(0.11, 0xf1f5f9, 25.0, 11.2, 45.05));
+    const chef = person(0xffffff, 24.3, 46.35, -Math.PI * 0.5, false, 9.82);
+    const bbqGuest = person(0x16a34a, 26.35, 48.85, -Math.PI * 0.5, true, 9.82);
+    const bbqSmoke = [0, 1, 2, 3].map(() => ball(0.11, 0xf1f5f9, 23.55, 11.2, 46.35));
     const gardenWalker = person(0x0f766e, 19.2, 46.8, Math.PI / 2, false, 0.24);
 
     // Hoạt ảnh thang máy kính toàn cảnh dừng mượt từng tầng + đối trọng + đèn báo tầng + các agent
@@ -5816,8 +5910,16 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
       bbqGuest.leftArm.rotation.z = -0.4 + Math.sin(t / 650) * 0.2;
       bbqSmoke.forEach((s, i) => {
         const sk = (t / 1700 + i / 4) % 1;
-        s.position.set(25.0 + Math.sin(sk * 4 + i) * 0.16, 11.05 + sk * 1.35, 45.05);
-        s.scale.setScalar((1 - sk) * 1.15);
+        s.position.set(23.55 + Math.sin(sk * 4 + i) * 0.14, 11.05 + sk * 1.25, 46.35);
+        s.scale.setScalar((1 - sk) * 1.05);
+      });
+      // Khói hương phòng thờ gia tiên bay nhẹ thanh tịnh & hào quang hoa sen rạng ấm về đêm
+      altarHaloMat.opacity = (window.crmTheme !== false ? 0.48 : 0.14) * (0.94 + Math.sin(t / 1400) * 0.06);
+      incenseSmoke.forEach((s, i) => {
+        const sk = (t / 2900 + i / 3) % 1;
+        s.position.set(Math.sin(sk * 5 + i * 2) * 0.08, 1.62 + sk * 0.92, -0.4 + Math.cos(sk * 4) * 0.04);
+        s.scale.setScalar(0.55 + sk * 0.95);
+        s.material.opacity = (1 - sk) * 0.42;
       });
     });
   }
