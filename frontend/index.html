@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-YolDP+lT4KdSNikzRHAnuRFaF/sCgLtWCn/6kmy7JjA=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-8w+G7gE7gLlENvzxUNg3s89Fi4n3znOKUU4wSlb0ZDE=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QneEvTbCZjYLhbgHZRKRt+yZ1ZnugaFSf5+GbIGVnAE=' 'sha256-JXdaoKlGQG+k8AzWEW+dBkLWT2Ihhhln4gzk/+Vb1xg=' 'sha256-4yKF/GdYFgf7ah5+y/lZ8vzgbpWQflA3obeZwybogQ0=' 'sha256-6N/b0jPInIysYcdhKjlCTPHG/NxyTd+mMm5FVkyOuNk=' 'sha256-8w+G7gE7gLlENvzxUNg3s89Fi4n3znOKUU4wSlb0ZDE=' 'sha256-AkYVk6uEYkamgZtHjeHFN/hpUgZE79RBHwl1Hy2qS4o=' https://cdn.jsdelivr.net/npm/three@0.160.0/; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src https://tro-ly-han-backend.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -4416,7 +4416,7 @@ goOverview(true); setTimeout(() => goOverview(true), 200);
 (() => {
   const G = new THREE.Group(); G.userData.zone = 'gia'; scene.add(G);
   const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 })); m.position.set(x, y, z); m.receiveShadow = true; G.add(m); return m; };
-  box(28, 0.2, 22, 0x4d7c4a, 10, -0.05, 44); box(3, 0.08, 11, 0xd6c7a1, 10, 0.1, 28.5);
+  box(28, 0.2, 22, 0x4d7c4a, 10, -0.05, 44);
   const A = [['Tiền mặt và tiết kiệm', 1.5, 15], ['Chứng khoán', 2, 25], ['Vàng', 1, 10], ['Bất động sản', 6, 50]];
   const debt = 1.5, monthly = 0.06, total = A.reduce((t, a) => t + a[1], 0), ty = (v) => v.toLocaleString('vi-VN') + ' tỷ';
   const rows = A.map(([n, v, goal]) => { const p = v / total * 100, d = p - goal; return `${Math.abs(d) > 5 ? '⚠️' : '✅'} ${n}: ${p.toFixed(1)}% (mục tiêu ${goal}%)`; });
@@ -4436,6 +4436,8 @@ body.zg .node-label.gia{opacity:1!important;pointer-events:auto!important}.node-
 #gia-zoom{display:none;position:fixed;right:8px;top:42%;z-index:30;flex-direction:column;gap:8px}
 #gia-zoom button{width:46px;height:46px;border-radius:14px;border:1.5px solid #fde68a;background:#047857;color:#fff;font-size:22px;touch-action:manipulation}
 body.zg #gia-zoom{display:flex}body.zg.gopen #gia-zoom,body.ui-hidden #gia-zoom{display:none}
+#gia-show{display:none;position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:60;width:48px;height:48px;border:1.5px solid #fde68a;border-radius:50%;background:#047857;color:#fff;font-size:20px;box-shadow:0 8px 20px rgba(0,0,0,0.3);cursor:pointer}
+body.zg.ui-hidden #gia-show{display:block}
 body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-info){display:none!important}body.ui-hidden #panel-gia{display:none}`;
   document.head.appendChild(css);
   const pn = document.createElement('div'); pn.id = 'panel-gia'; document.body.appendChild(pn);
@@ -4457,7 +4459,9 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
   const ball = (r, c, x, y, z, p) => put(new THREE.SphereGeometry(r, 14, 12), c, x, y, z, p);
   box(54, 0.1, 44, 0x5b9a50, 10, -0.06, 56);
   // tường rào và cổng
-  [-17, 56].forEach((x) => box(0.4, 1.2, 44, 0xe7dcc3, x, 0.6, 56));
+  box(0.4, 1.2, 44, 0xe7dcc3, 56, 0.6, 56);
+  box(0.4, 1.2, 1.2, 0xe7dcc3, -17, 0.6, 34.6); box(0.4, 1.2, 38.8, 0xe7dcc3, -17, 0.6, 58.6);
+  [35.2, 39.2].forEach((gz) => box(0.75, 1.65, 0.75, 0x7c2d12, -17, 0.82, gz));
   [[-5, 24], [20, 14], [43.5, 25]].forEach(([x, w]) => box(w, 1.2, 0.4, 0xe7dcc3, x, 0.6, 34));
   box(23, 1.2, 0.4, 0xe7dcc3, -5.5, 0.6, 78); box(42, 1.2, 0.4, 0xe7dcc3, 35, 0.6, 78); box(19, 0.1, 44, 0x5b9a50, 46.5, -0.055, 56);
   addSignboard('BIỆT THỰ NHƯ PHỤNG', 10, 77.5, 13, '#d4a017');
@@ -4724,6 +4728,10 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
   // ---- nút phóng to / thu nhỏ và chụm tay ----
   renderer.domElement.style.touchAction = 'none';
   const zb = document.createElement('div'); zb.id = 'gia-zoom'; document.body.appendChild(zb);
+  const gShow = document.createElement('button'); gShow.id = 'gia-show'; gShow.type = 'button'; gShow.textContent = '👁';
+  gShow.title = 'Hiện menu'; gShow.setAttribute('aria-label', 'Hiện menu');
+  gShow.onclick = () => document.getElementById('btn-dock-show').click();
+  document.body.appendChild(gShow);
   const zoomBy = (k) => {
     camAnim = null;
     const v = camera.position.clone().sub(controls.target);
@@ -5279,8 +5287,47 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
 
   // đường nối tới Han và Bin
   const road = (w, d, x, z) => box(w, 0.06, d, 0x374151, x, 0.04, z);
-  road(3.6, 14, 10, 30); road(33.6, 4, -46.8, 2.2);
+  road(33.6, 4, -46.8, 2.2);
+  // Trục đường đôi chỉnh chu nối Han (x=10) & Xinh (x=29) vào Biệt Thự Như Phụng
+  const aveGroup = new THREE.Group(); aveGroup.userData.keep = true; scene.add(aveGroup);
+  const aveBox = (w, h, d, c, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.82 }));
+    m.position.set(x, y, z); m.receiveShadow = true; aveGroup.add(m); return m;
+  };
+  [10, 29].forEach((ax) => {
+    aveBox(3.8, 0.06, 16, 0x374151, ax, 0.065, 29.5);              // mặt đường nhựa liền mạch từ z=21.5 tới z=37.5
+    aveBox(0.28, 0.085, 13.5, 0xd6d3d1, ax - 2.04, 0.06, 29.5);   // bó vỉa trái
+    aveBox(0.28, 0.085, 13.5, 0xd6d3d1, ax + 2.04, 0.06, 29.5);   // bó vỉa phải
+    for (let z = 25; z <= 35; z += 2.6) aveBox(0.15, 0.072, 1.3, 0xfacc15, ax, 0.072, z);
+    // vạch sang đường tại giao lộ trục chính Han/Xinh (z=23.6) và vỉa hè bắc biệt thự (z=31)
+    for (let dx = -1.35; dx <= 1.36; dx += 0.68) {
+      aveBox(0.32, 0.076, 1.6, 0xf8fafc, ax + dx, 0.075, 23.6);
+      aveBox(0.32, 0.076, 1.6, 0xf8fafc, ax + dx, 0.075, 31.0);
+    }
+    // cặp trụ cổng bắc tại tường rào z=34
+    [ax - 2.25, ax + 2.25].forEach((px) => aveBox(0.65, 1.55, 0.65, 0x7c2d12, px, 0.78, 34));
+    // hàng cây bụi thấp trang trí hai bên đường
+    [25.5, 28.5, 32.8].forEach((sz, k) => {
+      [-2.55, 2.55].forEach((dx) => {
+        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), new THREE.MeshStandardMaterial({ color: k % 2 ? 0xf472b6 : 0x16a34a, roughness: 0.75 }));
+        bush.position.set(ax + dx, 0.38, sz); bush.scale.y = 0.8; aveGroup.add(bush);
+      });
+    });
+  });
   for (let x = -62; x < -31; x += 3) box(1.4, 0.07, 0.15, 0xfacc15, x, 0.05, 2.2);
+  // đường liên kết trực tiếp từ Biệt Thự Như Phụng tới Bin (luôn hiện giống Han -> Bin)
+  const linkGroup = new THREE.Group(); linkGroup.userData.keep = true; scene.add(linkGroup);
+  const linkBox = (w, h, d, c, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+    m.position.set(x, y, z); m.receiveShadow = true; linkGroup.add(m); return m;
+  };
+  linkBox(49, 0.06, 4, 0x374151, -39.5, 0.065, 37);    // đoạn ngang từ cổng xe biệt thự sang Tây (nổi trên vỉa hè)
+  linkBox(4, 0.06, 36.8, 0x374151, -62, 0.065, 20.6);   // đoạn dọc thẳng lên cổng Nam khu Bin
+  linkBox(4, 0.065, 4, 0x374151, -62, 0.068, 37);       // góc nối giao lộ
+  for (let x = -60; x <= -23; x += 3) linkBox(1.4, 0.07, 0.15, 0xfacc15, x, 0.072, 37);
+  for (let z = 4; z <= 35; z += 3) linkBox(0.15, 0.07, 1.4, 0xfacc15, -62, 0.072, z);
+  // vạch sang đường cho người đi bộ tại lối giao cổng xe biệt thự
+  for (let dz = -1.4; dz <= 1.41; dz += 0.7) linkBox(2.2, 0.075, 0.32, 0xf8fafc, -20.5, 0.075, 37 + dz);
   // ---- nhà xe và đường vào từ cổng xe ----
   box(44, 0.07, 3.6, 0x4b5563, 8.5, 0.05, 37);
   box(13.6, 0.1, 7.4, 0x9ca3af, -8, 0.07, 42.4);
@@ -5290,8 +5337,8 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
   top.material.transparent = true; top.material.opacity = 0.4; top.castShadow = false;
   tag('🅿️', new THREE.Vector3(-8, 4.4, 42.6), () => zone('gia')).classList.add('gia');
 
-  const car = (color, pts, speed, start = 0) => {
-    const c = new THREE.Group(); G.add(c);
+  const car = (color, pts, speed, start = 0, parent = G) => {
+    const c = new THREE.Group(); parent.add(c);
     put(new THREE.BoxGeometry(1.5, 0.6, 2.8), color, 0, 0.65, 0, c); put(new THREE.BoxGeometry(1.35, 0.55, 1.4), 0xbae6fd, 0, 1.2, -0.2, c);
     [-0.75, 0.75].forEach((x) => [-0.9, 0.9].forEach((z) => { put(new THREE.CylinderGeometry(0.32, 0.32, 0.25, 12), 0x111827, x, 0.35, z, c).rotation.z = Math.PI / 2; }));
     const P = pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), len = P.slice(1).map((p, i) => p.distanceTo(P[i])), L = len.reduce((a, b) => a + b, 0);
@@ -5305,10 +5352,14 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
     };
     move(0);
   };
-  car(0xdc2626, [[-4, 42.5], [-4, 37], [10, 37], [10, 22], [-30.4, 22], [-30.4, 2.2], [-62, 2.2]], 9);
-  box(3.6, 0.06, 15, 0x374151, 29, 0.045, 30.5); box(12, 0.06, 3.6, 0x374151, 24.8, 0.05, 36.4);
-  car(0x16a34a, [[-12, 42.5], [-12, 37], [29, 37], [29, 22], [45, 22]], 6, 5);
-  car(0x2563eb, [[-8, 42.5], [-8, 37], [10, 37], [10, 22], [0, 22], [0, 18]], 5, 9);
+  // Xe đỏ chạy thẳng trên tuyến đường liên kết Biệt Thự Như Phụng <-> Bệnh viện (Bin)
+  car(0xdc2626, [[-4, 42.5], [-4, 37], [-62, 37], [-62, 2.2]], 8.5, 0, linkGroup);
+  // Xe trung chuyển xanh dương chạy chiều ngược từ Bệnh viện về Biệt Thự
+  car(0x0284c7, [[-62, 2.2], [-62, 37], [-12, 37], [-12, 42.5]], 7.5, 6, linkGroup);
+  aveBox(12, 0.06, 3.6, 0x374151, 24.8, 0.06, 36.4);
+  // Xe xanh lá & xanh dương giữ đúng làn đường nhựa (không chạy ra bãi cỏ)
+  car(0x16a34a, [[-12, 42.5], [-12, 37], [29, 37], [29, 23]], 5.5, 5);
+  car(0x2563eb, [[-8, 42.5], [-8, 37], [10, 37], [10, 23]], 5, 9);
 
   show(cur);
   q('z-gia').onclick = () => { document.body.classList.remove('gopen'); zone('gia'); };
@@ -5320,7 +5371,7 @@ body.zg.gopen #panel-gia{display:block}body.zg :is(#panel,#panel-xinh,#dock,#st-
   let fog0 = null;
   (function keepClear() {
     const f = scene.fog;
-    if (window.__zone === 'gia') { if (f.near !== 230) { fog0 = [f.near, f.far]; f.near = 230; f.far = 500; } }
+    if (window.__zone === 'gia' || document.body.classList.contains('ui-hidden')) { if (f.near !== 230) { fog0 = [f.near, f.far]; f.near = 230; f.far = 500; } }
     else if (fog0) { if (f.near === 230) [f.near, f.far] = fog0; fog0 = null; }
     requestAnimationFrame(keepClear);
   })();
@@ -5373,13 +5424,15 @@ setTimeout(() => {
     step();
   };
   const watch = () => {
-    const x = controls.target.x, z = controls.target.z, d = camera.position.distanceTo(controls.target), far = d > 95;
+    const x = controls.target.x, z = controls.target.z, d = camera.position.distanceTo(controls.target);
+    const uiHidden = document.body.classList.contains('ui-hidden');
+    const far = d > 95 || uiHidden;
     const nearGia = window.__zone === 'gia' || (z > 28 && x > -25 && x < 62);
     const want = {
       bin: far || (!nearGia && x < -50),
       han: far || (!nearGia && x > -36 && x < 22),
       xinh: far || (!nearGia && x > 10),
-      gia: nearGia || (far && z > 10),
+      gia: nearGia || far,
     };
     for (const k in want) { const w = want[k] ? 1 : 0; if (w !== state[k]) { state[k] = w; fade(k, w); } }
   };
@@ -7041,7 +7094,7 @@ const tsState = {
 <style>
 #han-disclaimer{position:fixed;left:0;right:0;bottom:0;z-index:9999;box-sizing:border-box;padding:3px 10px calc(3px + env(safe-area-inset-bottom,0px));background:rgba(8,12,20,.86);color:#e5e7eb;font:10.5px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none}
 /* đẩy các khung nằm sát đáy lên trên dòng miễn trừ */
-#dock,#panel,#panel-xinh,#aq-dock,.side-panel,#engine-legend,#audit-panel,#st-info,#ts-show,.hud-bottom{margin-bottom:var(--han-h,34px)!important}
+#dock,#panel,#panel-xinh,#aq-dock,.side-panel,#engine-legend,#audit-panel,#st-info,#ts-show,#gia-show,.hud-bottom{margin-bottom:var(--han-h,34px)!important}
 </style>
 <script>
 (function(){
